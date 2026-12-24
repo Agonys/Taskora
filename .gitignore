@@ -1,0 +1,9 @@
+node_modules/
+dist/
+build/
+.svelte-kit/
+coverage/
+.env
+*.db
+*.db-*
+data/
