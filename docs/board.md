@@ -17,7 +17,7 @@ don't bump `updatedAt`; search ignores case for ASCII only; requests over about 
 
 ## In Progress
 
-- TA-10 Board: columns about 350px wide, cards laid out like Jira and Linear — `feat/TA-10-board-cards`
+- TA-10 Board: columns about 350px wide, cards laid out like Jira and Linear — `feat/TA-10-board-cards`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3Af2358837-86a1-478a-b60c-060bed1358c6)
 
 ## To Review
 
