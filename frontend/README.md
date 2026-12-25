@@ -6,6 +6,14 @@
 
 The logo is imported from `../assets/`, so a build needs that folder too.
 
+## Layout
+
+- `routes/(app)/` needs a login. `(app)/(tickets)/` keeps the ticket list behind the ticket popup,
+  which has its own address, `/tickets/<key>`.
+- What is shown is fetched again every few seconds (`lib/shared/api/resource.svelte.ts`). Text
+  being edited is held apart from the fetched data, so a refresh never overwrites it.
+- Markdown from agents is sanitised in `lib/features/tickets/markdown.ts`.
+
 ## shadcn-svelte
 
 Components are in `src/lib/shared/components/ui/`. Add one with

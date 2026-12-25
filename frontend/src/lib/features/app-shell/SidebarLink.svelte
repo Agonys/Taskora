@@ -7,7 +7,12 @@
 
   const { link }: Props = $props();
 
-  const isCurrent = $derived(page.route.id === link.route);
+  // The ticket popup opens over the list, so it counts as part of it.
+  const isCurrent = $derived(
+    page.route.id === link.route ||
+      (link.route === '/(app)/(tickets)/list' &&
+        page.route.id === '/(app)/(tickets)/tickets/[key]'),
+  );
 </script>
 
 <a

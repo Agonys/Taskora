@@ -3,16 +3,16 @@
   import Sidebar from './Sidebar.svelte';
   import TopBar from './TopBar.svelte';
 
-  type Props = { children: Snippet };
+  type Props = { children: Snippet; projectSwitcher: Snippet; userMenu: Snippet };
 
-  const { children }: Props = $props();
+  const { children, projectSwitcher, userMenu }: Props = $props();
 </script>
 
 <div class="flex h-dvh flex-col">
-  <TopBar />
+  <TopBar {userMenu} />
 
   <div class="flex min-h-0 flex-1 flex-col md:flex-row">
-    <Sidebar />
+    <Sidebar {projectSwitcher} />
 
     <main class="min-w-0 flex-1 overflow-auto p-4">
       {@render children()}

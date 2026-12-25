@@ -1,0 +1,47 @@
+<script lang="ts">
+  import { Badge } from '#lib/shared/components/ui/badge/index.js';
+  import { Button } from '#lib/shared/components/ui/button/index.js';
+  import { Input } from '#lib/shared/components/ui/input/index.js';
+  import * as Table from '#lib/shared/components/ui/table/index.js';
+  import type { Schemas } from '#lib/shared/api/client.ts';
+  import { projectStore } from './projectStore.svelte.ts';
+
+  type Props = { project: Schemas['Project'] };
+
+  const { project }: Props = $props();
+
+  // `null` while not renaming.
+  let newName = $state<string | null>(null);
+
+  async function rename(event: SubmitEvent) {
+    event.preventDefault();
+    if (newName === null) return;
+    if (await projectStore.update(project.key, { name: newName })) newName = null;
+  }
+</script>
+
+<Table.Row>
+  <Table.Cell class="text-muted-foreground">{project.key}</Table.Cell>
+  <Table.Cell class="w-full">
+    {#if newName === null}
+      {project.name}
+      {#if project.archived}<Badge variant="secondary" class="ml-2">Archived</Badge>{/if}
+    {:else}
+      <form onsubmit={rename} class="flex gap-2">
+        <Input bind:value={newName} aria-label="New name of {project.key}" required />
+        <Button type="submit" size="sm">Save</Button>
+        <Button variant="ghost" size="sm" onclick={() => (newName = null)}>Cancel</Button>
+      </form>
+    {/if}
+  </Table.Cell>
+  <Table.Cell class="text-right">
+    <Button variant="ghost" size="sm" onclick={() => (newName = project.name)}>Rename</Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      onclick={() => projectStore.update(project.key, { archived: !project.archived })}
+    >
+      {project.archived ? 'Unarchive' : 'Archive'}
+    </Button>
+  </Table.Cell>
+</Table.Row>

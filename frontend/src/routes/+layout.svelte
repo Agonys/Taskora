@@ -2,7 +2,6 @@
   import '../app.css';
   import { ModeWatcher, setMode } from 'mode-watcher';
   import { onMount } from 'svelte';
-  import { AppShell } from '#lib/features/app-shell/index.ts';
   import { Toaster } from '#lib/shared/components/ui/sonner/index.js';
   import { logoUrl } from '#lib/shared/logo.ts';
   import type { LayoutProps } from './$types';
@@ -24,6 +23,4 @@
 <ModeWatcher defaultMode="dark" track={false} />
 <Toaster />
 
-<AppShell>
-  {@render children()}
-</AppShell>
+{@render children()}

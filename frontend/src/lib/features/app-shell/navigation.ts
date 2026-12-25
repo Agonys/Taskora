@@ -5,14 +5,14 @@ import KeyRound from '@lucide/svelte/icons/key-round';
 import List from '@lucide/svelte/icons/list';
 
 export const projectLinks = [
-  { route: '/board', label: 'Board', icon: Columns3 },
-  { route: '/list', label: 'List', icon: List },
-  { route: '/waiting', label: 'Waiting on you', icon: Inbox },
+  { route: '/(app)/board', label: 'Board', icon: Columns3 },
+  { route: '/(app)/(tickets)/list', label: 'List', icon: List },
+  { route: '/(app)/waiting', label: 'Waiting on you', icon: Inbox },
 ] as const;
 
 export const settingsLinks = [
-  { route: '/projects', label: 'Projects', icon: FolderKanban },
-  { route: '/tokens', label: 'Tokens', icon: KeyRound },
+  { route: '/(app)/projects', label: 'Projects', icon: FolderKanban },
+  { route: '/(app)/tokens', label: 'Tokens', icon: KeyRound },
 ] as const;
 
 export type NavigationLink = (typeof projectLinks)[number] | (typeof settingsLinks)[number];
