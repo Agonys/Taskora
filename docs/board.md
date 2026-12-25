@@ -9,16 +9,20 @@ the user edit this file.
 
 ## Todo
 
+Awaiting the user (asked): TA-13 for stories — create a subtask from the parent, progress on the
+parent, parent on board cards (needs a small backend change). Subtasks already work through parent
+links.
+
 Awaiting the user (found testing MCP, not tickets yet): archived projects accept new tickets; comments and links
 don't bump `updatedAt`; search ignores case for ASCII only; requests over about 100 KB get a bare 413.
 
 ## In Progress
 
-- TA-12 Import tools for orchestrators, off unless switched on: keep numbers, dates and comment authors — `feat/TA-12-import-tools` (on `test/TA-7-TA-11`), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A969f3a17-7d7c-4bc9-8fc1-eef7cc407c26%3Adelegate-task%3A34008b14-35db-4822-afd4-120dd5247558)
 
 
 ## To Review
 
+- TA-12 Import tools for orchestrators, off unless switched on: keep numbers, dates and comment authors — `feat/TA-12-import-tools` (on `test/TA-7-TA-11`), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A969f3a17-7d7c-4bc9-8fc1-eef7cc407c26%3Adelegate-task%3A34008b14-35db-4822-afd4-120dd5247558) `6f40f05`; contains TA-7 and TA-11, so merge those first
 - TA-7 Docker setup and backups (after TA-3 and TA-8; migrate on container start, backup first) — `feat/TA-7-docker-backups`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3A2a96c062-adf4-466c-b854-c9716f657b6b) `b91238e`
 - TA-11 Fix the label change lost with commas, and keep history in `get_ticket` answers small — `fix/TA-11-labels-history`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3A386e397e-8d0c-4e13-a718-a2d5f36fb662) `6f1738a`
 
