@@ -4,6 +4,7 @@ import { checkModelChoice } from './checkModelChoice.mts';
 
 const delegate = (model: string, effort: string) =>
   checkModelChoice('mcp__t3-code__delegate_task', {
+    isolation: 'worktree',
     target: { model, options: { effort } },
   });
 
@@ -22,4 +23,15 @@ test('blocks a model outside the list', () => {
 
 test('blocks a subagent that names no model', () => {
   assert.notEqual(checkModelChoice('Agent', { prompt: 'look' }), null);
+});
+
+test('blocks a worker in the parent checkout', () => {
+  const call = { target: { model: 'claude-sonnet-5-6', options: { effort: 'medium' } } };
+  assert.match(checkModelChoice('mcp__t3-code__delegate_task', call) ?? '', /worktree/);
+});
+
+test('blocks a new thread that names no model', () => {
+  const call = { threads: [{ prompt: 'look' }] };
+  assert.notEqual(checkModelChoice('mcp__t3-code__create_threads', call), null);
+  assert.notEqual(checkModelChoice('mcp__t3-code__t3_thread_launch', { title: 'x' }), null);
 });

@@ -18,13 +18,21 @@ fields, public sign-up, expiring claims.
 | User | name, password hash; one default user in version 1 |
 | Token | user, name, role (orchestrator, worker), token hash |
 | Project | user, name, key prefix (`BIL`), archived |
-| Ticket | key (`BIL-12`), title, description (Markdown), status, priority, labels, start date, due date, branch, thread link, waiting on user, created, updated, deleted |
-| Comment | ticket, author, body (Markdown), needs user, created |
+| Ticket | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
+| Comment | ticket, author, body (Markdown), needs user, resolves, created_at |
 | Relation | from ticket, to ticket, type |
-| Activity | ticket, user or token, what changed, when |
+| Activity | ticket, user or token, field, old value, new value, created_at |
 
 Ticket keys count up per project and are never reused. Relation types: `parent` (one per ticket),
 `blocks`, `related`. Cycles in `parent` and `blocks` are rejected.
+
+The server sets the timestamps: `started_at` on the first move to `In Progress`, `completed_at` on
+a move to `Done`, cleared if the ticket is reopened.
+
+Changing a title or description needs the ticket's current `version`; a stale one is refused, so
+one writer can't silently erase another's text. Other fields need no version.
+
+A project's key prefix is unique and never changes.
 
 ## Statuses and roles
 
@@ -32,7 +40,9 @@ Ticket keys count up per project and are never reused. Relation types: `parent` 
 
 - The **orchestrator** acts as the user: same rights over projects and tickets, including every
   status and delete. History shows which of the two made a change.
-- **Workers** read tickets and comment. They can't change status or delete.
+- **Workers** can only use `list_projects`, `list_tickets`, `get_ticket` and `add_comment`.
+- Each role has its own token, and a worker must never be handed the orchestrator's. Roles stop
+  mistakes; they don't stop an agent that has a shell and goes looking for another token.
 - Deleting moves a ticket to a trash it can be restored from.
 - Passwords and tokens are managed only in the web page.
 
@@ -41,8 +51,9 @@ project and token belongs to a user, so adding users later needs no rework of th
 
 ## Waiting on you
 
-One list of what needs the user: tickets in `To Review`, and tickets with an open question. A
-comment with `needs user` marks the ticket; the user's next comment on it clears the mark.
+One list of what needs the user: tickets in `To Review`, and tickets with an open question. This is
+worked out from the comments, not stored on the ticket. A comment with `needs user` opens a
+question; a later comment from the user, or one from the orchestrator with `resolves`, closes it.
 
 A finished task gets a comment naming the check that ran, its result and the commit. This is a
 habit, not enforced by the server.
@@ -54,13 +65,15 @@ HTTP transport; each agent's token sets its role and is the author of what it wr
 | Tool | Input | Returns |
 | --- | --- | --- |
 | `list_projects` | none | keys and names |
-| `save_project` | name, key prefix; an existing key to edit or archive | key |
+| `create_project` | name, key prefix | key |
+| `update_project` | key; new name, archived flag | key |
 | `list_tickets` | project; optional status, label, text, waiting, trash, limit | key, title, status |
 | `get_ticket` | key; optional comments and history | ticket with relations |
 | `create_ticket` | project, title; optional fields | key |
-| `update_ticket` | key and only the changed fields | key and status |
-| `delete_ticket` | key, restore flag | confirmation |
-| `add_comment` | key, body, needs user flag | comment id |
+| `update_ticket` | key and only the changed fields; version for title or description | key, status, version |
+| `trash_ticket` | key | confirmation |
+| `restore_ticket` | key | confirmation |
+| `add_comment` | key, body, needs user or resolves flag | comment id |
 | `link_tickets` | from, to, type, remove flag | confirmation |
 
 Keep answers small: lists carry no descriptions or comments and default to 20 rows, writes answer
@@ -70,14 +83,15 @@ in one line, tool descriptions are a sentence or two, errors say what to do inst
 
 Board (drag between statuses), list (sort and search), waiting-on-you list, ticket page (edit,
 comments, relations, history), projects and tokens. Agents' changes appear without a reload;
-refreshing every few seconds is enough.
+refreshing every few seconds is enough. Rendered Markdown is sanitised, because agents write it.
 
 ## Tech and running
 
 TypeScript, pnpm workspace. NestJS serves the API, the MCP endpoint and the built SvelteKit app.
 SQLite with Drizzle. One Docker container that restarts with the machine, listening on `localhost`
-only. Tokens and passwords are stored hashed. A daily copy of the database is kept for 14 days. The
-copy in daily use is separate from the one agents develop, with its own database.
+only, and refusing requests from other origins. Tokens and passwords are stored hashed. A daily
+backup is made with SQLite's `VACUUM INTO` (never a plain file copy), saved outside the Docker
+volume and kept for 14 days; one is also made before each migration. The copy in daily use is separate from the one agents develop, with its own database.
 
 ## Done when
 

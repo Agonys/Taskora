@@ -4,6 +4,8 @@ build/
 .svelte-kit/
 coverage/
 .env
+.env.*
+!.env.example
 *.db
 *.db-*
-data/
+/data/

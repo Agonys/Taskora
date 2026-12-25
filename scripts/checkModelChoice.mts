@@ -17,6 +17,8 @@ const OPUS_EFFORTS = [...ALLOWED_EFFORTS, 'high'];
 const FORBIDDEN_SWITCHES = ['ultracode', 'fastMode'];
 const T3_DELEGATE = 'mcp__t3-code__delegate_task';
 const T3_CONFIGURE = 'mcp__t3-code__t3_thread_configure';
+const T3_LAUNCH = 'mcp__t3-code__t3_thread_launch';
+const T3_CREATE = 'mcp__t3-code__create_threads';
 
 interface Effort {
   level: string;
@@ -34,10 +36,38 @@ export function checkModelChoice(toolName: string, toolInput: unknown): string |
 
   const choice: ModelChoice = { models: [], efforts: [], switchesOn: [] };
   collectChoice(toolInput, choice);
-  const problem = findProblem(choice, toolName === T3_DELEGATE) ?? findUnnamed(toolName, toolInput);
+  const mustNameBoth = toolName === T3_DELEGATE || toolName === T3_LAUNCH;
+  const problem =
+    findSharedCheckout(toolName, toolInput) ??
+    findProblem(choice, mustNameBoth) ??
+    findUnnamedThread(toolName, toolInput) ??
+    findUnnamed(toolName, toolInput);
   if (!problem) return null;
 
   return `${problem} Allowed: Haiku, Sonnet, Opus (Opus only after the user agreed), effort low or medium (Opus also high, when the user asks for it); nothing past the list runs (docs/guides/orchestrator.md).`;
+}
+
+/** A delegated worker left in the parent's checkout can overwrite the user's files. */
+function findSharedCheckout(toolName: string, toolInput: unknown): string | null {
+  if (toolName !== T3_DELEGATE) return null;
+  if ((toolInput as { isolation?: unknown } | null)?.isolation === 'worktree') return null;
+
+  return 'Set isolation: "worktree": without it the worker edits this checkout.';
+}
+
+/** Each thread of create_threads names its own model and effort. */
+function findUnnamedThread(toolName: string, toolInput: unknown): string | null {
+  if (toolName !== T3_CREATE) return null;
+  const { threads } = toolInput as { threads?: unknown[] };
+
+  for (const thread of threads ?? []) {
+    const choice: ModelChoice = { models: [], efforts: [], switchesOn: [] };
+    collectChoice(thread, choice);
+    const problem = findProblem(choice, true);
+    if (problem) return problem;
+  }
+
+  return null;
 }
 
 /** A native subagent left without a model inherits this thread's; a fork always does. */

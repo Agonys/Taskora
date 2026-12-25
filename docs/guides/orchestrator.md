@@ -13,9 +13,9 @@ context on every call, so short workers and a thin orchestrator keep every conte
 
 ## Starting the day
 
-Open a new thread on Sonnet at medium and type `/orchestrator`. It reads the Todo and In Progress
-parts of [the board](../board.md), `git log --oneline -10` and `git branch`, then proposes the day's
-plan and waits.
+Open a new thread on Sonnet at medium and type `/orchestrator`. It reads the Todo, In Progress and
+To Review parts of [the board](../board.md), `git log --oneline -10` and `git branch`, then
+proposes the day's plan and waits.
 
 ## Delegating
 
@@ -29,7 +29,8 @@ plan and waits.
 - A new worktree has no installed packages and no `.env`: say so in the brief. Ports and the
   database the user runs are off limits.
 - The brief has the worker rename its `t3/…` branch to the task's (`feat/TA-2-data-model`).
-- Corrections go to the same worker thread.
+- Corrections go to the same worker thread. The message tells the worker to `git switch` to its
+  branch first (it detached after its last commit), then commit, detach again and report the commit.
 
 ## Frontend needs
 
@@ -38,13 +39,14 @@ the user; if agreed, it becomes a backend task.
 
 ## The board
 
-Statuses: Backlog → Todo → In Progress → To Review → Done, or removed if canceled. The orchestrator
+Statuses: Backlog → Todo → In Progress → To Review → Done, or Canceled. The orchestrator
 moves a ticket to In Progress when its worker starts, to To Review when the worker reports, and to
 Done with the merge once the user confirms. Note the thread link and branch on the ticket line.
 
 ## Merging
 
-After the user confirms: squash-merge the branch into `main` with the board update, gated on
+After the user confirms, check that the branch points at the commit the worker last reported
+(`git rev-parse <branch>`). Then squash-merge the branch into `main` with the board update, gated on
 `pnpm check` with `set -e`, then delete the branch and push. A merge conflict is the worker's to fix.
 
 ## Keeping the orchestrator small

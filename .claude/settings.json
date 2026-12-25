@@ -6,7 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/modelChoiceHook.mts\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/modelChoiceHook.mts\"",
+            "onFailure": "block"
           }
         ]
       }
