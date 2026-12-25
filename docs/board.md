@@ -9,17 +9,15 @@ the user edit this file.
 
 ## Todo
 
-- TA-7 Docker setup and backups (after TA-3 and TA-8; migrate on container start, backup first)
-
-Awaiting the user (found testing MCP, not tickets yet): the label bug noted on TA-2; full descriptions
-in history make `get_ticket` answers huge; archived projects accept new tickets; comments and links
+Awaiting the user (found testing MCP, not tickets yet): archived projects accept new tickets; comments and links
 don't bump `updatedAt`; search ignores case for ASCII only; requests over about 100 KB get a bare 413.
 
 ## In Progress
 
-## To Review
+- TA-7 Docker setup and backups (after TA-3 and TA-8; migrate on container start, backup first) — `feat/TA-7-docker-backups`
+- TA-11 Fix the label change lost with commas, and keep history in `get_ticket` answers small — `fix/TA-11-labels-history`
 
-- TA-10 Board: columns about 350px wide, cards laid out like Jira and Linear — `feat/TA-10-board-cards`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3Af2358837-86a1-478a-b60c-060bed1358c6) `6ff2db8`
+## To Review
 
 ## Done
 
@@ -32,5 +30,6 @@ TA-1 to TA-5, TA-8 and TA-9 were merged together, without squashing, as `9c45f4e
 - TA-4 REST API and generated api-client; login, refuse requests from other origins, serve the built web app — `feat/TA-4-rest-api` (on TA-2), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3A38765044-9804-48c8-ab12-0726abf36eb4) `28f967c`
 - TA-8 SvelteKit app with ticket list and ticket page, login, projects, tokens — `feat/TA-8-web-app` (on TA-4, TA-9 and TA-3), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3Aa1051ceb-0c2d-41eb-9119-4da9f43b10f6) `5fc244b`
 - TA-5 Board view, waiting-on-you list — `feat/TA-5-board` (on TA-8), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3A86d7541e-9184-437d-b8c4-1d61109a6f22) `32296dd`
+- TA-10 Board: wider columns and new cards — merged as `9623492`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3Af2358837-86a1-478a-b60c-060bed1358c6)
 
 ## Canceled
