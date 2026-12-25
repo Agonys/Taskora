@@ -42,10 +42,11 @@ export default defineConfig(
     },
   },
   // A folder in `src/` is a feature, except `common/`. Others see only its module, service and
-  // DTOs. See CONVENTIONS.md, "Layout".
+  // DTOs. Tables are private to their feature, except that another table may refer to them.
+  // See CONVENTIONS.md, "Layout".
   {
     files: ['src/**/*.ts'],
-    ignores: ['src/**/*.test.ts'],
+    ignores: ['src/**/*.test.ts', 'src/testApp.ts'],
     plugins: { boundaries },
     settings: {
       'import/resolver': { typescript: true },
@@ -55,6 +56,7 @@ export default defineConfig(
       ],
       'boundaries/files': [
         { pattern: 'src/*/*.{module,service,dto}.ts', category: 'public' },
+        { pattern: 'src/*/*.schema.ts', category: 'schema' },
         { pattern: 'src/*.ts', category: 'root' },
       ],
     },
@@ -70,6 +72,11 @@ export default defineConfig(
             {
               from: [{ element: { type: 'feature' } }, { file: { categories: 'root' } }],
               allow: { to: { element: { type: 'feature' }, file: { categories: 'public' } } },
+            },
+            // For foreign keys.
+            {
+              from: { file: { categories: 'schema' } },
+              allow: { to: { file: { categories: 'schema' } } },
             },
             {
               from: { file: { categories: 'root' } },

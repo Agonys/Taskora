@@ -11,6 +11,8 @@ needs it.
 - Frontend: thin `routes/`, `lib/features/<name>/`, `lib/shared/`. Imports go
   `shared` → `features` → `routes`, never between features.
 - A feature uses another only through its module, service or DTOs. No import cycles.
+- A table lives in `<feature>.schema.ts` and only its feature queries it. Another schema file may
+  import it for a foreign key.
 
 ## Code
 
@@ -23,6 +25,8 @@ needs it.
 
 - The backend owns every data type; the frontend uses types generated from its OpenAPI document.
 - Schema changes only through new migrations.
+- Services enforce the rules: they take the `Actor` who is calling, check input values and throw
+  `DomainError`. Callers check that input has the right types.
 
 ## Tests
 
