@@ -29,6 +29,9 @@ day's plan and waits.
 - A new worktree has no installed packages and no `.env`: say so in the brief. Ports and the
   database the user runs are off limits.
 - The brief has the worker rename its `t3/…` branch to the task's (`feat/TA-2-data-model`).
+- A worker's screenshots (see AGENTS.md) go to the user before they test: show them in the reply
+  and attach them to the ticket, uncompressed (`optimize=false`). If they are missing, ask the
+  worker for them.
 - Corrections go to the same worker thread. The message tells the worker to `git switch` to its
   branch first (it detached after its last commit), then commit, detach again and report the commit.
 

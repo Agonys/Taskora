@@ -15,6 +15,11 @@ changing code.
 - Readable code matters: the user maintains it by hand.
 - Don't take over the user's running containers, ports or database. Run your own copy.
 - `pnpm check` passes before work is handed over.
+- Browser testing is headless, with your own browser and a temporary profile. Never open a window
+  or drive the user's browser (such as through the `brave-devtools` tools): they are working on
+  the same desktop.
+- Work that changes how a page looks or behaves comes with screenshots for the user to review:
+  at least 1920x1080, of each changed screen and state, from your own copy with made-up data.
 
 ## Git
 
@@ -30,4 +35,5 @@ changing code.
 
 Lead with the result. Never cut failures, skipped steps, assumptions or choices left to the user.
 A delegated worker reports the check run, its result and the commit, plus only problems and what it
-couldn't check.
+couldn't check, and embeds the screenshots as Markdown images with absolute paths, saved outside
+the repo.
