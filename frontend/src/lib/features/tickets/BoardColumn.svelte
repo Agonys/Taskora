@@ -13,15 +13,16 @@
   const cards = $derived(board.columns[status]);
 </script>
 
-<section class="flex min-h-0 min-w-0 flex-col rounded-lg bg-muted p-2">
+<section class="group flex min-h-0 min-w-0 flex-col rounded-lg bg-muted p-2">
   <h2 class="flex items-center gap-2 px-1 pt-1 pb-3 text-sm font-semibold">
     <StatusIcon {status} />
     {status}
     <span class="font-normal text-muted-foreground">{cards.length}</span>
   </h2>
-  <!-- The padding keeps a focused card's outline from being clipped by the scrolling. -->
+  <!-- The padding keeps a focused card's outline from being clipped by the scrolling. The
+    scrollbar is only made transparent, so the cards don't move when it shows. -->
   <ul
-    class="-m-0.5 min-h-0 flex-1 space-y-2 overflow-y-auto rounded-md p-0.5"
+    class="-m-0.5 min-h-0 flex-1 [scrollbar-color:transparent_transparent] space-y-2 overflow-y-auto rounded-md p-0.5 group-hover:[scrollbar-color:auto] group-has-focus-visible:[scrollbar-color:auto]"
     aria-label={status}
     {@attach fromAction(dndzone, () => ({
       items: cards,
