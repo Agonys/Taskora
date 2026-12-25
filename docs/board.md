@@ -17,6 +17,8 @@ don't bump `updatedAt`; search ignores case for ASCII only; requests over about 
 
 ## In Progress
 
+- TA-10 Board: columns about 350px wide, cards laid out like Jira and Linear — `feat/TA-10-board-cards`
+
 ## To Review
 
 ## Done
