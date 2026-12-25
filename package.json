@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test:scripts": "node --test \"scripts/*.test.mts\"",
-    "check": "node scripts/checkPackages.mts && pnpm test:scripts && pnpm -r --if-present check"
+    "check": "node scripts/checkPackages.mts && pnpm test:scripts && pnpm -r --if-present check",
+    "merge-branch": "node scripts/merge.mts"
   }
 }

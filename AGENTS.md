@@ -18,8 +18,8 @@ changing code.
 
 ## Git
 
-- Branch from `main` (`feat/…`, `fix/…`, `docs/…`). Squash-merge locally, only after the user
-  confirms it works, gated on the check in one command (`set -e`). Push `main` after merging.
+- Branch from `main` (`feat/…`, `fix/…`, `docs/…`). Merge only after the user confirms it works,
+  with `pnpm merge-branch`, which squash-merges if the checks pass. Push `main` after merging.
 - Commit messages: `feat: …`, `fix: …`, `docs: …`. No `Co-Authored-By` line, ever.
 - A worker in a worktree runs `git switch --detach` after its last commit, and
   `git switch <branch>` again before any correction. Workers never push or

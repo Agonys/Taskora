@@ -41,13 +41,17 @@ the user; if agreed, it becomes a backend task.
 
 Statuses: Backlog → Todo → In Progress → To Review → Done, or Canceled. The orchestrator
 moves a ticket to In Progress when its worker starts, to To Review when the worker reports, and to
-Done with the merge once the user confirms. Note the thread link and branch on the ticket line.
+Done with the merge once the user confirms. Note the thread link and branch on the ticket line. Commit `docs/board.md` alone after each edit,
+so it never sits among the user's uncommitted changes.
 
 ## Merging
 
-After the user confirms, check that the branch points at the commit the worker last reported
-(`git rev-parse <branch>`). Then squash-merge the branch into `main` with the board update, gated on
-`pnpm check` with `set -e`, then delete the branch and push. A merge conflict is the worker's to fix.
+Only after the user confirms, from the main checkout on `main`:
+
+`pnpm merge-branch <branch> <commit the worker last reported> "feat: …"`
+
+It squash-merges in a temporary worktree, runs `pnpm check` there, and updates `main` only if that
+passes. Then commit the board and push. A failed check or a conflict is the worker's to fix.
 
 ## Keeping the orchestrator small
 
