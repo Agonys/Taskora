@@ -7,15 +7,15 @@ context on every call, so short workers and a thin orchestrator keep every conte
 
 - **Orchestrator:** Sonnet at medium. Reads the board, writes briefs, starts workers (at most four
   at once), tells the user what is ready. Never changes code (`backend/`, `frontend/`, `packages/`,
-  `scripts/`, build or config files). It may edit docs and the board.
+  `scripts/`, build or config files). It may edit docs and the tickets.
 - **Worker:** one task, one branch. Investigates, changes, tests, commits, reports.
 - **User:** reviews every change, decides what is done.
 
 ## Starting the day
 
-Open a new thread on Sonnet at medium and type `/orchestrator`. It reads the Todo, In Progress and
-To Review parts of [the board](../board.md), `git log --oneline -10` and `git branch`, then
-proposes the day's plan and waits.
+Open a new thread on Sonnet at medium and type `/orchestrator`. It lists the Todo, In Progress and
+To Review tickets of project `TA`, reads `git log --oneline -10` and `git branch`, then proposes the
+day's plan and waits.
 
 ## Delegating
 
@@ -39,10 +39,13 @@ the user; if agreed, it becomes a backend task.
 
 ## The board
 
+Taskora's tickets are in the user's daily copy (project `TA`), used through the `taskora` MCP server.
+If its tools are missing, ask the user to connect it with an orchestrator token; don't fall back to a
+file. Only the orchestrator and the user change tickets.
+
 Statuses: Backlog → Todo → In Progress → To Review → Done, or Canceled. The orchestrator
 moves a ticket to In Progress when its worker starts, to To Review when the worker reports, and to
-Done with the merge once the user confirms. Note the thread link and branch on the ticket line. Commit `docs/board.md` alone after each edit,
-so it never sits among the user's uncommitted changes.
+Done with the merge once the user confirms. Set the ticket's branch and thread link.
 
 ## Merging
 
@@ -51,7 +54,7 @@ Only after the user confirms, from the main checkout on `main`:
 `pnpm merge-branch <branch> <commit the worker last reported> "feat: …"`
 
 It squash-merges in a temporary worktree, runs `pnpm check` there, and updates `main` only if that
-passes. Then commit the board and push. A failed check or a conflict is the worker's to fix.
+passes. Then push and move the tickets to Done. A failed check or a conflict is the worker's to fix.
 
 ## Keeping the orchestrator small
 
@@ -60,5 +63,5 @@ Don't read a worker's thread; its report is enough. Don't read code to write a b
 ## Handing over
 
 When the hook warns that context passed 150k, wait until no worker is running, note anything the
-board and git don't hold on its ticket, then start a new thread with `/orchestrator` on Sonnet at
+tickets and git don't hold on its ticket, then start a new thread with `/orchestrator` on Sonnet at
 medium and give the user its link. Then settle the old thread, and do any further work in the new one.
