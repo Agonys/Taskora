@@ -166,6 +166,18 @@ describe('history', () => {
     ]);
   });
 
+  it.each([
+    [['a', 'b'], ['a, b'], 'a, b', '"a, b"'],
+    [['a, b', 'c'], ['a', 'b, c'], '"a, b", c', 'a, "b, c"'],
+    [['a', 'b'], ['"a', 'b"'], 'a, b', '"\\"a", "b\\""'],
+  ])('tells labels %o and %o apart', (before, after, oldValue, newValue) => {
+    create();
+    service.update(test.user, 'BIL-1', { labels: before });
+
+    expect(service.update(test.user, 'BIL-1', { labels: after }).labels).toEqual(after);
+    expect(readHistory('BIL-1').at(-1)).toMatchObject({ field: 'labels', oldValue, newValue });
+  });
+
   it('records nothing when nothing changes', () => {
     const { updatedAt } = create();
 

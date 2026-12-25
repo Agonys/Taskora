@@ -4,6 +4,7 @@ import type { Actor } from '../common/actor.js';
 import type { RelationsService } from '../relations/relations.service.js';
 import type { TicketViewsService } from '../ticket-views/ticket-views.service.js';
 import type { TicketsService } from '../tickets/tickets.service.js';
+import { shortenHistory } from './shortenHistory.js';
 import {
   addCommentSchema,
   createTicketSchema,
@@ -49,7 +50,13 @@ export function registerTicketTools(
       description: 'Reads a ticket with its relations, and on request comments and history.',
       inputSchema: getTicketSchema,
     },
-    ({ key, ...include }) => toolResult(() => ticketViewsService.get(actor, key, include)),
+    ({ key, ...include }) =>
+      toolResult(() => {
+        const ticket = ticketViewsService.get(actor, key, include);
+        if (!ticket.history) return ticket;
+
+        return { ...ticket, history: shortenHistory(ticket.history) };
+      }),
   );
 
   server.registerTool(

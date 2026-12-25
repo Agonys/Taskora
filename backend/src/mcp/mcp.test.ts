@@ -190,6 +190,25 @@ describe('tickets', () => {
     });
   });
 
+  it('shortens long values in the history, but not in the ticket', async () => {
+    const description = 'Long text. '.repeat(100);
+    await answer(orchestrator, 'update_ticket', { key: 'BIL-1', description, version: 1 });
+
+    const ticket = await json(orchestrator, 'get_ticket', { key: 'BIL-1', history: true });
+
+    expect(ticket).toMatchObject({
+      description,
+      history: [
+        { field: 'created', oldValue: null, newValue: 'BIL-1' },
+        {
+          field: 'description',
+          oldValue: '',
+          newValue: `${description.slice(0, 80)}… (1100 characters)`,
+        },
+      ],
+    });
+  });
+
   it('answers an update with key, status and version', async () => {
     const input = { key: 'BIL-1', title: 'Better', status: 'In Progress', version: 1 };
 

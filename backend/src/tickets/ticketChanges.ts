@@ -15,9 +15,14 @@ export function listChanges(ticket: TicketRecord, fields: TicketFieldsDto): Acti
 }
 
 function toHistoryValue(value: string | string[] | null | undefined): string | null {
-  if (Array.isArray(value)) return value.join(', ');
+  if (Array.isArray(value)) return value.map(quoteIfAmbiguous).join(', ');
 
   return value ?? null;
+}
+
+// Without quotes, the labels `a, b` would read, and compare, the same as the labels `a` and `b`.
+function quoteIfAmbiguous(label: string): string {
+  return /[,"]/.test(label) ? JSON.stringify(label) : label;
 }
 
 interface StatusDates {
