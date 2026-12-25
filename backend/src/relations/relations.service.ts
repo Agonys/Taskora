@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, or } from 'drizzle-orm';
+import { and, asc, eq, inArray, or } from 'drizzle-orm';
 import { ActivityService } from '../activity/activity.service.js';
 import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
@@ -9,6 +9,7 @@ import type { TicketRecord } from '../tickets/tickets.dto.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import {
   type LinkTicketsDto,
+  type ParentDto,
   RELATION_TYPES,
   type RelationDto,
   type RelationKind,
@@ -75,6 +76,29 @@ export class RelationsService {
         trashed: other.deletedAt !== null,
       };
     });
+  }
+
+  /**
+   * The parent of each of these tickets that has one outside the trash, by the child's id. The
+   * caller has checked that the actor may see the tickets.
+   */
+  findParents(ticketIds: number[]): Map<number, ParentDto> {
+    const links = this.database
+      .select()
+      .from(relations)
+      .where(and(eq(relations.type, 'parent'), inArray(relations.toTicketId, ticketIds)))
+      .all();
+    const parents = this.ticketsService.findByIds(links.map((link) => link.fromTicketId));
+    const byId = new Map(parents.map((ticket) => [ticket.id, ticket]));
+
+    return new Map(
+      links.flatMap((link) => {
+        const parent = byId.get(link.fromTicketId);
+        if (!parent || parent.deletedAt) return [];
+
+        return [[link.toTicketId, { key: parent.key, title: parent.title }]];
+      }),
+    );
   }
 
   private add(actor: Actor, { from, to, type }: LinkTicketsDto): void {

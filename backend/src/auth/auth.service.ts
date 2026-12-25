@@ -7,12 +7,23 @@ import type { ChangePasswordDto, LoginDto, UserDto } from '../users/users.dto.js
 import { UsersService } from '../users/users.service.js';
 import { sessions } from './auth.schema.js';
 
-export const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** How long a session lasts after it was last renewed. */
+export const SESSION_LIFETIME_MS = 30 * DAY_MS;
+// Use renews a session at most this often, so that not every request writes to the database.
+const SESSION_RENEWAL_INTERVAL_MS = DAY_MS;
 
 export interface NewSession {
   /** Goes into the cookie; only its hash is stored. */
   secret: string;
   user: UserDto;
+}
+
+export interface Authentication {
+  actor: Actor;
+  /** The session was extended, so the cookie has to be sent again. */
+  renewed: boolean;
 }
 
 /** The web page's sessions. Agents use tokens instead. */
@@ -46,20 +57,37 @@ export class AuthService {
     return { secret, user: this.usersService.get(actor) };
   }
 
-  /** The actor for a session that is still valid, otherwise `null`. */
-  authenticate(secret: string): Actor | null {
+  /** The actor for a session that is still valid, otherwise `null`. Using a session extends it. */
+  authenticate(secret: string): Authentication | null {
+    const now = Date.now();
     const session = this.database
-      .select({ userId: sessions.userId })
+      .select({ id: sessions.id, userId: sessions.userId, expiresAt: sessions.expiresAt })
       .from(sessions)
       .where(
         and(
           eq(sessions.secretHash, hashSecret(secret)),
-          gt(sessions.expiresAt, new Date().toISOString()),
+          gt(sessions.expiresAt, new Date(now).toISOString()),
         ),
       )
       .get();
+    if (!session) return null;
 
-    return session ? this.usersService.findActor(session.userId) : null;
+    const actor = this.usersService.findActor(session.userId);
+    if (!actor) return null;
+
+    const sinceRenewal = SESSION_LIFETIME_MS - (Date.parse(session.expiresAt) - now);
+    const renewed = sinceRenewal >= SESSION_RENEWAL_INTERVAL_MS;
+    if (renewed) this.renew(session.id, now);
+
+    return { actor, renewed };
+  }
+
+  private renew(sessionId: number, now: number): void {
+    this.database
+      .update(sessions)
+      .set({ expiresAt: new Date(now + SESSION_LIFETIME_MS).toISOString() })
+      .where(eq(sessions.id, sessionId))
+      .run();
   }
 
   logOut(secret: string): void {

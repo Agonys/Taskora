@@ -5,7 +5,7 @@ export type ListQuery = paths['/api/tickets']['get']['parameters']['query'];
 export type SortField = NonNullable<ListQuery['sort']>;
 export type LinkType = Schemas['Link']['type'];
 
-export function listTickets(query: ListQuery): Promise<Schemas['TicketSummary'][]> {
+export function listTickets(query: ListQuery): Promise<Schemas['ListedTicket'][]> {
   return unwrap(api.GET('/api/tickets', { params: { query } }));
 }
 
@@ -49,4 +49,29 @@ export function linkTickets(link: Schemas['Link']) {
 
 export function unlinkTickets(link: Schemas['Link']) {
   return unwrap(api.DELETE('/api/relations', { params: { query: link } }));
+}
+
+/** Where a file is opened or saved from. The session cookie goes along by itself. */
+export function attachmentUrl(key: string, id: number): string {
+  return `/api/tickets/${encodeURIComponent(key)}/attachments/${id}`;
+}
+
+export function uploadAttachment(key: string, file: File, optimize: boolean) {
+  const form = new FormData();
+  form.set('file', file);
+
+  return unwrap(
+    api.POST('/api/tickets/{key}/attachments', {
+      params: { path: { key }, query: { optimize: optimize ? 'true' : 'false' } },
+      // The generated type has a string for the file; what is sent is the form.
+      body: { file: file.name },
+      bodySerializer: () => form,
+    }),
+  );
+}
+
+export function deleteAttachment(key: string, id: number) {
+  return unwrap(
+    api.DELETE('/api/tickets/{key}/attachments/{id}', { params: { path: { key, id } } }),
+  );
 }

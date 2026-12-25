@@ -110,7 +110,8 @@
       <p class="text-muted-foreground">No description.</p>
     {/if}
     {#if !ticket.deletedAt}
-      <Button size="sm" variant="outline" onclick={edit}>
+      <!-- In the popup's top right corner, left of its close button. -->
+      <Button size="sm" variant="outline" class="absolute top-2 right-11 z-10" onclick={edit}>
         <Pencil aria-hidden="true" /> Edit
       </Button>
     {/if}

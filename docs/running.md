@@ -57,6 +57,8 @@ Backups are made with SQLite's `VACUUM INTO`, into `backups/` (or `TASKORA_BACKU
 | `taskora-<date>-before-migration-<number>.db` | before a migration |
 | `taskora-<date>T<time>-before-restore.db` | before a restore |
 
+Attached files are in the database, so every backup holds a copy of all of them.
+
 Dates are UTC. Files older than 14 days are deleted. A failed daily backup is only reported in
 `docker compose logs`, and tried again every hour. The backups are on the same computer: copy them
 elsewhere to survive a broken disk.
@@ -107,8 +109,11 @@ is on, and only for an orchestrator token.
 - Send each ticket's comments oldest first: they are shown in the order they are added.
 - Import relations with `link_tickets`; its history entries are dated today. Changing an imported
   ticket with another tool sets `updatedAt` to now, so give it its final fields on import.
-- A refused call changes nothing, so a script can be run again. A repeated `import_comment` that
-  had succeeded adds the comment twice.
+- Attachments are uploaded over HTTP with the orchestrator token (see
+  [Attached files](../backend/README.md#attached-files)), with `createdAt` and optionally `author`
+  as query parameters. Add `optimize=false` to keep images exactly as they were.
+- A refused call changes nothing, so a script can be run again. A repeated `import_comment` or
+  upload that had succeeded adds it twice.
 
 ## Data
 

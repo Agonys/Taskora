@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { ticketStatusSchema } from '../tickets/tickets.api.dto.js';
-import { type LinkTicketsDto, RELATION_TYPES, type RelationDto } from './relations.dto.js';
+import {
+  type LinkTicketsDto,
+  type ParentDto,
+  RELATION_TYPES,
+  type RelationDto,
+} from './relations.dto.js';
 
 const linkShape = { from: z.string(), to: z.string(), type: z.enum(RELATION_TYPES) };
 
@@ -20,3 +25,7 @@ export const relationSchema = z
     trashed: z.boolean(),
   })
   .meta({ id: 'Relation' }) satisfies z.ZodType<RelationDto>;
+
+export const parentSchema = z
+  .strictObject({ key: z.string(), title: z.string() })
+  .meta({ id: 'Parent' }) satisfies z.ZodType<ParentDto>;

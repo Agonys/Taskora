@@ -2,8 +2,10 @@
   import { beforeNavigate } from '$app/navigation';
   import { createResource, keepFresh } from '#lib/shared/api/resource.svelte.ts';
   import * as Dialog from '#lib/shared/components/ui/dialog/index.js';
+  import { Separator } from '#lib/shared/components/ui/separator/index.js';
   import { loadTicket } from './ticketApi.ts';
   import TicketActivity from './TicketActivity.svelte';
+  import TicketAttachments from './TicketAttachments.svelte';
   import TicketProperties from './TicketProperties.svelte';
   import TicketRelations from './TicketRelations.svelte';
   import TicketText from './TicketText.svelte';
@@ -51,6 +53,9 @@
         {/if}
         <TicketText ticket={data} onChanged={ticket.refresh} bind:isDirty={hasUnsavedText} />
         <TicketRelations ticket={data} onChanged={ticket.refresh} />
+        <Separator />
+        <TicketAttachments ticket={data} onChanged={ticket.refresh} />
+        <Separator />
         <TicketActivity ticket={data} onChanged={ticket.refresh} bind:isDirty={hasUnsentComment} />
       </div>
       <TicketProperties ticket={data} onChanged={ticket.refresh} />

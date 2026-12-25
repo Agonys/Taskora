@@ -21,6 +21,7 @@ fields, public sign-up, expiring claims.
 | Ticket | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
 | Comment | ticket, author, body (Markdown), needs user, resolves, created_at |
 | Relation | from ticket, to ticket, type |
+| Attachment | ticket, author, file name, content type, size, file, created_at |
 | Activity | ticket, user or token, field, old value, new value, created_at |
 
 Ticket keys count up per project and are never reused. Relation types: `parent` (one per ticket),
@@ -31,7 +32,7 @@ a move to `Done`, cleared if the ticket is reopened.
 
 The one exception is [importing](running.md#import-from-another-tracker) from another tracker: while
 the server runs with `ALLOW_IMPORT=true`, an orchestrator can give a new ticket its old number and
-timestamps, and a comment its old date and author name.
+timestamps, and a comment or attachment its old date and author name.
 
 Changing a title or description needs the ticket's current `version`; a stale one is refused, so
 one writer can't silently erase another's text. Other fields need no version.
@@ -44,7 +45,8 @@ A project's key prefix is unique and never changes.
 
 - The **orchestrator** acts as the user: same rights over projects and tickets, including every
   status and delete. History shows which of the two made a change.
-- **Workers** can only use `list_projects`, `list_tickets`, `get_ticket` and `add_comment`.
+- **Workers** can only use `list_projects`, `list_tickets`, `get_ticket`, `add_comment` and
+  `attachment_commands`, and add and read attachments.
 - Each role has its own token, and a worker must never be handed the orchestrator's. Roles stop
   mistakes; they don't stop an agent that has a shell and goes looking for another token.
 - Deleting moves a ticket to a trash it can be restored from.
@@ -52,6 +54,32 @@ A project's key prefix is unique and never changes.
 
 One user is created on first start; its first password comes from the setup configuration. Every
 project and token belongs to a user, so adding users later needs no rework of the data.
+
+## Attachments
+
+Files on a ticket, stored in the database, so that backups and restores include them. At most
+10 MB each, counted on the uploaded file. Every role adds and reads them; the user and the
+orchestrator delete them, for good. Adding and deleting show in the history. A trashed ticket's
+files can be read, not changed.
+
+JPEG, PNG and WebP images are compressed at quality 80 unless the upload says otherwise, keeping
+format and name. The original is kept if the result isn't smaller or compressing fails; GIFs,
+animations and other files are never touched. A compressed image loses its metadata, such as EXIF
+(its orientation is applied first), and a PNG is reduced to at most 256 colours, which can shift
+the colour of small details.
+
+Files travel over HTTP, never through MCP, with the web page's session or an agent's bearer token:
+
+| Request | Does |
+| --- | --- |
+| `GET /api/tickets/{key}/attachments` | lists them |
+| `POST /api/tickets/{key}/attachments` | adds one, sent as the multipart field `file`; `?optimize=false` stores it exactly |
+| `GET /api/tickets/{key}/attachments/{id}` | downloads one |
+| `DELETE /api/tickets/{key}/attachments/{id}` | deletes one |
+
+Uploads are untrusted: every download is sent with `nosniff`, and only PNG, JPEG, GIF and WebP,
+told by their content, are shown in the browser. Everything else, HTML and SVG included, is saved
+as a file.
 
 ## Waiting on you
 
@@ -72,13 +100,15 @@ HTTP transport; each agent's token sets its role and is the author of what it wr
 | `create_project` | name, key prefix | key |
 | `update_project` | key; new name, archived flag | key |
 | `list_tickets` | project; optional status, label, text, waiting, trash, limit | key, title, status |
-| `get_ticket` | key; optional comments and history | ticket with relations |
+| `get_ticket` | key; optional comments and history | ticket with relations and attachments' id, name and size |
 | `create_ticket` | project, title; optional fields | key |
 | `update_ticket` | key and only the changed fields; version for title or description | key, status, version |
 | `trash_ticket` | key | confirmation |
 | `restore_ticket` | key | confirmation |
 | `add_comment` | key, body, needs user or resolves flag | comment id |
 | `link_tickets` | from, to, type, remove flag | confirmation |
+| `attachment_commands` | key | the curl commands to upload and download the ticket's files |
+| `delete_attachment` | key, attachment id | confirmation |
 
 With `ALLOW_IMPORT=true`, off by default, an orchestrator token is also offered:
 
@@ -86,6 +116,9 @@ With `ALLOW_IMPORT=true`, off by default, an orchestrator token is also offered:
 | --- | --- | --- |
 | `import_ticket` | as `create_ticket`, created at; optional number, updated, started and completed at | key |
 | `import_comment` | key, body, created at; optional author name | comment id |
+
+An old attachment is uploaded over HTTP with `?createdAt=` and optionally `&author=`, which only
+work while `ALLOW_IMPORT=true`, for the orchestrator.
 
 Keep answers small: lists carry no descriptions or comments and default to 20 rows, writes answer
 in one line, tool descriptions are a sentence or two, errors say what to do instead.
@@ -95,8 +128,11 @@ in one line, tool descriptions are a sentence or two, errors say what to do inst
 The logo and favicon are `assets/logo.svg`.
 
 Board (drag between statuses), list (sort and search), waiting-on-you list, ticket page (edit,
-comments, relations, history), projects and tokens. Agents' changes appear without a reload;
-refreshing every few seconds is enough. Rendered Markdown is sanitised, because agents write it.
+comments, relations, attachments, history), projects and tokens. Agents' changes appear without a reload;
+refreshing every few seconds is enough. Files are added with a picker, by dropping or by pasting,
+with a "Compress images" box that starts ticked; images are previewed and deleting asks first. A
+parent's page adds subtasks and shows how many are done, leaving out canceled and trashed ones, and a
+subtask's board card names its parent. Rendered Markdown is sanitised, because agents write it.
 
 ## Tech and running
 

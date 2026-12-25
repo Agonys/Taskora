@@ -112,6 +112,89 @@ describe('the session', () => {
   });
 });
 
+describe('using the session', () => {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const readMe = (cookie: string) => request(server()).get('/api/auth/me').set('Cookie', cookie);
+  const readExpiry = () =>
+    test.app.get<Database>(DATABASE).select().from(sessions).get()?.expiresAt;
+  const passTime = (milliseconds: number) => vi.setSystemTime(Date.now() + milliseconds);
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+  });
+
+  it('extends the stored session and the cookie', async () => {
+    const cookie = await readCookie();
+    passTime(DAY_MS);
+
+    const response = await readMe(cookie).expect(200);
+
+    const [renewed] = response.get('Set-Cookie') ?? [];
+    expect(renewed?.split(';')[0]).toBe(cookie.split(';')[0]);
+    expect(renewed).toContain(`Max-Age=${30 * 24 * 60 * 60};`);
+    expect(renewed).toContain('HttpOnly');
+    expect(renewed).toContain('SameSite=Strict');
+    expect(renewed).toContain('Path=/api');
+    expect(readExpiry()).toBe(new Date(Date.now() + 30 * DAY_MS).toISOString());
+  });
+
+  it('keeps someone logged in past the first 30 days', async () => {
+    const cookie = await readCookie();
+
+    passTime(29 * DAY_MS);
+    await readMe(cookie).expect(200);
+    passTime(29 * DAY_MS);
+
+    await readMe(cookie).expect(200);
+  });
+
+  it('writes nothing again until a day has passed', async () => {
+    const cookie = await readCookie();
+    const expiry = readExpiry();
+    passTime(DAY_MS - 1);
+
+    const response = await readMe(cookie).expect(200);
+
+    expect(response.get('Set-Cookie')).toBeUndefined();
+    expect(readExpiry()).toBe(expiry);
+  });
+
+  it('does not revive an expired session', async () => {
+    const cookie = await readCookie();
+    const expiry = readExpiry();
+    passTime(30 * DAY_MS);
+
+    const response = await readMe(cookie).expect(401);
+
+    expect(response.get('Set-Cookie')).toBeUndefined();
+    expect(readExpiry()).toBe(expiry);
+  });
+
+  it('does not revive a logged-out session', async () => {
+    const cookie = await readCookie();
+    await request(server()).post('/api/auth/logout').set('Cookie', cookie).expect(204);
+    passTime(DAY_MS);
+
+    const response = await readMe(cookie).expect(401);
+
+    expect(response.get('Set-Cookie')).toBeUndefined();
+    expect(readExpiry()).toBeUndefined();
+  });
+
+  it('clears the cookie at a logout that also renews it', async () => {
+    const cookie = await readCookie();
+    passTime(DAY_MS);
+
+    const response = await request(server())
+      .post('/api/auth/logout')
+      .set('Cookie', cookie)
+      .expect(204);
+
+    // The browser keeps the last one.
+    expect(response.get('Set-Cookie')?.at(-1)).toMatch(/^taskora_session=;/);
+  });
+});
+
 describe('PUT /api/auth/password', () => {
   const change = { currentPassword: TEST_PASSWORD, newPassword: 'new password' };
 

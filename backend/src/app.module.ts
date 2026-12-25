@@ -1,6 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module.js';
 import type { Config } from './common/config.js';
+import { ImportSwitchModule } from './common/importSwitch.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HttpModule } from './http/http.module.js';
@@ -19,12 +20,13 @@ export class AppModule {
         // First, so that its checks run before anything else.
         HttpModule.register(config.webRoot),
         DatabaseModule.register(config.databasePath),
+        ImportSwitchModule.register(config.allowImport),
         HealthModule,
         UsersModule.register(config.defaultUser),
         TokensModule,
         AuthModule.register(config.defaultUser),
         TicketViewsModule,
-        McpModule.register(config.allowImport),
+        McpModule,
       ],
     };
   }

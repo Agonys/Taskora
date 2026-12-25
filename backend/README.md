@@ -25,7 +25,7 @@ can be queried. The web page is served from `frontend/build`, or the folder in `
 the API, run `pnpm generate` there.
 
 - Everything under `/api` except login and health needs the session cookie from
-  `POST /api/auth/login`, which lasts 30 days.
+  `POST /api/auth/login`, which lasts 30 days. The attachment routes also take an agent's token.
 - The server answers only when called as `localhost`, `127.0.0.1` or `[::1]`, and refuses a request
   whose `Origin` is another address. A dev server that proxies `/api` must keep the `Host` header:
   in Vite write `'/api': { target: 'http://127.0.0.1:3000' }`, not the string shorthand, which
@@ -45,10 +45,26 @@ claude mcp add --transport http taskora http://127.0.0.1:3000/mcp \
 ```
 
 Other clients need the same address and header. Workers can use `list_projects`, `list_tickets`,
-`get_ticket` and `add_comment`; the other tools refuse them.
+`get_ticket`, `add_comment` and `attachment_commands`; the other tools refuse them.
 
 `ALLOW_IMPORT=true` adds two tools for the orchestrator, to
 [import from another tracker](../docs/running.md#import-from-another-tracker).
+
+### Attached files
+
+Agents move files with curl, not through MCP, and send their token along. Their shell needs it as
+`TASKORA_TOKEN`, so set that variable where each agent runs, to that agent's own token. Claude
+Code can then take the MCP header from it too: `Authorization: Bearer ${TASKORA_TOKEN}` in
+`.mcp.json`.
+
+```sh
+curl -sS --fail-with-body -H "Authorization: Bearer $TASKORA_TOKEN" \
+  -F 'file=@screenshot.png' http://127.0.0.1:3000/api/tickets/BIL-1/attachments
+curl -sS --fail-with-body -H "Authorization: Bearer $TASKORA_TOKEN" \
+  -o screenshot.png http://127.0.0.1:3000/api/tickets/BIL-1/attachments/1
+```
+
+The `attachment_commands` tool gives an agent these with the right address.
 
 ## Test
 
@@ -76,8 +92,8 @@ One folder in `src/` per feature. `common/` is shared by all. Lint lets another 
 a folder's `*.module.ts`, `*.service.ts` and `*.dto.ts`, and rejects import cycles. A
 `*.schema.ts` can only be imported by other schema files, for foreign keys.
 
-`ticket-views` reads a ticket or a list with what belongs to it (relations, comments, history,
-waiting filter); it is what `get_ticket` and `list_tickets` should call. Changes go to
+`ticket-views` reads a ticket or a list with what belongs to it (relations, attachments,
+comments, history, waiting filter); it is what `get_ticket` and `list_tickets` should call. Changes go to
 `tickets`, `comments` and `relations`. `auth` holds the web page's login, and `http` what applies
 to every request.
 

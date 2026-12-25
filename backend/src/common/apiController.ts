@@ -12,6 +12,7 @@ import { apiErrorSchema } from './api.dto.js';
 
 export const NEEDS_SESSION = 'needsSession';
 export const IS_PUBLIC = 'isPublic';
+export const ACCEPTS_TOKEN = 'acceptsToken';
 
 /** A request that the session guard has let through. */
 export interface ApiRequest extends Request {
@@ -30,6 +31,9 @@ export function ApiController(path: string): ClassDecorator {
 }
 
 export const Public = () => SetMetadata(IS_PUBLIC, true);
+
+/** Lets agents call the controller with their bearer token, besides the web page's session. */
+export const AcceptsToken = () => SetMetadata(ACCEPTS_TOKEN, true);
 
 export const CurrentActor = createParamDecorator((_data: unknown, context: ExecutionContext) => {
   const { actor } = context.switchToHttp().getRequest<ApiRequest>();

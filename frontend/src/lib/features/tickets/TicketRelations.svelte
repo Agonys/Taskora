@@ -8,6 +8,7 @@
   import type { Schemas } from '#lib/shared/api/client.ts';
   import { RELATION_KINDS, RELATION_NAMES, toLink } from './relationKinds.ts';
   import StatusText from './StatusText.svelte';
+  import TicketSubtasks from './TicketSubtasks.svelte';
   import { linkTickets, unlinkTickets, type LoadedTicket } from './ticketApi.ts';
 
   type Props = { ticket: LoadedTicket; onChanged: () => Promise<void> };
@@ -60,6 +61,8 @@
       </li>
     {/each}
   </ul>
+
+  <TicketSubtasks {ticket} {onChanged} />
 
   {#if !ticket.deletedAt}
     <form onsubmit={add} class="flex flex-wrap gap-2">

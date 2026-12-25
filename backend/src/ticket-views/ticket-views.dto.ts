@@ -1,7 +1,14 @@
 import type { ActivityDto } from '../activity/activity.dto.js';
+import type { AttachmentDto } from '../attachments/attachments.dto.js';
 import type { CommentDto } from '../comments/comments.dto.js';
-import type { RelationDto } from '../relations/relations.dto.js';
-import type { SortOrder, TicketDto, TicketSort, TicketStatus } from '../tickets/tickets.dto.js';
+import type { ParentDto, RelationDto } from '../relations/relations.dto.js';
+import type {
+  SortOrder,
+  TicketDto,
+  TicketSort,
+  TicketStatus,
+  TicketSummaryDto,
+} from '../tickets/tickets.dto.js';
 
 export interface ListTicketsDto {
   /** The project's key prefix. */
@@ -20,6 +27,11 @@ export interface ListTicketsDto {
   limit?: number | null;
 }
 
+export interface ListedTicketDto extends TicketSummaryDto {
+  /** `null` also when the parent is in the trash. */
+  parent: ParentDto | null;
+}
+
 export interface GetTicketDto {
   comments?: boolean;
   history?: boolean;
@@ -27,6 +39,7 @@ export interface GetTicketDto {
 
 export interface TicketDetailDto extends TicketDto {
   relations: RelationDto[];
+  attachments: AttachmentDto[];
   comments?: CommentDto[];
   history?: ActivityDto[];
 }

@@ -405,7 +405,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/TicketSummary"
+                    "$ref": "#/components/schemas/ListedTicket"
                   }
                 }
               }
@@ -617,9 +617,9 @@
         ]
       }
     },
-    "/api/tickets/{key}/comments": {
-      "post": {
-        "operationId": "CommentsController_add",
+    "/api/tickets/{key}/attachments": {
+      "get": {
+        "operationId": "AttachmentsController_list",
         "parameters": [
           {
             "name": "key",
@@ -630,23 +630,16 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateComment"
-              }
-            }
-          }
-        },
         "responses": {
-          "201": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Comment"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Attachment"
+                  }
                 }
               }
             }
@@ -668,7 +661,195 @@
           }
         ],
         "tags": [
-          "Comments"
+          "Attachments"
+        ]
+      },
+      "post": {
+        "operationId": "AttachmentsController_add",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "optimize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "createdAt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "author",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Attachment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Attachments"
+        ]
+      }
+    },
+    "/api/tickets/{key}/attachments/{id}": {
+      "get": {
+        "operationId": "AttachmentsController_download",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Attachments"
+        ]
+      },
+      "delete": {
+        "operationId": "AttachmentsController_remove",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Attachments"
         ]
       }
     },
@@ -852,6 +1033,61 @@
         ],
         "tags": [
           "Projects"
+        ]
+      }
+    },
+    "/api/tickets/{key}/comments": {
+      "post": {
+        "operationId": "CommentsController_add",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateComment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Comments"
         ]
       }
     },
@@ -1191,7 +1427,7 @@
           "Canceled"
         ]
       },
-      "TicketSummary": {
+      "ListedTicket": {
         "type": "object",
         "properties": {
           "key": {
@@ -1218,6 +1454,14 @@
           },
           "updatedAt": {
             "type": "string"
+          },
+          "parent": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Parent"
+              }
+            ]
           }
         },
         "required": [
@@ -1227,7 +1471,8 @@
           "priority",
           "labels",
           "dueDate",
-          "updatedAt"
+          "updatedAt",
+          "parent"
         ],
         "additionalProperties": false
       },
@@ -1240,6 +1485,22 @@
           "high",
           "urgent"
         ]
+      },
+      "Parent": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "additionalProperties": false
       },
       "TicketDetail": {
         "type": "object",
@@ -1306,6 +1567,12 @@
               "$ref": "#/components/schemas/Relation"
             }
           },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
           "comments": {
             "type": "array",
             "items": {
@@ -1336,6 +1603,7 @@
           "completedAt",
           "deletedAt",
           "relations",
+          "attachments",
           "comments",
           "history"
         ],
@@ -1376,6 +1644,63 @@
         ],
         "additionalProperties": false
       },
+      "Attachment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "author": {
+            "$ref": "#/components/schemas/Author"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "contentType",
+          "size",
+          "author",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "Author": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "orchestrator",
+              "worker"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "name"
+        ],
+        "additionalProperties": false
+      },
       "Comment": {
         "type": "object",
         "properties": {
@@ -1410,27 +1735,6 @@
         ],
         "additionalProperties": false
       },
-      "Author": {
-        "type": "object",
-        "properties": {
-          "role": {
-            "type": "string",
-            "enum": [
-              "user",
-              "orchestrator",
-              "worker"
-            ]
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "role",
-          "name"
-        ],
-        "additionalProperties": false
-      },
       "Activity": {
         "type": "object",
         "properties": {
@@ -1458,24 +1762,6 @@
           "newValue",
           "author",
           "createdAt"
-        ],
-        "additionalProperties": false
-      },
-      "CreateComment": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "string"
-          },
-          "needsUser": {
-            "type": "boolean"
-          },
-          "resolves": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "body"
         ],
         "additionalProperties": false
       },
@@ -1704,6 +1990,24 @@
             "type": "boolean"
           }
         },
+        "additionalProperties": false
+      },
+      "CreateComment": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "needsUser": {
+            "type": "boolean"
+          },
+          "resolves": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "body"
+        ],
         "additionalProperties": false
       },
       "Link": {

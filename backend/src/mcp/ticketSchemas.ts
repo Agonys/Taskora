@@ -72,6 +72,11 @@ export const addCommentSchema = z.strictObject({
   resolves: z.boolean().optional().describe('Closes open questions; orchestrator only'),
 });
 
+export const attachmentSchema = z.strictObject({
+  key: ticketKey,
+  id: z.int().describe('Attachment id, from get_ticket'),
+});
+
 export const linkTicketsSchema = z.strictObject({
   from: ticketKey,
   to: ticketKey,

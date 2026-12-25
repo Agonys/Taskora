@@ -1,5 +1,6 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { TokensModule } from '../tokens/tokens.module.js';
 import type { DefaultUser } from '../users/users.dto.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
@@ -11,7 +12,7 @@ export class AuthModule {
   static register(defaultUser: DefaultUser): DynamicModule {
     return {
       module: AuthModule,
-      imports: [UsersModule.register(defaultUser)],
+      imports: [TokensModule, UsersModule.register(defaultUser)],
       controllers: [AuthController],
       providers: [AuthService, { provide: APP_GUARD, useClass: SessionGuard }],
     };

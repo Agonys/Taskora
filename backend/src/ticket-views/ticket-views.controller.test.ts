@@ -3,10 +3,9 @@ import { CommentsService } from '../comments/comments.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { RelationsService } from '../relations/relations.service.js';
 import { logInToApp, startTestApp, type TestApp } from '../testApp.js';
-import { ticketSummarySchema } from '../tickets/tickets.api.dto.js';
 import type { CreateTicketDto } from '../tickets/tickets.dto.js';
 import { TicketsService } from '../tickets/tickets.service.js';
-import { ticketDetailSchema } from './ticket-views.api.dto.js';
+import { listedTicketSchema, ticketDetailSchema } from './ticket-views.api.dto.js';
 
 let test: TestApp;
 let web: Awaited<ReturnType<typeof logInToApp>>;
@@ -30,7 +29,7 @@ async function listKeys(query: Record<string, string> = {}): Promise<string[]> {
     .query({ project: 'BIL', ...query })
     .expect(200);
 
-  return ticketSummarySchema
+  return listedTicketSchema
     .array()
     .parse(response.body)
     .map((ticket) => ticket.key);
@@ -86,6 +85,26 @@ describe('GET /api/tickets', () => {
       await web.get(`/api/tickets?${query}`).expect(400);
     },
   );
+
+  it('names the parent of a subtask, also when the filters leave the parent out', async () => {
+    create({ title: 'Story' });
+    create({ title: 'Part', labels: ['part'] });
+    test.app.get(RelationsService).link(test.user, { from: 'BIL-1', to: 'BIL-2', type: 'parent' });
+    const listParents = async (query: Record<string, string>) => {
+      const response = await web.get('/api/tickets').query({ project: 'BIL', ...query });
+
+      return listedTicketSchema
+        .array()
+        .parse(response.body)
+        .map((ticket) => ticket.parent);
+    };
+
+    expect(await listParents({ label: 'part' })).toEqual([{ key: 'BIL-1', title: 'Story' }]);
+    expect(await listParents({ sort: 'key' })).toEqual([null, { key: 'BIL-1', title: 'Story' }]);
+
+    test.app.get(TicketsService).trash(test.user, 'BIL-1');
+    expect(await listParents({ label: 'part' })).toEqual([null]);
+  });
 
   it('answers 404 for an unknown project', async () => {
     await web.get('/api/tickets?project=NOPE').expect(404);

@@ -13,7 +13,7 @@
   import type { ListQuery, SortField } from './ticketApi.ts';
 
   type Props = {
-    tickets: Schemas['TicketSummary'][];
+    tickets: Schemas['ListedTicket'][];
     sort: SortField;
     order: NonNullable<ListQuery['order']>;
     onSort: (field: SortField) => void;

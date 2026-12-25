@@ -6,6 +6,13 @@ export function formatDateTime(value: string): string {
   return DATE_TIME.format(new Date(value));
 }
 
+export function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
 /** For a `YYYY-MM-DD` date, which has no time zone. */
 export function formatDate(value: string): string {
   return DATE.format(new Date(`${value}T00:00:00Z`));

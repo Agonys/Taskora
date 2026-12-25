@@ -143,17 +143,33 @@ export interface paths {
         patch: operations["TicketsController_update"];
         trace?: never;
     };
-    "/api/tickets/{key}/comments": {
+    "/api/tickets/{key}/attachments": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["AttachmentsController_list"];
         put?: never;
-        post: operations["CommentsController_add"];
+        post: operations["AttachmentsController_add"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tickets/{key}/attachments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AttachmentsController_download"];
+        put?: never;
+        post?: never;
+        delete: operations["AttachmentsController_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -205,6 +221,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["ProjectsController_update"];
+        trace?: never;
+    };
+    "/api/tickets/{key}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CommentsController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/relations": {
@@ -286,7 +318,7 @@ export interface components {
         };
         /** @enum {string} */
         TicketStatus: "Backlog" | "Todo" | "In Progress" | "To Review" | "Done" | "Canceled";
-        TicketSummary: {
+        ListedTicket: {
             key: string;
             title: string;
             status: components["schemas"]["TicketStatus"];
@@ -294,9 +326,14 @@ export interface components {
             labels: string[];
             dueDate: string | null;
             updatedAt: string;
+            parent: components["schemas"]["Parent"] | null;
         };
         /** @enum {string} */
         TicketPriority: "none" | "low" | "medium" | "high" | "urgent";
+        Parent: {
+            key: string;
+            title: string;
+        };
         TicketDetail: {
             key: string;
             title: string;
@@ -314,6 +351,7 @@ export interface components {
             completedAt: string | null;
             deletedAt: string | null;
             relations: components["schemas"]["Relation"][];
+            attachments: components["schemas"]["Attachment"][];
             comments: components["schemas"]["Comment"][];
             history: components["schemas"]["Activity"][];
         };
@@ -325,6 +363,19 @@ export interface components {
             status: components["schemas"]["TicketStatus"];
             trashed: boolean;
         };
+        Attachment: {
+            id: number;
+            fileName: string;
+            contentType: string;
+            size: number;
+            author: components["schemas"]["Author"];
+            createdAt: string;
+        };
+        Author: {
+            /** @enum {string} */
+            role: "user" | "orchestrator" | "worker";
+            name: string;
+        };
         Comment: {
             id: number;
             author: components["schemas"]["Author"];
@@ -333,22 +384,12 @@ export interface components {
             resolves: boolean;
             createdAt: string;
         };
-        Author: {
-            /** @enum {string} */
-            role: "user" | "orchestrator" | "worker";
-            name: string;
-        };
         Activity: {
             field: string;
             oldValue: string | null;
             newValue: string | null;
             author: components["schemas"]["Author"];
             createdAt: string;
-        };
-        CreateComment: {
-            body: string;
-            needsUser?: boolean;
-            resolves?: boolean;
         };
         CreateTicket: {
             title: string;
@@ -401,6 +442,11 @@ export interface components {
         UpdateProject: {
             name?: string;
             archived?: boolean;
+        };
+        CreateComment: {
+            body: string;
+            needsUser?: boolean;
+            resolves?: boolean;
         };
         Link: {
             from: string;
@@ -674,7 +720,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TicketSummary"][];
+                    "application/json": components["schemas"]["ListedTicket"][];
                 };
             };
             /** @description Refused */
@@ -814,7 +860,7 @@ export interface operations {
             };
         };
     };
-    CommentsController_add: {
+    AttachmentsController_list: {
         parameters: {
             query?: never;
             header?: never;
@@ -823,9 +869,46 @@ export interface operations {
             };
             cookie?: never;
         };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attachment"][];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AttachmentsController_add: {
+        parameters: {
+            query?: {
+                optimize?: "true" | "false";
+                createdAt?: string;
+                author?: string;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateComment"];
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
             };
         };
         responses: {
@@ -834,8 +917,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Comment"];
+                    "application/json": components["schemas"]["Attachment"];
                 };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AttachmentsController_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    AttachmentsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Refused */
             default: {
@@ -959,6 +1102,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Project"];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    CommentsController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateComment"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Comment"];
                 };
             };
             /** @description Refused */

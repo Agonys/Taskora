@@ -9,7 +9,7 @@ import { updateTicket } from './ticketApi.ts';
 type Status = Schemas['TicketStatus'];
 
 /** `id` is what svelte-dnd-action tells the cards apart by. */
-export type BoardCard = Schemas['TicketSummary'] & { id: string };
+export type BoardCard = Schemas['ListedTicket'] & { id: string };
 
 export type Columns = Record<Status, BoardCard[]>;
 
@@ -20,7 +20,7 @@ export type BoardMoves = ReturnType<typeof createBoardMoves>;
  * card stays in its new column until the server has answered, whatever a refresh brings meanwhile.
  */
 export function createBoardMoves(
-  tickets: () => Schemas['TicketSummary'][],
+  tickets: () => Schemas['ListedTicket'][],
   refresh: () => Promise<void>,
 ) {
   let dragged = $state.raw<Columns>();
@@ -72,7 +72,7 @@ export function createBoardMoves(
 }
 
 function groupByStatus(
-  tickets: Schemas['TicketSummary'][],
+  tickets: Schemas['ListedTicket'][],
   pending: ReadonlyMap<string, { status: Status }>,
 ): Columns {
   const columns = Object.fromEntries(STATUSES.map((status) => [status, []])) as unknown as Columns;

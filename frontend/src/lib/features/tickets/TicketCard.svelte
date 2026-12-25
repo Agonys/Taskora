@@ -1,5 +1,6 @@
 <script lang="ts">
   import Calendar from '@lucide/svelte/icons/calendar';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import MessageCircleQuestionMark from '@lucide/svelte/icons/message-circle-question-mark';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { goto } from '$app/navigation';
@@ -12,7 +13,7 @@
   import { waitingStore } from './waitingStore.svelte.ts';
 
   type Props = {
-    ticket: Schemas['TicketSummary'];
+    ticket: Schemas['ListedTicket'];
     /** The column the card is in, which a move changes before the ticket does. */
     status: Schemas['TicketStatus'];
   };
@@ -43,7 +44,21 @@
 >
   <div class="space-y-1">
     <div class="flex items-center justify-between gap-2 text-xs">
-      <span class="text-muted-foreground">{ticket.key}</span>
+      <span class="flex items-center gap-1 text-muted-foreground">
+        {ticket.key}
+        {#if ticket.parent}
+          <ChevronRight class="size-3.5" aria-hidden="true" />
+          <span class="sr-only">Subtask of</span>
+          <a
+            href={resolve('/(app)/(tickets)/tickets/[key]', { key: ticket.parent.key })}
+            draggable="false"
+            title="Subtask of {ticket.parent.key}: {ticket.parent.title}"
+            class="hover:underline"
+          >
+            {ticket.parent.key}
+          </a>
+        {/if}
+      </span>
       {#if hasQuestion}
         <span class="inline-flex items-center gap-1 font-medium text-amber-300">
           <MessageCircleQuestionMark class="size-3.5" aria-hidden="true" /> Open question

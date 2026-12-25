@@ -21,3 +21,8 @@ export interface RelationDto {
   status: TicketStatus;
   trashed: boolean;
 }
+
+export interface ParentDto {
+  key: string;
+  title: string;
+}

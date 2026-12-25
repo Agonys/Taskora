@@ -15,6 +15,9 @@ export function describeChange({ field, oldValue, newValue }: Schemas['Activity'
       ? `added a link: ${describeRelation(newValue)}`
       : `removed a link: ${describeRelation(oldValue ?? '')}`;
   }
+  if (field === 'attachment') {
+    return newValue ? `attached ${newValue}` : `deleted the file ${oldValue}`;
+  }
   // A whole description would drown the list.
   if (field === 'description') return 'changed the description';
 

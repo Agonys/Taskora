@@ -95,6 +95,19 @@ describe('the import switch', () => {
   });
 });
 
+describe('attachment_commands', () => {
+  it('says how to keep an old date while importing, to the orchestrator only', async () => {
+    const orchestrator = await start(true);
+    const worker = await connect('worker');
+    await call(orchestrator, 'import_ticket', imported);
+
+    expect(await call(orchestrator, 'attachment_commands', { key: 'BIL-1' })).toContain(
+      'createdAt=',
+    );
+    expect(await call(worker, 'attachment_commands', { key: 'BIL-1' })).not.toContain('createdAt');
+  });
+});
+
 describe('import_ticket', () => {
   let orchestrator: Client;
 

@@ -3,10 +3,12 @@ import { ApiOkResponse } from '@nestjs/swagger';
 import { z } from 'zod';
 import type { Actor } from '../common/actor.js';
 import { ApiController, CurrentActor } from '../common/apiController.js';
-import { ticketSummarySchema } from '../tickets/tickets.api.dto.js';
-import type { TicketSummaryDto } from '../tickets/tickets.dto.js';
-import { listTicketsSchema, ticketDetailSchema } from './ticket-views.api.dto.js';
-import type { ListTicketsDto, TicketDetailDto } from './ticket-views.dto.js';
+import {
+  listedTicketSchema,
+  listTicketsSchema,
+  ticketDetailSchema,
+} from './ticket-views.api.dto.js';
+import type { ListedTicketDto, ListTicketsDto, TicketDetailDto } from './ticket-views.dto.js';
 import { TicketViewsService } from './ticket-views.service.js';
 
 @ApiController('tickets')
@@ -14,11 +16,11 @@ export class TicketViewsController {
   constructor(private readonly ticketViewsService: TicketViewsService) {}
 
   @Get()
-  @ApiOkResponse({ standardSchema: z.array(ticketSummarySchema) })
+  @ApiOkResponse({ standardSchema: z.array(listedTicketSchema) })
   list(
     @CurrentActor() actor: Actor,
     @Query({ schema: listTicketsSchema }) query: ListTicketsDto,
-  ): TicketSummaryDto[] {
+  ): ListedTicketDto[] {
     return this.ticketViewsService.list(actor, { limit: null, ...query });
   }
 

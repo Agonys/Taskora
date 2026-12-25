@@ -47,15 +47,20 @@ export function registerTicketTools(
   server.registerTool(
     'get_ticket',
     {
-      description: 'Reads a ticket with its relations, and on request comments and history.',
+      description:
+        'Reads a ticket with its relations and attached files, and on request comments and history.',
       inputSchema: getTicketSchema,
     },
     ({ key, ...include }) =>
       toolResult(() => {
-        const ticket = ticketViewsService.get(actor, key, include);
-        if (!ticket.history) return ticket;
+        const { attachments, history, ...ticket } = ticketViewsService.get(actor, key, include);
+        const files = attachments.map(({ id, fileName, size }) => ({ id, fileName, size }));
 
-        return { ...ticket, history: shortenHistory(ticket.history) };
+        return {
+          ...ticket,
+          ...(files.length && { attachments: files }),
+          ...(history && { history: shortenHistory(history) }),
+        };
       }),
   );
 

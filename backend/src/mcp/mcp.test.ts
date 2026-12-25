@@ -1,5 +1,6 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { AttachmentsService } from '../attachments/attachments.service.js';
 import type { TokenRole } from '../common/actor.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { startTestApp, type TestApp } from '../testApp.js';
@@ -73,8 +74,10 @@ describe('the endpoint', () => {
 
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       'add_comment',
+      'attachment_commands',
       'create_project',
       'create_ticket',
+      'delete_attachment',
       'get_ticket',
       'link_tickets',
       'list_projects',
@@ -295,5 +298,42 @@ describe('a worker', () => {
     const input = { key: 'BIL-1', body: 'Closed', resolves: true };
 
     expect(await refusal(worker, 'add_comment', input)).toContain('without "resolves"');
+  });
+});
+
+describe('attachments', () => {
+  const attach = () =>
+    test.app
+      .get(AttachmentsService)
+      .add(test.worker, 'BIL-1', { fileName: 'log.txt', data: Buffer.from('secret content') });
+
+  it('are named in get_ticket, without their content', async () => {
+    expect(await answer(worker, 'get_ticket', { key: 'BIL-1' })).not.toContain('attachments');
+    const { id } = await attach();
+
+    expect(await json(worker, 'get_ticket', { key: 'BIL-1' })).toMatchObject({
+      attachments: [{ id, fileName: 'log.txt', size: 14 }],
+    });
+  });
+
+  it('are moved with curl at the address the agent uses', async () => {
+    const upload = await answer(worker, 'attachment_commands', { key: 'bil-1' });
+
+    expect(upload).toContain(`'${url.origin}/api/tickets/BIL-1/attachments'`);
+    expect(upload).not.toContain('Download');
+    expect(upload).not.toContain('createdAt');
+    await attach();
+    expect(await answer(worker, 'attachment_commands', { key: 'BIL-1' })).toContain('Download');
+    expect(await refusal(worker, 'attachment_commands', { key: 'BIL-9' })).toContain('no ticket');
+  });
+
+  it('are deleted by the orchestrator only', async () => {
+    const { id } = await attach();
+
+    expect(await refusal(worker, 'delete_attachment', { key: 'BIL-1', id })).toContain('Workers');
+    expect(await answer(orchestrator, 'delete_attachment', { key: 'BIL-1', id })).toBe('Deleted.');
+    expect(await refusal(orchestrator, 'delete_attachment', { key: 'BIL-1', id })).toContain(
+      'no attachment',
+    );
   });
 });
