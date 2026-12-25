@@ -9,7 +9,6 @@ the user edit this file.
 
 ## Todo
 
-- TA-1 Backend scaffold: NestJS, Drizzle with SQLite, lint, tests, boundaries, CI
 - TA-2 Data model, role rules and services, default user, tokens (after TA-1)
 - TA-3 MCP server (after TA-2)
 - TA-4 REST API and generated api-client (after TA-2)
@@ -18,6 +17,8 @@ the user edit this file.
 - TA-7 Docker setup and backups (after TA-3 and TA-8)
 
 ## In Progress
+
+- TA-1 Backend scaffold: NestJS, Drizzle with SQLite, lint, tests, boundaries, CI — `feat/TA-1-backend-scaffold`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3Aa678752b-c075-4489-8265-0e28bfde7d06)
 
 ## To Review
 
