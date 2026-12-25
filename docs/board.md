@@ -14,8 +14,8 @@ don't bump `updatedAt`; search ignores case for ASCII only; requests over about 
 
 ## In Progress
 
-- TA-7 Docker setup and backups (after TA-3 and TA-8; migrate on container start, backup first) — `feat/TA-7-docker-backups`
-- TA-11 Fix the label change lost with commas, and keep history in `get_ticket` answers small — `fix/TA-11-labels-history`
+- TA-7 Docker setup and backups (after TA-3 and TA-8; migrate on container start, backup first) — `feat/TA-7-docker-backups`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3A2a96c062-adf4-466c-b854-c9716f657b6b)
+- TA-11 Fix the label change lost with commas, and keep history in `get_ticket` answers small — `fix/TA-11-labels-history`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3A386e397e-8d0c-4e13-a718-a2d5f36fb662)
 
 ## To Review
 
