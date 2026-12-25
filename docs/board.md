@@ -17,6 +17,7 @@ Awaiting the user (found testing MCP, not a ticket yet): search ignores case for
 - TA-18 Archived projects are locked — `fix/TA-18-ticket-fixes`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ac4fe7d91-caa4-497f-93b6-b9dcee1ddb20%3Adelegate-task%3Ata-18-19-20-backend-fixes)
 - TA-19 Every change to a ticket updates its last-updated time — `fix/TA-18-ticket-fixes`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ac4fe7d91-caa4-497f-93b6-b9dcee1ddb20%3Adelegate-task%3Ata-18-19-20-backend-fixes)
 - TA-20 PNG optimization quality 100 — `fix/TA-18-ticket-fixes`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ac4fe7d91-caa4-497f-93b6-b9dcee1ddb20%3Adelegate-task%3Ata-18-19-20-backend-fixes)
+- TA-21 Attachment gallery: open attachments enlarged in a modal, move with arrows and arrow keys — `feat/TA-21-attachment-gallery`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ac4fe7d91-caa4-497f-93b6-b9dcee1ddb20%3Adelegate-task%3Ata-21-attachment-gallery)
 
 ## To Review
 
