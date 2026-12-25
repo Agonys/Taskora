@@ -20,7 +20,7 @@ the user edit this file.
 
 ## To Review
 
-- TA-1 Backend scaffold: NestJS, Drizzle with SQLite, lint, tests, boundaries, CI — `feat/TA-1-backend-scaffold`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3Aa678752b-c075-4489-8265-0e28bfde7d06) `6ff3057`; Biome trial on `feat/TA-1-biome-trial` `8fbe122`, ESLint recommended, user to choose
+- TA-1 Backend scaffold: NestJS, Drizzle with SQLite, lint, tests, boundaries, CI — `feat/TA-1-backend-scaffold`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3Aa678752b-c075-4489-8265-0e28bfde7d06) `6ff3057`; user chose to keep ESLint (Biome trial stays unmerged on `feat/TA-1-biome-trial`)
 
 ## Done
 
