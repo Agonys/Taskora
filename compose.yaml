@@ -13,6 +13,7 @@ services:
     environment:
       DEFAULT_USER_NAME: ${DEFAULT_USER_NAME:-admin}
       DEFAULT_USER_PASSWORD: ${DEFAULT_USER_PASSWORD:-}
+      ALLOW_IMPORT: ${ALLOW_IMPORT:-false}
     volumes:
       - data:/data
       - type: bind

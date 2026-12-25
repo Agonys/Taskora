@@ -6,6 +6,8 @@ export interface Config {
   port: number;
   /** The built web page. It doesn't have to exist. */
   webRoot: string;
+  /** Offers the orchestrator the MCP import tools, to port tickets from another tracker. */
+  allowImport: boolean;
   defaultUser: { name: string; password: string | undefined };
 }
 
@@ -26,6 +28,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     host: env['HOST'] || DEFAULT_HOST,
     port: parsePort(env['PORT']),
     webRoot: env['WEB_ROOT'] || DEFAULT_WEB_ROOT,
+    // Only this exact value, so that a typo leaves it off.
+    allowImport: env['ALLOW_IMPORT'] === 'true',
     defaultUser: {
       name: env['DEFAULT_USER_NAME'] || DEFAULT_USER_NAME,
       password: env['DEFAULT_USER_PASSWORD'] || undefined,

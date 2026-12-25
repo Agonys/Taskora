@@ -1,12 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, gt, notExists, or } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
-import type { Actor } from '../common/actor.js';
+import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
+import { requireTimestamp } from '../common/timestamps.js';
 import { requireText } from '../common/validation.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { TicketsService } from '../tickets/tickets.service.js';
-import type { CommentDto, CreateCommentDto } from './comments.dto.js';
+import type { CommentDto, CreateCommentDto, ImportCommentDto } from './comments.dto.js';
 import { comments } from './comments.schema.js';
 
 @Injectable()
@@ -38,6 +39,37 @@ export class CommentsService {
         needsUser: input.needsUser ?? false,
         resolves: input.resolves ?? false,
         createdAt: new Date().toISOString(),
+      })
+      .returning()
+      .get();
+
+    return toDto(row);
+  }
+
+  /**
+   * For porting from another tracker, oldest first, as comments are ordered by insert id. It
+   * neither opens nor closes a question.
+   */
+  importComment(actor: Actor, key: string, input: ImportCommentDto): CommentDto {
+    requireManager(actor);
+
+    const createdAt = requireTimestamp(input.createdAt, 'createdAt');
+    const authorName =
+      input.author === undefined ? actor.name : requireText(input.author, 'author');
+    const ticket = this.ticketsService.findLiveRecord(actor, key);
+    const row = this.database
+      .insert(comments)
+      .values({
+        ticketId: ticket.id,
+        userId: actor.userId,
+        tokenId: actor.tokenId,
+        // Never `user`, whose comments close questions.
+        authorRole: 'orchestrator',
+        authorName,
+        body: requireText(input.body, 'body'),
+        needsUser: false,
+        resolves: false,
+        createdAt,
       })
       .returning()
       .get();

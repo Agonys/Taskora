@@ -10,7 +10,12 @@ export class ActivityService {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
   /** Call inside the transaction that makes the change, so neither is saved without the other. */
-  record(actor: Actor, ticketId: number, change: ActivityChange): void {
+  record(
+    actor: Actor,
+    ticketId: number,
+    change: ActivityChange,
+    createdAt = new Date().toISOString(),
+  ): void {
     this.database
       .insert(activity)
       .values({
@@ -20,7 +25,7 @@ export class ActivityService {
         authorRole: actor.role,
         authorName: actor.name,
         ...change,
-        createdAt: new Date().toISOString(),
+        createdAt,
       })
       .run();
   }

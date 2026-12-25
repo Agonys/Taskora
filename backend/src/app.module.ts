@@ -24,7 +24,7 @@ export class AppModule {
         TokensModule,
         AuthModule.register(config.defaultUser),
         TicketViewsModule,
-        McpModule,
+        McpModule.register(config.allowImport),
       ],
     };
   }

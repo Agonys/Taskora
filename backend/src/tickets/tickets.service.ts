@@ -4,12 +4,15 @@ import { ActivityService } from '../activity/activity.service.js';
 import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
 import { DATABASE, type Database } from '../database/database.module.js';
+import type { ProjectRecord } from '../projects/projects.dto.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { datesForStatus, listChanges } from './ticketChanges.js';
 import { cleanFields } from './ticketFields.js';
+import { importedDates, requireTicketNumber } from './ticketImport.js';
 import { checkLimit, searchCondition, searchOrder } from './ticketSearch.js';
 import type {
   CreateTicketDto,
+  ImportTicketDto,
   TicketDto,
   TicketRecord,
   TicketSearch,
@@ -28,41 +31,38 @@ export class TicketsService {
   create(actor: Actor, input: CreateTicketDto): TicketDto {
     requireManager(actor);
 
-    const fields = cleanFields(input);
-    // `cleanFields` refuses an empty title; this also refuses a missing one.
-    if (!fields.title) throw new DomainError('invalid', 'Give a title.');
-    const title = fields.title;
-    const status = fields.status ?? 'Backlog';
+    const fields = cleanNewTicket(input);
 
     return this.write(() => {
       const project = this.projectsService.findRecord(actor, input.project);
       const number = this.projectsService.takeTicketNumber(project.id);
       const now = new Date().toISOString();
-      const row = this.database
-        .insert(tickets)
-        .values({
-          description: '',
-          priority: 'none',
-          labels: [],
-          ...fields,
-          title,
-          status,
-          ...datesForStatus(status, { startedAt: null, completedAt: null }, now),
-          projectId: project.id,
-          number,
-          key: `${project.key}-${number}`,
-          createdAt: now,
-          updatedAt: now,
-        })
-        .returning()
-        .get();
-      this.activityService.record(actor, row.id, {
-        field: 'created',
-        oldValue: null,
-        newValue: row.key,
-      });
 
-      return toDto(row);
+      return this.insert(actor, project, number, {
+        ...fields,
+        ...datesForStatus(fields.status, { startedAt: null, completedAt: null }, now),
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+  }
+
+  /** For porting from another tracker: the number and the dates come from the caller. */
+  importTicket(actor: Actor, input: ImportTicketDto): TicketDto {
+    requireManager(actor);
+
+    const fields = cleanNewTicket(input);
+    const dates = importedDates(input, fields.status);
+    const wanted = input.number === undefined ? undefined : requireTicketNumber(input.number);
+
+    return this.write(() => {
+      const project = this.projectsService.findRecord(actor, input.project);
+      const number =
+        wanted === undefined
+          ? this.projectsService.takeTicketNumber(project.id)
+          : this.claimNumber(project, wanted);
+
+      return this.insert(actor, project, number, { ...fields, ...dates });
     });
   }
 
@@ -189,11 +189,64 @@ export class TicketsService {
     return toDto(row);
   }
 
+  private claimNumber(project: ProjectRecord, number: number): number {
+    const key = `${project.key}-${number}`;
+    // By key, which also finds a trashed ticket: its number stays taken.
+    const taken = this.database.select().from(tickets).where(eq(tickets.key, key)).get();
+    if (taken) {
+      const where = taken.deletedAt ? ' by a ticket in the trash' : '';
+      throw new DomainError('conflict', `${key} is taken${where}. Choose another number.`);
+    }
+    this.projectsService.skipTicketNumber(project.id, number);
+
+    return number;
+  }
+
+  /** Call inside a write. The "created" history entry has the ticket's own date. */
+  private insert(
+    actor: Actor,
+    project: ProjectRecord,
+    number: number,
+    values: NewTicket,
+  ): TicketDto {
+    const row = this.database
+      .insert(tickets)
+      .values({ ...values, projectId: project.id, number, key: `${project.key}-${number}` })
+      .returning()
+      .get();
+    this.activityService.record(
+      actor,
+      row.id,
+      { field: 'created', oldValue: null, newValue: row.key },
+      row.createdAt,
+    );
+
+    return toDto(row);
+  }
+
   // There is one connection, so other services' queries made meanwhile are part of the
   // transaction. `immediate` locks before reading, so nothing changes between check and write.
   private write<T>(change: () => T): T {
     return this.database.transaction(change, { behavior: 'immediate' });
   }
+}
+
+type NewTicket = Omit<typeof tickets.$inferInsert, 'projectId' | 'number' | 'key'>;
+
+/** The checked fields of a new ticket, with what is left out filled in. */
+function cleanNewTicket(input: CreateTicketDto) {
+  const fields = cleanFields(input);
+  // `cleanFields` refuses an empty title; this also refuses a missing one.
+  if (!fields.title) throw new DomainError('invalid', 'Give a title.');
+
+  return {
+    description: '',
+    priority: 'none' as const,
+    labels: [],
+    ...fields,
+    title: fields.title,
+    status: fields.status ?? 'Backlog',
+  };
 }
 
 /** Picks the public fields, so ids never reach a caller. */

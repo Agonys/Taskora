@@ -45,6 +45,19 @@ export interface CreateTicketDto extends TicketFieldsDto {
   title: string;
 }
 
+/** A ticket from another tracker, with its own number and dates. */
+export interface ImportTicketDto extends CreateTicketDto {
+  /** The ticket gets the key `PREFIX-number`. The project's next one when left out. */
+  number?: number;
+  /** ISO 8601 with a time zone, like the other timestamps here. */
+  createdAt: string;
+  /** Defaults to `createdAt`. */
+  updatedAt?: string;
+  startedAt?: string;
+  /** Only with status `Done`. */
+  completedAt?: string;
+}
+
 /** Only the changed fields. */
 export interface UpdateTicketDto extends TicketFieldsDto {
   /** Needed to change the title or description. */

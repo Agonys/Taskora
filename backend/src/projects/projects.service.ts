@@ -92,6 +92,18 @@ export class ProjectsService {
 
     return row.next - 1;
   }
+
+  /**
+   * For an imported ticket that brings its own number: later tickets count on after it. Call
+   * inside the transaction that creates the ticket.
+   */
+  skipTicketNumber(projectId: number, number: number): void {
+    this.database
+      .update(projects)
+      .set({ nextTicketNumber: sql`max(${projects.nextTicketNumber}, ${number + 1})` })
+      .where(eq(projects.id, projectId))
+      .run();
+  }
 }
 
 function toRecord(row: typeof projects.$inferSelect): ProjectRecord {

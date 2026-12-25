@@ -86,6 +86,30 @@ An older backup is migrated on that start.
 To move in a database from elsewhere, for example a development one, write it into the backup folder
 with `sqlite3 <database> "VACUUM INTO 'backups/taskora-import.db'"` and restore that file.
 
+## Import from another tracker
+
+Two extra MCP tools port tickets with their old numbers and dates. They exist only while the switch
+is on, and only for an orchestrator token.
+
+1. Set `ALLOW_IMPORT=true` in `.env`, then run `docker compose up -d`.
+2. Reconnect the orchestrator, so that it sees the new tools.
+3. Import. For one more backup first, see [Back up](#back-up).
+4. Set `ALLOW_IMPORT=false` again and run `docker compose up -d`.
+
+| Tool | Input |
+| --- | --- |
+| `import_ticket` | what `create_ticket` takes, plus `createdAt`; optional `number`, `updatedAt`, `startedAt`, `completedAt` |
+| `import_comment` | `key`, `body`, `createdAt`; optional `author` |
+
+- `number` 12 in project `FAL` gives `FAL-12`. A taken number is refused, also that of a trashed
+  ticket. Later tickets count on after the highest number, which can't be undone.
+- Times are ISO 8601 with a zone, such as `2025-03-01T14:30:00Z`, and not in the future.
+- Send each ticket's comments oldest first: they are shown in the order they are added.
+- Import relations with `link_tickets`; its history entries are dated today. Changing an imported
+  ticket with another tool sets `updatedAt` to now, so give it its final fields on import.
+- A refused call changes nothing, so a script can be run again. A repeated `import_comment` that
+  had succeeded adds the comment twice.
+
 ## Data
 
 Restarting or recreating the container keeps the data: it is in the volume.

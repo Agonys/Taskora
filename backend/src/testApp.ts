@@ -25,13 +25,14 @@ export interface TestApp {
 }
 
 /** The whole app on its own migrated database file, with one actor per role. */
-export async function startTestApp(): Promise<TestApp> {
+export async function startTestApp({ allowImport = false } = {}): Promise<TestApp> {
   const folder = mkdtempSync(join(tmpdir(), 'taskora-test-'));
   const config: Config = {
     databasePath: join(folder, 'taskora.db'),
     host: '127.0.0.1',
     port: 0,
     webRoot: join(folder, 'web'),
+    allowImport,
     defaultUser: { name: 'admin', password: TEST_PASSWORD },
   };
   const database = openDatabase(config.databasePath);

@@ -16,6 +16,7 @@ const app = await NestFactory.create(
     host: '127.0.0.1',
     port: 0,
     webRoot: '',
+    allowImport: false,
     defaultUser: { name: 'admin', password: undefined },
   }),
 );

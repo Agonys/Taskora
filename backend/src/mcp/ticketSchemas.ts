@@ -39,6 +39,23 @@ export const createTicketSchema = z.strictObject({
   ...optionalFields,
 });
 
+const timestamp = z.string().describe('ISO 8601 with a time zone, such as 2025-03-01T14:30:00Z');
+
+export const importTicketSchema = createTicketSchema.extend({
+  number: z.int().min(1).optional().describe('Gives the key PREFIX-number; else the next one'),
+  createdAt: timestamp,
+  updatedAt: timestamp.optional().describe('Defaults to createdAt'),
+  startedAt: timestamp.optional(),
+  completedAt: timestamp.optional().describe('Only with status Done'),
+});
+
+export const importCommentSchema = z.strictObject({
+  key: ticketKey,
+  body: z.string().describe('Markdown'),
+  createdAt: timestamp,
+  author: z.string().optional().describe("Who wrote it; else your token's name"),
+});
+
 export const updateTicketSchema = z.strictObject({
   key: ticketKey,
   title: z.string().optional(),

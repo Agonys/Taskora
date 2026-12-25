@@ -1,5 +1,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { Injectable, Logger, type OnModuleDestroy, UnauthorizedException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { toNodeHandler } from '@modelcontextprotocol/node';
 import { type AuthInfo, createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { CommentsService } from '../comments/comments.service.js';
@@ -9,9 +15,12 @@ import { RelationsService } from '../relations/relations.service.js';
 import { TicketViewsService } from '../ticket-views/ticket-views.service.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
+import { registerImportTools } from './importTools.js';
 import type { McpRequestDto } from './mcp.dto.js';
 import { registerProjectTools } from './projectTools.js';
 import { registerTicketTools } from './ticketTools.js';
+
+export const ALLOW_IMPORT = Symbol('ALLOW_IMPORT');
 
 /** The MCP endpoint. It keeps no session: every request brings its token. */
 @Injectable()
@@ -30,6 +39,7 @@ export class McpService implements OnModuleDestroy {
   private readonly nodeHandler = toNodeHandler(this.handler);
 
   constructor(
+    @Inject(ALLOW_IMPORT) private readonly allowImport: boolean,
     private readonly tokensService: TokensService,
     private readonly projectsService: ProjectsService,
     private readonly ticketViewsService: TicketViewsService,
@@ -62,6 +72,7 @@ export class McpService implements OnModuleDestroy {
   }
 
   // Every role is offered every tool; the services refuse what a worker may not do, and say why.
+  // The import tools are the exception: they exist only for the orchestrator, while switched on.
   private createServer(actor: Actor): McpServer {
     const server = new McpServer({ name: 'taskora', version: '1.0.0' });
     registerProjectTools(server, actor, this.projectsService);
@@ -71,6 +82,12 @@ export class McpService implements OnModuleDestroy {
       commentsService: this.commentsService,
       relationsService: this.relationsService,
     });
+    if (this.allowImport && actor.role === 'orchestrator') {
+      registerImportTools(server, actor, {
+        ticketsService: this.ticketsService,
+        commentsService: this.commentsService,
+      });
+    }
 
     return server;
   }

@@ -29,6 +29,10 @@ Ticket keys count up per project and are never reused. Relation types: `parent` 
 The server sets the timestamps: `started_at` on the first move to `In Progress`, `completed_at` on
 a move to `Done`, cleared if the ticket is reopened.
 
+The one exception is [importing](running.md#import-from-another-tracker) from another tracker: while
+the server runs with `ALLOW_IMPORT=true`, an orchestrator can give a new ticket its old number and
+timestamps, and a comment its old date and author name.
+
 Changing a title or description needs the ticket's current `version`; a stale one is refused, so
 one writer can't silently erase another's text. Other fields need no version.
 
@@ -75,6 +79,13 @@ HTTP transport; each agent's token sets its role and is the author of what it wr
 | `restore_ticket` | key | confirmation |
 | `add_comment` | key, body, needs user or resolves flag | comment id |
 | `link_tickets` | from, to, type, remove flag | confirmation |
+
+With `ALLOW_IMPORT=true`, off by default, an orchestrator token is also offered:
+
+| Tool | Input | Returns |
+| --- | --- | --- |
+| `import_ticket` | as `create_ticket`, created at; optional number, updated, started and completed at | key |
+| `import_comment` | key, body, created at; optional author name | comment id |
 
 Keep answers small: lists carry no descriptions or comments and default to 20 rows, writes answer
 in one line, tool descriptions are a sentence or two, errors say what to do instead.
