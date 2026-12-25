@@ -1,0 +1,26 @@
+# The copy in daily use. See docs/running.md. Settings go in `.env` beside this file.
+name: taskora
+
+services:
+  taskora:
+    build: .
+    restart: unless-stopped
+    # Passes stop signals on to the app.
+    init: true
+    ports:
+      # Localhost only: never publish this without the address.
+      - '127.0.0.1:${TASKORA_PORT:-2137}:3000'
+    environment:
+      DEFAULT_USER_NAME: ${DEFAULT_USER_NAME:-admin}
+      DEFAULT_USER_PASSWORD: ${DEFAULT_USER_PASSWORD:-}
+    volumes:
+      - data:/data
+      - type: bind
+        source: ${TASKORA_BACKUP_DIR:-./backups}
+        target: /backups
+        bind:
+          # Docker would create a missing folder as root, which the app can't write to.
+          create_host_path: false
+
+volumes:
+  data:

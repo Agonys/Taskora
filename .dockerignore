@@ -1,0 +1,13 @@
+.git
+**/node_modules
+**/dist
+**/dist-openapi
+**/build
+**/.svelte-kit
+**/coverage
+**/.env
+**/.env.*
+**/data
+**/*.db
+**/*.db-*
+backups

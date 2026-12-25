@@ -3,7 +3,7 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import type { Database } from './database.js';
 
 // Two levels up from both `src/database` and `dist/database`.
-const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url));
+export const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url));
 
 export function migrateDatabase(database: Database, migrationsFolder = MIGRATIONS_FOLDER): void {
   const client = database.$client;

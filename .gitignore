@@ -10,3 +10,6 @@ coverage/
 *.db-*
 /data/
 dist-openapi/
+# The Docker copy's backups; the empty folder is tracked so that Docker doesn't create it as root.
+/backups/*
+!/backups/.gitkeep

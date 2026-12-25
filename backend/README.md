@@ -3,6 +3,8 @@
 NestJS with SQLite through Drizzle. It serves the web page's API under `/api`, the
 [MCP endpoint](#connect-an-agent) and the built web page itself.
 
+The copy in daily use runs in Docker instead: see [Running Taskora](../docs/running.md).
+
 Commands run from `backend/`, after `pnpm install` at the root.
 
 ## Run
@@ -61,7 +63,7 @@ Tests create their own temporary databases and need no `.env`.
 2. `pnpm db:generate` writes the migration to `drizzle/`. Read it, then commit it.
 3. `pnpm db:migrate` applies what is missing to the database in `.env`.
 
-Starting the app does not migrate. Migrations run with foreign keys off, because Drizzle wraps them
+Starting the app does not migrate; only the Docker container does, through `dist/start.js`. Migrations run with foreign keys off, because Drizzle wraps them
 in a transaction where a migration can't turn them off itself; broken references are reported
 afterwards.
 
