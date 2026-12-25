@@ -15,12 +15,13 @@ afterEach(async () => {
 });
 
 const billing = { name: 'Billing', keyPrefix: 'BIL' };
+const noLook = { color: null, icon: null, iconImage: null };
 
 describe('ProjectsService', () => {
   it('creates a project with an upper-case prefix', () => {
     const created = service.create(test.orchestrator, { ...billing, keyPrefix: 'bil' });
 
-    expect(created).toEqual({ key: 'BIL', name: 'Billing', archived: false });
+    expect(created).toEqual({ key: 'BIL', name: 'Billing', archived: false, ...noLook });
     expect(service.list(test.worker)).toEqual([created]);
   });
 
@@ -42,8 +43,68 @@ describe('ProjectsService', () => {
       key: 'BIL',
       name: 'Invoices',
       archived: true,
+      ...noLook,
     });
     expect(service.list(test.user).map((project) => project.key)).toEqual(['BIL']);
+  });
+
+  it('sets a color and an icon, keeps the one left out and clears with null', () => {
+    service.create(test.user, billing);
+
+    service.update(test.user, 'BIL', { color: 'red', icon: 'bug' });
+    expect(service.update(test.user, 'BIL', { name: 'Invoices' })).toMatchObject({
+      color: 'red',
+      icon: 'bug',
+    });
+    service.update(test.orchestrator, 'BIL', { color: null });
+
+    expect(service.list(test.user)).toMatchObject([{ color: null, icon: 'bug' }]);
+  });
+
+  it.each([
+    { color: 'blue' },
+    { color: '#fff' },
+    { color: 'red; x' },
+    { icon: 'cat' },
+    { icon: 'lucide:' },
+    { icon: 'lucide:../bug' },
+    { icon: `lucide:${'a'.repeat(60)}` },
+  ])('refuses the unknown %o', (input) => {
+    service.create(test.user, billing);
+
+    expect(() => service.update(test.user, 'BIL', input)).toThrow(/Use |Give /);
+  });
+
+  it.each([{ color: 'red' }, { icon: null }] as const)(
+    'refuses %o on an archived project',
+    (input) => {
+      service.create(test.user, billing);
+      service.update(test.user, 'BIL', { archived: true });
+
+      expect(() => service.update(test.user, 'BIL', input)).toThrow('archived');
+      expect(service.list(test.user)).toMatchObject([noLook]);
+    },
+  );
+
+  it('takes a color of its own and a Lucide icon', () => {
+    service.create(test.user, billing);
+
+    const updated = service.update(test.user, 'BIL', { color: '#FF8800', icon: 'lucide:anchor' });
+
+    expect(updated).toMatchObject({ color: '#ff8800', icon: 'lucide:anchor' });
+  });
+
+  // On #18181b and #15262f these are below 3:1.
+  it.each(['#000000', '#0000ff', '#5a5a5a'])('refuses the color %s as too dark', (color) => {
+    service.create(test.user, billing);
+
+    expect(() => service.update(test.user, 'BIL', { color })).toThrow('too dark');
+  });
+
+  it('refuses the image as icon before one is uploaded', () => {
+    service.create(test.user, billing);
+
+    expect(() => service.update(test.user, 'BIL', { icon: 'image' })).toThrow('Upload');
   });
 
   it('refuses changes from a worker', () => {

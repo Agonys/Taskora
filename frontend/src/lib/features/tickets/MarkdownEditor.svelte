@@ -16,6 +16,8 @@
     value: string;
     label: string;
     placeholder: string;
+    /** Shows the text without letting it be changed; it can still be selected and copied. */
+    disabled: boolean;
     onSubmit: () => void;
     /** Adds the file to the ticket; nothing if there is nothing to put into the text. */
     upload: (file: File) => Promise<Uploaded | undefined>;
@@ -26,6 +28,7 @@
     value = $bindable(),
     label,
     placeholder,
+    disabled,
     onSubmit,
     upload,
     uploading = $bindable(),
@@ -68,6 +71,14 @@
     editor.action(replaceAll(value, true));
   });
 
+  // Set as the editor's own prop, so that it updates when `disabled` changes.
+  $effect(() => {
+    const isEditable = !disabled;
+    editor?.action((ctx) => {
+      ctx.get(editorViewCtx).setProps({ editable: () => isEditable });
+    });
+  });
+
   export function focus() {
     editor?.action((ctx) => {
       ctx.get(editorViewCtx).focus();
@@ -95,12 +106,13 @@
   function paste(event: ClipboardEvent) {
     if (!event.clipboardData?.files.length) return;
     event.preventDefault();
-    void add([...event.clipboardData.files]);
+    if (!disabled) void add([...event.clipboardData.files]);
   }
 
   function drop(event: DragEvent) {
     if (!event.dataTransfer?.files.length) return;
     event.preventDefault();
+    if (disabled) return;
     moveCursor(event.clientX, event.clientY);
     void add([...event.dataTransfer.files]);
   }
@@ -119,11 +131,15 @@
 
 <div
   role="group"
-  class="rounded-lg border border-input bg-input/30 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
+  aria-disabled={disabled}
+  class={[
+    'rounded-lg border border-input bg-input/30 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
+    disabled && 'opacity-50',
+  ]}
   onpastecapture={paste}
   ondropcapture={drop}
 >
-  <EditorToolbar {editor} onAttach={() => picker?.click()} />
+  <EditorToolbar {editor} {disabled} onAttach={() => picker?.click()} />
   <input bind:this={picker} type="file" multiple class="hidden" onchange={pick} />
   <div class="relative max-h-96 overflow-y-auto">
     {#if !value}

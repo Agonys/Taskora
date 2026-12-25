@@ -25,6 +25,11 @@ export const projectStore = {
   get current(): Schemas['Project'] | undefined {
     return this.active.find((project) => project.key === chosenKey) ?? this.active[0];
   },
+  /** Whether the ticket's project is archived, which locks the ticket. */
+  isArchivedTicket(ticketKey: string): boolean {
+    const [prefix] = ticketKey.trim().toUpperCase().split('-');
+    return this.all.some((project) => project.key === prefix && project.archived);
+  },
   select(key: string): void {
     chosenKey = key;
     try {
@@ -40,6 +45,24 @@ export const projectStore = {
       const created = await unwrap(api.POST('/api/projects', { body: project }));
       this.select(created.key);
     });
+    await projects.refresh();
+
+    return worked;
+  },
+
+  async uploadIcon(key: string, file: File): Promise<boolean> {
+    const form = new FormData();
+    form.set('file', file);
+    const worked = await attempt(() =>
+      unwrap(
+        api.PUT('/api/projects/{key}/icon', {
+          params: { path: { key } },
+          // The generated type has a string for the file; what is sent is the form.
+          body: { file: file.name },
+          bodySerializer: () => form,
+        }),
+      ),
+    );
     await projects.refresh();
 
     return worked;

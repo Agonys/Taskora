@@ -17,7 +17,7 @@ fields, public sign-up, expiring claims.
 | --- | --- |
 | User | name, password hash; one default user in version 1 |
 | Token | user, name, role (orchestrator, worker), token hash |
-| Project | user, name, key prefix (`BIL`), archived |
+| Project | user, name, key prefix (`BIL`), archived, color (optional), icon (optional) |
 | Ticket | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
 | Comment | ticket, author, body (Markdown), needs user, resolves, created_at |
 | Relation | from ticket, to ticket, type |
@@ -41,6 +41,13 @@ Changing a title or description needs the ticket's current `version`; a stale on
 one writer can't silently erase another's text. Other fields need no version.
 
 A project's key prefix is unique and never changes.
+
+A project's color and icon mark it beside its name in the web page and nowhere else. The color is
+one of a built-in set or any other that can be seen on the dark page (contrast 3:1). The icon is a
+built-in one, a Lucide one by name, or an uploaded SVG, PNG or WebP of at most 256 KB, which the
+server draws again as a 128px PNG and stores in the database; nothing of the uploaded file is kept.
+An image keeps its own colors unless all of it is too dark, when its shape takes the project's
+color. Both are set in the web page, not through MCP, and not while the project is archived.
 
 An archived project is locked: nothing about its tickets can be changed, by anyone, imports
 included. That covers new tickets, edits and status changes, trash and restore, comments, links

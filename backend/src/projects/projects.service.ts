@@ -4,13 +4,16 @@ import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
 import { requireText } from '../common/validation.js';
 import { DATABASE, type Database } from '../database/database.module.js';
-import type {
-  CreateProjectDto,
-  ProjectDto,
-  ProjectRecord,
-  UpdateProjectDto,
+import {
+  type CreateProjectDto,
+  IMAGE_ICON,
+  type ProjectDto,
+  type ProjectRecord,
+  type UpdateProjectDto,
 } from './projects.dto.js';
-import { projects } from './projects.schema.js';
+import { toIconImage } from './iconImage.js';
+import { requireColor, requireIcon } from './projectLook.js';
+import { projectIcons, projects } from './projects.schema.js';
 
 const KEY_PREFIX = /^[A-Z][A-Z0-9]{0,9}$/;
 
@@ -24,9 +27,7 @@ export class ProjectsService {
   }
 
   listRecords(actor: Actor): ProjectRecord[] {
-    return this.database
-      .select()
-      .from(projects)
+    return this.selectProjects()
       .where(eq(projects.userId, actor.userId))
       .orderBy(asc(projects.keyPrefix))
       .all()
@@ -54,7 +55,7 @@ export class ProjectsService {
       .returning()
       .get();
 
-    return toDto(toRecord(row));
+    return toDto(toRecord({ project: row, image: null }));
   }
 
   update(actor: Actor, key: string, input: UpdateProjectDto): ProjectDto {
@@ -63,15 +64,77 @@ export class ProjectsService {
     const project = this.findRecord(actor, key);
     const name = input.name === undefined ? project.name : requireText(input.name, 'name');
     const archived = input.archived ?? project.archived;
-    this.database.update(projects).set({ name, archived }).where(eq(projects.id, project.id)).run();
+    const changes = { name, archived, ...this.cleanLook(project, input) };
+    this.database.update(projects).set(changes).where(eq(projects.id, project.id)).run();
 
-    return { key: project.key, name, archived };
+    return toDto({ ...project, ...changes });
+  }
+
+  /** The color and icon to change, checked; the ones left out stay left out. */
+  private cleanLook(project: ProjectRecord, { color, icon }: UpdateProjectDto) {
+    if (color === undefined && icon === undefined) return {};
+    requireUnlockedLook(project);
+    if (icon === IMAGE_ICON && !project.iconImage) {
+      throw new DomainError('invalid', `Upload an image for ${project.key} first.`);
+    }
+
+    return {
+      ...(color !== undefined && { color: color === null ? null : requireColor(color) }),
+      ...(icon !== undefined && { icon: icon === null ? null : requireIcon(icon) }),
+    };
+  }
+
+  /** Stores the image and makes it the project's icon. */
+  async uploadIcon(actor: Actor, key: string, data: Buffer): Promise<ProjectDto> {
+    requireManager(actor);
+    // Before the work on the image, and again when it is stored.
+    requireUnlockedLook(this.findRecord(actor, key));
+    const image = await toIconImage(data);
+
+    return this.database.transaction(() => {
+      const project = this.findRecord(actor, key);
+      requireUnlockedLook(project);
+      const stored = { ...image, updatedAt: new Date().toISOString() };
+      this.database
+        .insert(projectIcons)
+        .values({ projectId: project.id, ...stored })
+        .onConflictDoUpdate({ target: projectIcons.projectId, set: stored })
+        .run();
+      this.database
+        .update(projects)
+        .set({ icon: IMAGE_ICON })
+        .where(eq(projects.id, project.id))
+        .run();
+
+      return toDto(this.findRecord(actor, key));
+    });
+  }
+
+  /** The uploaded image, as a PNG. */
+  iconImage(actor: Actor, key: string): Buffer {
+    const project = this.findRecord(actor, key);
+    const row = this.database
+      .select({ png: projectIcons.png })
+      .from(projectIcons)
+      .where(eq(projectIcons.projectId, project.id))
+      .get();
+    if (!row) throw new DomainError('not_found', `${project.key} has no uploaded image.`);
+
+    return row.png;
+  }
+
+  private selectProjects() {
+    return this.database
+      .select({
+        project: projects,
+        image: { tinted: projectIcons.tinted, updatedAt: projectIcons.updatedAt },
+      })
+      .from(projects)
+      .leftJoin(projectIcons, eq(projectIcons.projectId, projects.id));
   }
 
   findRecord(actor: Actor, key: string): ProjectRecord {
-    const row = this.database
-      .select()
-      .from(projects)
+    const row = this.selectProjects()
       .where(and(eq(projects.keyPrefix, key.toUpperCase()), eq(projects.userId, actor.userId)))
       .get();
     if (!row) {
@@ -123,10 +186,30 @@ export class ProjectsService {
   }
 }
 
-function toRecord(row: typeof projects.$inferSelect): ProjectRecord {
-  return { id: row.id, key: row.keyPrefix, name: row.name, archived: row.archived };
+interface ProjectRow {
+  project: typeof projects.$inferSelect;
+  image: { tinted: boolean; updatedAt: string } | null;
 }
 
-function toDto({ key, name, archived }: ProjectRecord): ProjectDto {
-  return { key, name, archived };
+function requireUnlockedLook({ key, archived }: ProjectRecord): void {
+  if (!archived) return;
+
+  throw new DomainError(
+    'conflict',
+    `The project ${key} is archived, so its color and icon can't be changed. Unarchive it first.`,
+  );
+}
+
+function toRecord({ project, image }: ProjectRow): ProjectRecord {
+  const { id, keyPrefix: key, name, archived, color, icon } = project;
+  const iconImage = image && {
+    url: `/api/projects/${key}/icon?v=${encodeURIComponent(image.updatedAt)}`,
+    tinted: image.tinted,
+  };
+
+  return { id, key, name, archived, color, icon, iconImage };
+}
+
+function toDto({ key, name, archived, color, icon, iconImage }: ProjectRecord): ProjectDto {
+  return { key, name, archived, color, icon, iconImage };
 }

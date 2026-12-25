@@ -1,6 +1,7 @@
 <script lang="ts">
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import Trash2 from '@lucide/svelte/icons/trash-2';
+  import { resolve } from '$app/paths';
   import { toast } from 'svelte-sonner';
   import { attempt } from '#lib/shared/api/errors.ts';
   import { Button } from '#lib/shared/components/ui/button/index.js';
@@ -14,11 +15,12 @@
   import { restoreTicket, trashTicket, updateTicket, type LoadedTicket } from './ticketApi.ts';
   import TicketLabels from './TicketLabels.svelte';
 
-  type Props = { ticket: LoadedTicket; onChanged: () => Promise<void> };
+  type Props = { ticket: LoadedTicket; isLocked: boolean; onChanged: () => Promise<void> };
 
-  const { ticket, onChanged }: Props = $props();
+  const { ticket, isLocked, onChanged }: Props = $props();
 
   const isTrashed = $derived(ticket.deletedAt !== null);
+  const isDisabled = $derived(isTrashed || isLocked);
   const link = $derived(ticket.threadLink ? safeUrl(ticket.threadLink) : null);
 
   async function change(action: () => Promise<unknown>): Promise<boolean> {
@@ -61,10 +63,21 @@
 <aside
   class="shrink-0 space-y-4 border-t bg-background p-4 md:w-72 md:overflow-y-auto md:border-t-0 md:border-l md:pt-12"
 >
+  {#if isLocked}
+    <p class="rounded-lg border border-amber-400/60 bg-amber-400/5 p-3">
+      The project is archived, so this ticket can't be changed.
+      <a href={resolve('/(app)/projects')} class="text-primary underline hover:text-primary/80">
+        Unarchive it
+      </a> first.
+    </p>
+  {/if}
+
   {#if isTrashed}
     <div class="space-y-2 rounded-lg border border-destructive/60 p-3">
       <p>This ticket is in the trash.</p>
-      <Button size="sm" onclick={() => change(() => restoreTicket(ticket.key))}>Restore</Button>
+      <Button size="sm" disabled={isLocked} onclick={() => change(() => restoreTicket(ticket.key))}>
+        Restore
+      </Button>
     </div>
   {/if}
 
@@ -73,7 +86,7 @@
     <NativeSelect.Root
       id="ticket-status"
       class="w-full"
-      disabled={isTrashed}
+      disabled={isDisabled}
       value={ticket.status}
       onchange={saveStatus}
     >
@@ -88,7 +101,7 @@
     <NativeSelect.Root
       id="ticket-priority"
       class="w-full {PRIORITIES_SHOWN[ticket.priority].color}"
-      disabled={isTrashed}
+      disabled={isDisabled}
       value={ticket.priority}
       onchange={savePriority}
     >
@@ -100,7 +113,8 @@
 
   <TicketLabels
     labels={ticket.labels}
-    disabled={isTrashed}
+    {isTrashed}
+    {isLocked}
     onSave={(labels: string[]) => save({ labels })}
   />
 
@@ -109,7 +123,7 @@
     <InlineInput
       id="ticket-due"
       type="date"
-      disabled={isTrashed}
+      disabled={isDisabled}
       value={ticket.dueDate ?? ''}
       onSave={(value: string) => save({ dueDate: value || null })}
     />
@@ -119,7 +133,7 @@
     <Label for="ticket-branch">Branch</Label>
     <InlineInput
       id="ticket-branch"
-      disabled={isTrashed}
+      disabled={isDisabled}
       value={ticket.branch ?? ''}
       onSave={(value: string) => save({ branch: value || null })}
     />
@@ -129,7 +143,7 @@
     <Label for="ticket-thread">Thread link</Label>
     <InlineInput
       id="ticket-thread"
-      disabled={isTrashed}
+      disabled={isDisabled}
       value={ticket.threadLink ?? ''}
       onSave={(value: string) => save({ threadLink: value || null })}
     />
@@ -159,7 +173,7 @@
   </dl>
 
   {#if !isTrashed}
-    <Button variant="destructive" size="sm" onclick={trash}>
+    <Button variant="destructive" size="sm" disabled={isLocked} onclick={trash}>
       <Trash2 aria-hidden="true" /> Delete
     </Button>
   {/if}

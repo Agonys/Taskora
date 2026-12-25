@@ -1,6 +1,7 @@
 <script lang="ts">
   import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
   import * as DropdownMenu from '#lib/shared/components/ui/dropdown-menu/index.js';
+  import ProjectMark from './ProjectMark.svelte';
   import { projectStore } from './projectStore.svelte.ts';
 </script>
 
@@ -9,7 +10,7 @@
     class="flex w-44 shrink-0 items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-secondary md:w-full"
     aria-label="Current project"
   >
-    <span class="size-5 shrink-0 rounded-sm bg-primary" aria-hidden="true"></span>
+    <ProjectMark project={projectStore.current} />
     <span class="flex-1 truncate font-semibold">{projectStore.current?.name ?? 'No project'}</span>
     <ChevronsUpDown class="size-4 text-muted-foreground" aria-hidden="true" />
   </DropdownMenu.Trigger>
@@ -25,8 +26,9 @@
     >
       {#each projectStore.active as project (project.key)}
         <DropdownMenu.RadioItem value={project.key}>
+          <ProjectMark {project} class="size-4" />
           <span class="truncate">{project.name}</span>
-          <span class="text-xs text-muted-foreground">{project.key}</span>
+          <span class="mt-px text-xs text-muted-foreground">{project.key}</span>
         </DropdownMenu.RadioItem>
       {/each}
     </DropdownMenu.RadioGroup>

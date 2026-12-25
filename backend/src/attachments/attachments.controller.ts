@@ -24,11 +24,21 @@ import { z } from 'zod';
 import type { Actor } from '../common/actor.js';
 import { AcceptsToken, ApiController, CurrentActor } from '../common/apiController.js';
 import { DomainError } from '../common/errors.js';
+import {
+  fileUpload,
+  tooLargeFilter,
+  UNTRUSTED_HEADERS,
+  type UploadedFileDto,
+} from '../common/upload.js';
 import { attachmentSchema, uploadQuerySchema } from './attachments.api.dto.js';
-import type { AttachmentDto, UploadOptions } from './attachments.dto.js';
+import {
+  type AttachmentDto,
+  MAX_ATTACHMENT_BYTES,
+  TOO_LARGE_MESSAGE,
+  type UploadOptions,
+} from './attachments.dto.js';
 import { AttachmentsService } from './attachments.service.js';
-import { DOWNLOAD_HEADERS, toDownload } from './download.js';
-import { FileUpload, TooLargeFilter, type UploadedFileDto } from './upload.js';
+import { toDownload } from './download.js';
 
 @ApiController('tickets/:key/attachments')
 @AcceptsToken()
@@ -42,8 +52,8 @@ export class AttachmentsController {
   }
 
   @Post()
-  @UseInterceptors(FileUpload)
-  @UseFilters(TooLargeFilter)
+  @UseInterceptors(fileUpload(MAX_ATTACHMENT_BYTES))
+  @UseFilters(tooLargeFilter(TOO_LARGE_MESSAGE))
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -69,8 +79,8 @@ export class AttachmentsController {
   }
 
   @Get(':id')
-  @Header('X-Content-Type-Options', DOWNLOAD_HEADERS['X-Content-Type-Options'])
-  @Header('Content-Security-Policy', DOWNLOAD_HEADERS['Content-Security-Policy'])
+  @Header('X-Content-Type-Options', UNTRUSTED_HEADERS['X-Content-Type-Options'])
+  @Header('Content-Security-Policy', UNTRUSTED_HEADERS['Content-Security-Policy'])
   @ApiProduces('application/octet-stream')
   @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
   download(

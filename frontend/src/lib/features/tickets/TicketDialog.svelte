@@ -10,9 +10,16 @@
   import TicketRelations from './TicketRelations.svelte';
   import TicketText from './TicketText.svelte';
 
-  type Props = { ticketKey: string; onClose: () => void };
+  type Props = {
+    ticketKey: string;
+    /** Whether a ticket's project is archived, which locks the ticket. */
+    isArchived: (key: string) => boolean;
+    onClose: () => void;
+  };
 
-  const { ticketKey, onClose }: Props = $props();
+  const { ticketKey, isArchived, onClose }: Props = $props();
+
+  const isLocked = $derived(isArchived(ticketKey));
 
   const ticket = createResource(() => loadTicket(ticketKey));
   keepFresh(ticket.refresh);
@@ -53,19 +60,25 @@
         {#if ticket.error}
           <p role="alert" class="text-destructive">{ticket.error}</p>
         {/if}
-        <TicketText ticket={data} onChanged={ticket.refresh} bind:isDirty={hasUnsavedText} />
-        <TicketRelations ticket={data} onChanged={ticket.refresh} />
+        <TicketText
+          ticket={data}
+          {isLocked}
+          onChanged={ticket.refresh}
+          bind:isDirty={hasUnsavedText}
+        />
+        <TicketRelations ticket={data} {isArchived} onChanged={ticket.refresh} />
         <Separator />
-        <TicketAttachments ticket={data} onChanged={ticket.refresh} bind:compress />
+        <TicketAttachments ticket={data} {isLocked} onChanged={ticket.refresh} bind:compress />
         <Separator />
         <TicketActivity
           ticket={data}
+          {isLocked}
           onChanged={ticket.refresh}
           {compress}
           bind:isDirty={hasUnsentComment}
         />
       </div>
-      <TicketProperties ticket={data} onChanged={ticket.refresh} />
+      <TicketProperties ticket={data} {isLocked} onChanged={ticket.refresh} />
     {:else}
       <div class="p-5">
         <Dialog.Title>{ticketKey}</Dialog.Title>

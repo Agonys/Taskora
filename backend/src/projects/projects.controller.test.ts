@@ -14,17 +14,33 @@ afterEach(async () => {
 });
 
 const billing = { name: 'Billing', keyPrefix: 'BIL' };
+const noLook = { color: null, icon: null, iconImage: null };
 
 describe('/api/projects', () => {
   it('creates, renames, archives and lists projects', async () => {
     await web
       .post('/api/projects')
       .send(billing)
-      .expect(201, { key: 'BIL', name: 'Billing', archived: false });
+      .expect(201, { key: 'BIL', name: 'Billing', archived: false, ...noLook });
 
     await web.patch('/api/projects/BIL').send({ name: 'Invoices', archived: true }).expect(200);
 
-    await web.get('/api/projects').expect(200, [{ key: 'BIL', name: 'Invoices', archived: true }]);
+    await web
+      .get('/api/projects')
+      .expect(200, [{ key: 'BIL', name: 'Invoices', archived: true, ...noLook }]);
+  });
+
+  it('saves a color and an icon, and refuses unknown ones and archived projects', async () => {
+    await web.post('/api/projects').send(billing).expect(201);
+
+    await web.patch('/api/projects/BIL').send({ color: 'teal', icon: 'rocket' }).expect(200);
+    await web.patch('/api/projects/BIL').send({ color: '#f00' }).expect(400);
+    await web.patch('/api/projects/BIL').send({ icon: 'cat' }).expect(400);
+    await web.patch('/api/projects/BIL').send({ archived: true }).expect(200);
+    await web.patch('/api/projects/BIL').send({ color: null }).expect(409);
+
+    const listed = await web.get('/api/projects').expect(200);
+    expect(listed.body).toMatchObject([{ color: 'teal', icon: 'rocket' }]);
   });
 
   it('answers a refusal with its status and reason', async () => {

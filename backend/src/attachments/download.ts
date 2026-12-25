@@ -2,12 +2,6 @@ import { StreamableFile } from '@nestjs/common';
 import type { AttachmentFileDto } from './attachments.dto.js';
 import { isImage } from './contentType.js';
 
-/** Sent with every file. Uploads are untrusted, so a browser must neither guess nor run them. */
-export const DOWNLOAD_HEADERS = {
-  'X-Content-Type-Options': 'nosniff',
-  'Content-Security-Policy': "default-src 'none'; sandbox",
-} as const;
-
 /** Images are shown in the browser; everything else is saved. */
 export function toDownload({ fileName, contentType, data }: AttachmentFileDto): StreamableFile {
   const kind = isImage(contentType) ? 'inline' : 'attachment';

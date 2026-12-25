@@ -6,9 +6,9 @@
   import { toLink } from './relationKinds.ts';
   import { createTicket, linkTickets, type LoadedTicket } from './ticketApi.ts';
 
-  type Props = { ticket: LoadedTicket; onChanged: () => Promise<void> };
+  type Props = { ticket: LoadedTicket; isLocked: boolean; onChanged: () => Promise<void> };
 
-  const { ticket, onChanged }: Props = $props();
+  const { ticket, isLocked, onChanged }: Props = $props();
 
   let title = $state('');
   let isSending = $state(false);
@@ -23,6 +23,7 @@
 
   async function add(event: SubmitEvent) {
     event.preventDefault();
+    if (isLocked) return;
     isSending = true;
     await attempt(async () => {
       const [project = ''] = ticket.key.split('-');
@@ -59,8 +60,11 @@
       aria-label="Title of the new subtask"
       placeholder="New subtask title"
       class="h-7 min-w-0 flex-1"
+      disabled={isLocked}
       required
     />
-    <Button type="submit" size="sm" variant="outline" disabled={isSending}>Add subtask</Button>
+    <Button type="submit" size="sm" variant="outline" disabled={isSending || isLocked}>
+      Add subtask
+    </Button>
   </form>
 {/if}

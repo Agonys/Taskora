@@ -29,9 +29,9 @@
   import { Input } from '#lib/shared/components/ui/input/index.js';
   import { addLink, removeLink, typedUrl } from './editorLinks.ts';
 
-  type Props = { editor: Editor | undefined; onAttach: () => void };
+  type Props = { editor: Editor | undefined; disabled: boolean; onAttach: () => void };
 
-  const { editor, onAttach }: Props = $props();
+  const { editor, disabled, onAttach }: Props = $props();
 
   let isAddingLink = $state(false);
   let address = $state('');
@@ -140,7 +140,7 @@
       size="icon-sm"
       aria-label={tool.label}
       title={tool.label}
-      disabled={!editor}
+      disabled={!editor || disabled}
       onmousedown={(event: MouseEvent) => {
         // Keeps the cursor and the selection in the text.
         event.preventDefault();
@@ -152,7 +152,7 @@
   {/each}
 </div>
 
-{#if isAddingLink}
+{#if isAddingLink && !disabled}
   <div class="flex gap-2 border-b p-2">
     <Input
       bind:value={address}

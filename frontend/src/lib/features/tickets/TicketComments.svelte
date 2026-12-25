@@ -10,12 +10,18 @@
 
   type Props = {
     ticket: LoadedTicket;
+    isLocked: boolean;
     onChanged: () => Promise<void>;
     compress: boolean;
     body: string;
   };
 
-  let { ticket, onChanged, compress, body = $bindable() }: Props = $props();
+  let { ticket, isLocked, onChanged, compress, body = $bindable() }: Props = $props();
+
+  const placeholder = $derived.by(() => {
+    if (isLocked) return 'The project is archived, so no comments can be added.';
+    return ticket.question ? 'Write your reply…' : 'Add a comment…';
+  });
 
   let isSending = $state(false);
   let uploading = $state(0);
@@ -25,7 +31,7 @@
   async function send() {
     const sent = body;
     // Not while a file is on its way into the text.
-    if (!sent.trim() || isSending || uploading > 0) return;
+    if (!sent.trim() || isSending || uploading > 0 || isLocked) return;
     isSending = true;
     const worked = await attempt(() => addComment(ticket.key, sent));
     await onChanged();
@@ -54,7 +60,7 @@
       <p class="font-semibold text-amber-300">{ticket.question.author.name} needs your answer</p>
       <Markdown source={ticket.question.body} />
       {#if !ticket.deletedAt}
-        <Button size="sm" onclick={() => editor?.focus()}>Reply</Button>
+        <Button size="sm" disabled={isLocked} onclick={() => editor?.focus()}>Reply</Button>
       {/if}
     </div>
   {/if}
@@ -87,9 +93,14 @@
         onSubmit={() => void send()}
         {upload}
         label="Comment"
-        placeholder={ticket.question ? 'Write your reply…' : 'Add a comment…'}
+        {placeholder}
+        disabled={isLocked}
       />
-      <Button type="submit" size="sm" disabled={isSending || uploading > 0 || !body.trim()}>
+      <Button
+        type="submit"
+        size="sm"
+        disabled={isSending || uploading > 0 || !body.trim() || isLocked}
+      >
         {ticket.question ? 'Send reply' : 'Comment'}
       </Button>
     </form>

@@ -13,14 +13,15 @@
   const cards = $derived(board.columns[status]);
 </script>
 
-<section class="flex min-w-0 flex-col rounded-lg bg-muted p-2">
+<section class="flex min-h-0 min-w-0 flex-col rounded-lg bg-muted p-2">
   <h2 class="flex items-center gap-2 px-1 pt-1 pb-3 text-sm font-semibold">
     <StatusIcon {status} />
     {status}
     <span class="font-normal text-muted-foreground">{cards.length}</span>
   </h2>
+  <!-- The padding keeps a focused card's outline from being clipped by the scrolling. -->
   <ul
-    class="min-h-24 flex-1 space-y-2 rounded-md"
+    class="-m-0.5 min-h-0 flex-1 space-y-2 overflow-y-auto rounded-md p-0.5"
     aria-label={status}
     {@attach fromAction(dndzone, () => ({
       items: cards,
@@ -36,7 +37,9 @@
     }}
   >
     {#each cards as card (card.id)}
-      <li class="rounded-lg" aria-label={card.title}>
+      <!-- `relative` keeps the card's screen-reader text, which is positioned absolutely, inside the
+        scrolling column instead of stretching the page. -->
+      <li class="relative rounded-lg" aria-label={card.title}>
         <TicketCard ticket={card} {status} />
       </li>
     {/each}

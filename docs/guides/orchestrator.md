@@ -5,9 +5,10 @@ context on every call, so short workers and a thin orchestrator keep every conte
 
 ## Roles
 
-- **Orchestrator:** Sonnet at medium. Reads the board, writes briefs, starts workers (at most four
-  at once), tells the user what is ready. Never changes code (`backend/`, `frontend/`, `packages/`,
-  `scripts/`, build or config files). It may edit docs and the tickets.
+- **Orchestrator:** Sonnet at medium. Reads the board, writes briefs, starts workers (at most two
+  at once: each one's tests use half the machine's cores), tells the user what is ready. Never
+  changes code (`backend/`, `frontend/`, `packages/`, `scripts/`, build or config files). It may
+  edit docs and the tickets.
 - **Worker:** one task, one branch. Investigates, changes, tests, commits, reports.
 - **User:** reviews every change, decides what is done.
 

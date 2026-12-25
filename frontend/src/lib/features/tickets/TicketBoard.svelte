@@ -24,7 +24,7 @@
   const board = createBoardMoves(() => tickets.data ?? [], tickets.refresh);
 </script>
 
-<div class="flex min-h-full flex-col gap-3">
+<div class="flex h-full flex-col gap-3">
   <p class="text-xs text-muted-foreground">Projects / {projectName}</p>
   <div class="flex flex-wrap items-center justify-between gap-2">
     <h1 class="text-2xl font-bold">{projectName} board</h1>
@@ -46,7 +46,10 @@
   {/if}
 
   {#if tickets.data}
-    <div class="grid flex-1 auto-cols-[350px] grid-flow-col gap-3 overflow-x-auto">
+    <!-- The row is as tall as the space left, not as the longest column; each column scrolls. -->
+    <div
+      class="grid min-h-60 flex-1 auto-cols-[350px] grid-flow-col grid-rows-[minmax(0,1fr)] gap-3 overflow-x-auto"
+    >
       {#each STATUSES as status (status)}
         <BoardColumn {status} {board} />
       {/each}

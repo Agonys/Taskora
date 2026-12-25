@@ -12,9 +12,14 @@
   import { attachmentUrl, deleteAttachment } from './ticketApi.ts';
   import type { LoadedTicket } from './ticketApi.ts';
 
-  type Props = { ticket: LoadedTicket; onChanged: () => Promise<void>; compress: boolean };
+  type Props = {
+    ticket: LoadedTicket;
+    isLocked: boolean;
+    onChanged: () => Promise<void>;
+    compress: boolean;
+  };
 
-  let { ticket, onChanged, compress = $bindable() }: Props = $props();
+  let { ticket, isLocked, onChanged, compress = $bindable() }: Props = $props();
 
   let uploading = $state(0);
   let toDelete = $state<Schemas['Attachment']>();
@@ -46,7 +51,7 @@
   function take(event: Event, data: DataTransfer | null) {
     if (event.defaultPrevented || ticket.deletedAt || !data?.files.length) return;
     event.preventDefault();
-    if (isViewing) return;
+    if (isViewing || isLocked) return;
     void upload([...data.files]);
   }
 
@@ -63,7 +68,7 @@
     if (ticket.deletedAt || !event.dataTransfer?.types.includes('Files')) return;
     event.preventDefault();
     // Refused here rather than ignored, or the browser would leave the page to open the file.
-    if (isViewing) event.dataTransfer.dropEffect = 'none';
+    if (isViewing || isLocked) event.dataTransfer.dropEffect = 'none';
     else isDraggingFiles = true;
   }
 
@@ -124,6 +129,7 @@
             variant="ghost"
             size="icon-xs"
             aria-label="Delete {attachment.fileName}"
+            disabled={isLocked}
             onclick={() => (toDelete = attachment)}
           >
             <Trash aria-hidden="true" />
@@ -136,17 +142,24 @@
   {#if !ticket.deletedAt}
     <div class="flex flex-wrap items-center gap-3">
       <input bind:this={picker} type="file" multiple class="hidden" onchange={pick} />
-      <Button size="sm" variant="outline" disabled={uploading > 0} onclick={() => picker?.click()}>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={uploading > 0 || isLocked}
+        onclick={() => picker?.click()}
+      >
         {uploading > 0 ? 'Uploading…' : 'Add files'}
       </Button>
-      <label class="flex items-center gap-2 text-xs">
-        <Checkbox bind:checked={compress} /> Compress images
+      <label class="flex items-center gap-2 text-xs {isLocked ? 'opacity-50' : ''}">
+        <Checkbox bind:checked={compress} disabled={isLocked} /> Compress images
       </label>
-      <span class="text-xs text-muted-foreground">Or drop or paste them. Up to 10 MB each.</span>
+      <span class="text-xs text-muted-foreground">
+        {isLocked ? 'The project is archived.' : 'Or drop or paste them. Up to 10 MB each.'}
+      </span>
     </div>
   {/if}
 
-  {#if isDraggingFiles && !ticket.deletedAt}
+  {#if isDraggingFiles && !ticket.deletedAt && !isLocked}
     <!-- Lets the pointer through, so that the drag never enters or leaves it. -->
     <div
       class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg border-2 border-dashed border-primary bg-popover/90 font-semibold text-primary"
@@ -173,7 +186,9 @@
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-      <AlertDialog.Action onclick={confirmDelete}>Delete file</AlertDialog.Action>
+      <AlertDialog.Action disabled={isLocked} onclick={confirmDelete}>
+        Delete file
+      </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

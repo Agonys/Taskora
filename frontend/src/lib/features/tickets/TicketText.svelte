@@ -8,9 +8,14 @@
   import Markdown from './Markdown.svelte';
   import { updateTicket, type LoadedTicket } from './ticketApi.ts';
 
-  type Props = { ticket: LoadedTicket; onChanged: () => Promise<void>; isDirty: boolean };
+  type Props = {
+    ticket: LoadedTicket;
+    isLocked: boolean;
+    onChanged: () => Promise<void>;
+    isDirty: boolean;
+  };
 
-  let { ticket, onChanged, isDirty = $bindable() }: Props = $props();
+  let { ticket, isLocked, onChanged, isDirty = $bindable() }: Props = $props();
 
   interface Draft {
     title: string;
@@ -59,7 +64,7 @@
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (draft && !isStale) void save(draft.version);
+    if (draft && !isStale && !isLocked) void save(draft.version);
   }
 </script>
 
@@ -69,8 +74,21 @@
   {#if draft}
     <Dialog.Title class="sr-only">{ticket.title}</Dialog.Title>
     <form onsubmit={submit} class="space-y-3">
-      <Input bind:value={draft.title} aria-label="Title" class="text-base font-semibold" required />
-      <Textarea bind:value={draft.description} aria-label="Description" rows={12} />
+      <!-- Read-only, not disabled, so that text typed before the lock can still be copied. -->
+      <Input
+        bind:value={draft.title}
+        aria-label="Title"
+        class="text-base font-semibold read-only:opacity-50"
+        readonly={isLocked}
+        required
+      />
+      <Textarea
+        bind:value={draft.description}
+        aria-label="Description"
+        class="read-only:opacity-50"
+        readonly={isLocked}
+        rows={12}
+      />
 
       {#if isStale}
         <div role="alert" class="space-y-2 rounded-lg border border-amber-400/60 p-3">
@@ -85,7 +103,7 @@
               class="mt-1 max-h-60 overflow-auto rounded-md bg-muted p-2 whitespace-pre-wrap">{ticket.description}</pre>
           </details>
           <div class="flex flex-wrap gap-2">
-            <Button size="sm" onclick={() => save(ticket.version)} disabled={isSaving}>
+            <Button size="sm" onclick={() => save(ticket.version)} disabled={isSaving || isLocked}>
               Save mine over it
             </Button>
             <Button size="sm" variant="outline" onclick={() => (draft = undefined)}>
@@ -96,7 +114,7 @@
       {/if}
 
       <div class="flex gap-2">
-        <Button type="submit" disabled={isStale || isSaving}>Save</Button>
+        <Button type="submit" disabled={isStale || isSaving || isLocked}>Save</Button>
         <Button variant="outline" onclick={() => (draft = undefined)}>Cancel</Button>
       </div>
     </form>
@@ -111,7 +129,13 @@
     {/if}
     {#if !ticket.deletedAt}
       <!-- In the popup's top right corner, left of its close button. -->
-      <Button size="sm" variant="outline" class="absolute top-2 right-11 z-10" onclick={edit}>
+      <Button
+        size="sm"
+        variant="outline"
+        class="absolute top-2 right-11 z-10"
+        disabled={isLocked}
+        onclick={edit}
+      >
         <Pencil aria-hidden="true" /> Edit
       </Button>
     {/if}

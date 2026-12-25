@@ -21,6 +21,13 @@
   });
 </script>
 
-{#key key}
-  <TicketDialog ticketKey={key} onClose={() => goto(resolve(ticketView.last))} />
-{/key}
+<!-- Not before the projects are known, or an archived ticket would at first look editable. -->
+{#if projectStore.isLoaded || projectStore.error}
+  {#key key}
+    <TicketDialog
+      ticketKey={key}
+      isArchived={(ticketKey: string) => projectStore.isArchivedTicket(ticketKey)}
+      onClose={() => goto(resolve(ticketView.last))}
+    />
+  {/key}
+{/if}

@@ -7,11 +7,12 @@
 
   type Props = {
     labels: string[];
-    disabled: boolean;
+    isTrashed: boolean;
+    isLocked: boolean;
     onSave: (labels: string[]) => Promise<boolean>;
   };
 
-  const { labels, disabled, onSave }: Props = $props();
+  const { labels, isTrashed, isLocked, onSave }: Props = $props();
 
   let added = $state('');
 
@@ -31,10 +32,11 @@
       {#each labels as label (label)}
         <li class="flex items-center gap-0.5">
           <LabelChip {label} />
-          {#if !disabled}
+          {#if !isTrashed}
             <button
               type="button"
-              class="text-muted-foreground hover:text-foreground"
+              class="text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:hover:text-muted-foreground"
+              disabled={isLocked}
               aria-label="Remove label {label}"
               onclick={() => onSave(labels.filter((other) => other !== label))}
             >
@@ -46,6 +48,11 @@
     </ul>
   {/if}
   <form onsubmit={add}>
-    <Input id="ticket-label" bind:value={added} {disabled} placeholder="Add a label, then Enter" />
+    <Input
+      id="ticket-label"
+      bind:value={added}
+      disabled={isTrashed || isLocked}
+      placeholder="Add a label, then Enter"
+    />
   </form>
 </div>

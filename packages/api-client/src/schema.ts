@@ -223,6 +223,22 @@ export interface paths {
         patch: operations["ProjectsController_update"];
         trace?: never;
     };
+    "/api/projects/{key}/icon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProjectsController_icon"];
+        put: operations["ProjectsController_uploadIcon"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tickets/{key}/comments": {
         parameters: {
             query?: never;
@@ -434,7 +450,17 @@ export interface components {
             key: string;
             name: string;
             archived: boolean;
+            color: (components["schemas"]["ProjectColor"] | string) | null;
+            icon: (components["schemas"]["ProjectIcon"] | "image" | string) | null;
+            iconImage: {
+                url: string;
+                tinted: boolean;
+            } | null;
         };
+        /** @enum {string} */
+        ProjectColor: "red" | "orange" | "amber" | "green" | "teal" | "violet" | "pink" | "gray";
+        /** @enum {string} */
+        ProjectIcon: "rocket" | "bug" | "code" | "globe" | "server" | "database" | "smartphone" | "book" | "wrench" | "flask" | "package" | "star";
         CreateProject: {
             name: string;
             keyPrefix: string;
@@ -442,6 +468,8 @@ export interface components {
         UpdateProject: {
             name?: string;
             archived?: boolean;
+            color?: (components["schemas"]["ProjectColor"] | string) | null;
+            icon?: (components["schemas"]["ProjectIcon"] | "image" | string) | null;
         };
         CreateComment: {
             body: string;
@@ -1093,6 +1121,73 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateProject"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ProjectsController_icon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ProjectsController_uploadIcon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
             };
         };
         responses: {

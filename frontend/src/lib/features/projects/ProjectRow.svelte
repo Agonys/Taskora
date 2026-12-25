@@ -4,6 +4,7 @@
   import { Input } from '#lib/shared/components/ui/input/index.js';
   import * as Table from '#lib/shared/components/ui/table/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
+  import ProjectLookDialog from './ProjectLookDialog.svelte';
   import { projectStore } from './projectStore.svelte.ts';
 
   type Props = { project: Schemas['Project'] };
@@ -24,8 +25,11 @@
   <Table.Cell class="text-muted-foreground">{project.key}</Table.Cell>
   <Table.Cell class="w-full">
     {#if newName === null}
-      {project.name}
-      {#if project.archived}<Badge variant="secondary" class="ml-2">Archived</Badge>{/if}
+      <div class="flex items-center gap-2">
+        <ProjectLookDialog {project} />
+        <span>{project.name}</span>
+        {#if project.archived}<Badge variant="secondary">Archived</Badge>{/if}
+      </div>
     {:else}
       <form onsubmit={rename} class="flex gap-2">
         <Input bind:value={newName} aria-label="New name of {project.key}" required />
