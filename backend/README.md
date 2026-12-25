@@ -1,1 +1,79 @@
-# backend: NestJS API and MCP server (not scaffolded yet)
+# Backend
+
+NestJS with SQLite through Drizzle. It serves the web page's API under `/api`, the
+[MCP endpoint](#connect-an-agent) and the built web page itself.
+
+Commands run from `backend/`, after `pnpm install` at the root.
+
+## Run
+
+```sh
+cp .env.example .env   # once; then set DEFAULT_USER_PASSWORD
+pnpm db:migrate        # creates or updates the database
+pnpm dev               # rebuilds and restarts on changes
+```
+
+For a built copy: `pnpm build && pnpm start`. It listens on `127.0.0.1:3000` unless `HOST` or
+`PORT` say otherwise. `GET /health` (or `/api/health`) answers `{"status":"ok"}` when the database
+can be queried. The web page is served from `frontend/build`, or the folder in `WEB_ROOT`.
+
+## API
+
+`packages/api-client` holds the OpenAPI document and the types generated from it. After changing
+the API, run `pnpm generate` there.
+
+- Everything under `/api` except login and health needs the session cookie from
+  `POST /api/auth/login`, which lasts 30 days.
+- The server answers only when called as `localhost`, `127.0.0.1` or `[::1]`, and refuses a request
+  whose `Origin` is another address. A dev server that proxies `/api` must keep the `Host` header:
+  in Vite write `'/api': { target: 'http://127.0.0.1:3000' }`, not the string shorthand, which
+  changes it.
+
+## Connect an agent
+
+The MCP endpoint is `http://127.0.0.1:3000/mcp`, over Streamable HTTP. Every request needs a token,
+which sets the agent's role and signs what it writes. Create one per agent and role in the web page,
+and never hand a worker the orchestrator's.
+
+For Claude Code, run this in the project the agent works in:
+
+```sh
+claude mcp add --transport http taskora http://127.0.0.1:3000/mcp \
+  --header "Authorization: Bearer <token>"
+```
+
+Other clients need the same address and header. Workers can use `list_projects`, `list_tickets`,
+`get_ticket` and `add_comment`; the other tools refuse them.
+
+## Test
+
+```sh
+pnpm check    # types, lint, formatting and tests
+pnpm test     # tests only
+pnpm format   # fix formatting
+```
+
+Tests create their own temporary databases and need no `.env`.
+
+## Migrate
+
+1. Change the tables in a `src/<feature>/<feature>.schema.ts`.
+2. `pnpm db:generate` writes the migration to `drizzle/`. Read it, then commit it.
+3. `pnpm db:migrate` applies what is missing to the database in `.env`.
+
+Starting the app does not migrate. Migrations run with foreign keys off, because Drizzle wraps them
+in a transaction where a migration can't turn them off itself; broken references are reported
+afterwards.
+
+## Layout
+
+One folder in `src/` per feature. `common/` is shared by all. Lint lets another feature import only
+a folder's `*.module.ts`, `*.service.ts` and `*.dto.ts`, and rejects import cycles. A
+`*.schema.ts` can only be imported by other schema files, for foreign keys.
+
+`ticket-views` reads a ticket or a list with what belongs to it (relations, comments, history,
+waiting filter); it is what `get_ticket` and `list_tickets` should call. Changes go to
+`tickets`, `comments` and `relations`. `auth` holds the web page's login, and `http` what applies
+to every request.
+
+Tests start the whole app on a temporary database with `src/testApp.ts`.

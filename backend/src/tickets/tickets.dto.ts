@@ -1,0 +1,98 @@
+export const TICKET_STATUSES = [
+  'Backlog',
+  'Todo',
+  'In Progress',
+  'To Review',
+  'Done',
+  'Canceled',
+] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+
+export const TICKET_PRIORITIES = ['none', 'low', 'medium', 'high', 'urgent'] as const;
+export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
+
+export const DEFAULT_TICKET_LIMIT = 20;
+
+export const TICKET_SORTS = [
+  'updatedAt',
+  'createdAt',
+  'key',
+  'title',
+  'status',
+  'priority',
+  'dueDate',
+] as const;
+export type TicketSort = (typeof TICKET_SORTS)[number];
+
+export const SORT_ORDERS = ['asc', 'desc'] as const;
+export type SortOrder = (typeof SORT_ORDERS)[number];
+
+export interface TicketFieldsDto {
+  title?: string;
+  description?: string;
+  status?: TicketStatus;
+  priority?: TicketPriority;
+  labels?: string[];
+  /** `YYYY-MM-DD`; `null` clears it, as for branch and thread link. */
+  dueDate?: string | null;
+  branch?: string | null;
+  threadLink?: string | null;
+}
+
+export interface CreateTicketDto extends TicketFieldsDto {
+  /** The project's key prefix. */
+  project: string;
+  title: string;
+}
+
+/** Only the changed fields. */
+export interface UpdateTicketDto extends TicketFieldsDto {
+  /** Needed to change the title or description. */
+  version?: number;
+}
+
+export interface TicketDto {
+  key: string;
+  title: string;
+  description: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  labels: string[];
+  dueDate: string | null;
+  branch: string | null;
+  threadLink: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  deletedAt: string | null;
+}
+
+export type TicketSummaryDto = Pick<
+  TicketDto,
+  'key' | 'title' | 'status' | 'priority' | 'labels' | 'dueDate' | 'updatedAt'
+>;
+
+/** For other services, which refer to tickets by id. */
+export interface TicketRecord extends TicketDto {
+  id: number;
+  projectId: number;
+}
+
+export interface TicketSearch {
+  projectIds: number[];
+  /** Only these tickets. */
+  ids?: number[];
+  status?: TicketStatus;
+  label?: string;
+  text?: string;
+  /** Lists the trash instead of the live tickets. */
+  trash?: boolean;
+  /** Defaults to `updatedAt`. */
+  sort?: TicketSort;
+  /** Defaults to newest first for the two timestamps and ascending otherwise. */
+  order?: SortOrder;
+  /** No limit when left out or `null`. */
+  limit?: number | null;
+}

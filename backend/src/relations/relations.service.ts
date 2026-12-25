@@ -1,0 +1,185 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, eq, or } from 'drizzle-orm';
+import { ActivityService } from '../activity/activity.service.js';
+import { type Actor, requireManager } from '../common/actor.js';
+import { DomainError } from '../common/errors.js';
+import { requireOneOf } from '../common/validation.js';
+import { DATABASE, type Database } from '../database/database.module.js';
+import type { TicketRecord } from '../tickets/tickets.dto.js';
+import { TicketsService } from '../tickets/tickets.service.js';
+import {
+  type LinkTicketsDto,
+  RELATION_TYPES,
+  type RelationDto,
+  type RelationKind,
+  type RelationType,
+} from './relations.dto.js';
+import { relations } from './relations.schema.js';
+
+/** How a relation reads from its `from` ticket and from its `to` ticket. */
+const KINDS = {
+  parent: { from: 'child', to: 'parent' },
+  blocks: { from: 'blocks', to: 'blocked_by' },
+  related: { from: 'related', to: 'related' },
+} as const satisfies Record<RelationType, { from: RelationKind; to: RelationKind }>;
+
+interface Link {
+  fromTicketId: number;
+  toTicketId: number;
+  type: RelationType;
+}
+
+@Injectable()
+export class RelationsService {
+  constructor(
+    @Inject(DATABASE) private readonly database: Database,
+    private readonly ticketsService: TicketsService,
+    private readonly activityService: ActivityService,
+  ) {}
+
+  link(actor: Actor, input: LinkTicketsDto): void {
+    requireManager(actor);
+    requireOneOf(input.type, RELATION_TYPES, 'type');
+
+    this.database.transaction(
+      () => {
+        if (input.remove) this.remove(actor, input);
+        else this.add(actor, input);
+      },
+      { behavior: 'immediate' },
+    );
+  }
+
+  /** The caller has checked that the actor may see the ticket. */
+  listForTicket(ticketId: number): RelationDto[] {
+    const rows = this.database
+      .select()
+      .from(relations)
+      .where(or(eq(relations.fromTicketId, ticketId), eq(relations.toTicketId, ticketId)))
+      .orderBy(asc(relations.id))
+      .all();
+    const otherId = (row: Link) =>
+      row.fromTicketId === ticketId ? row.toTicketId : row.fromTicketId;
+    const others = this.ticketsService.findByIds(rows.map(otherId));
+    const byId = new Map(others.map((ticket) => [ticket.id, ticket]));
+
+    return rows.flatMap((row) => {
+      const other = byId.get(otherId(row));
+      if (!other) return [];
+
+      return {
+        kind: KINDS[row.type][row.fromTicketId === ticketId ? 'from' : 'to'],
+        key: other.key,
+        title: other.title,
+        status: other.status,
+        trashed: other.deletedAt !== null,
+      };
+    });
+  }
+
+  private add(actor: Actor, { from, to, type }: LinkTicketsDto): void {
+    const source = this.ticketsService.findLiveRecord(actor, from);
+    const target = this.ticketsService.findLiveRecord(actor, to);
+    if (source.id === target.id) {
+      throw new DomainError('invalid', "A ticket can't be linked to itself.");
+    }
+
+    const link = toLink(source, target, type);
+    if (this.find(link)) return;
+    if (type === 'parent') this.checkHasNoParent(target);
+    if (type !== 'related' && this.reaches(target.id, source.id, type)) {
+      throw new DomainError(
+        'conflict',
+        `This would make a ${type} cycle: ${target.key} already leads to ${source.key}. ` +
+          'Remove one of the existing links first.',
+      );
+    }
+
+    this.database.insert(relations).values(link).run();
+    this.recordBoth(actor, source, target, type, 'added');
+  }
+
+  // Trashed tickets can be unlinked, or a trashed parent could never be replaced.
+  private remove(actor: Actor, { from, to, type }: LinkTicketsDto): void {
+    const source = this.ticketsService.findRecord(actor, from);
+    const target = this.ticketsService.findRecord(actor, to);
+    const existing = this.find(toLink(source, target, type));
+    if (!existing) {
+      throw new DomainError('not_found', `There is no such link between ${from} and ${to}.`);
+    }
+
+    this.database.delete(relations).where(eq(relations.id, existing.id)).run();
+    this.recordBoth(actor, source, target, type, 'removed');
+  }
+
+  private find(link: Link): { id: number } | undefined {
+    return this.database
+      .select({ id: relations.id })
+      .from(relations)
+      .where(
+        and(
+          eq(relations.fromTicketId, link.fromTicketId),
+          eq(relations.toTicketId, link.toTicketId),
+          eq(relations.type, link.type),
+        ),
+      )
+      .get();
+  }
+
+  private checkHasNoParent(ticket: TicketRecord): void {
+    const parent = this.listForTicket(ticket.id).find((relation) => relation.kind === 'parent');
+    if (!parent) return;
+
+    throw new DomainError(
+      'conflict',
+      `${ticket.key} already has the parent ${parent.key}. Remove that link first.`,
+    );
+  }
+
+  /** Whether links of this type lead from one ticket to the other, also through trashed ones. */
+  private reaches(startId: number, goalId: number, type: RelationType): boolean {
+    const links = this.database.select().from(relations).where(eq(relations.type, type)).all();
+    const seen = new Set([startId]);
+
+    // A set visits what is added while looping over it.
+    for (const id of seen) {
+      for (const link of links) {
+        if (link.fromTicketId === id) seen.add(link.toTicketId);
+      }
+    }
+
+    return seen.has(goalId);
+  }
+
+  private recordBoth(
+    actor: Actor,
+    source: TicketRecord,
+    target: TicketRecord,
+    type: RelationType,
+    action: 'added' | 'removed',
+  ): void {
+    const sides = [
+      { ticket: source, value: `${KINDS[type].from} ${target.key}` },
+      { ticket: target, value: `${KINDS[type].to} ${source.key}` },
+    ];
+
+    for (const { ticket, value } of sides) {
+      this.activityService.record(actor, ticket.id, {
+        field: 'relation',
+        oldValue: action === 'removed' ? value : null,
+        newValue: action === 'added' ? value : null,
+      });
+    }
+  }
+}
+
+function toLink(source: TicketRecord, target: TicketRecord, type: RelationType): Link {
+  // "Related" has no direction, so it is stored one way only.
+  const swap = type === 'related' && source.id > target.id;
+
+  return {
+    fromTicketId: swap ? target.id : source.id,
+    toTicketId: swap ? source.id : target.id,
+    type,
+  };
+}

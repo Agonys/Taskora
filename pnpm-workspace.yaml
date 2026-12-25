@@ -2,3 +2,8 @@ packages:
   - backend
   - frontend
   - packages/*
+# esbuild (drizzle-kit, vite) gets its binary from optional dependencies; its install script is not needed.
+allowBuilds:
+  esbuild: false
+  # Install-time telemetry, pulled in by swagger-ui-dist through @nestjs/swagger.
+  '@scarf/scarf': false
