@@ -15,13 +15,13 @@ links.
 Awaiting the user (found testing MCP, not tickets yet): archived projects accept new tickets; comments and links
 don't bump `updatedAt`; search ignores case for ASCII only; requests over about 100 KB get a bare 413.
 
+Awaiting the user (asked): TA-14 stay logged in — extend the 30-day login on use (small backend change).
+
 ## In Progress
-
-- TA-6 Attachments on tickets: stored in the database, usable from the web page and by agents — `feat/TA-6-attachments`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A141f0c02-5f28-4fbf-99de-160623b89707%3Adelegate-task%3A1f2ce21f-35b5-4683-a946-9fbd267bd88e)
-
 
 ## To Review
 
+- TA-6 Attachments on tickets: stored in the database, usable from the web page and by agents — `feat/TA-6-attachments`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A141f0c02-5f28-4fbf-99de-160623b89707%3Adelegate-task%3A1f2ce21f-35b5-4683-a946-9fbd267bd88e) `e25b0ee`. Asked: PNG quality 100 instead of 80 (80 shifts small colours).
 
 ## Done
 
