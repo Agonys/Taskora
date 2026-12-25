@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" width="64" height="64" alt="Taskora logo">
+
 # Taskora
 
 A small self-hosted ticket board that AI agents run through MCP, with a web page to watch and steer.

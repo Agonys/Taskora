@@ -81,6 +81,8 @@ in one line, tool descriptions are a sentence or two, errors say what to do inst
 
 ## Web UI
 
+The logo and favicon are `assets/logo.svg`.
+
 Board (drag between statuses), list (sort and search), waiting-on-you list, ticket page (edit,
 comments, relations, history), projects and tokens. Agents' changes appear without a reload;
 refreshing every few seconds is enough. Rendered Markdown is sanitised, because agents write it.
