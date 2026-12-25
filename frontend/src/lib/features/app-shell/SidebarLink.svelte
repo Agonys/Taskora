@@ -1,17 +1,17 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
+  import { ticketView } from '#lib/shared/navigation/ticketView.svelte.ts';
   import type { NavigationLink } from './navigation.ts';
 
-  type Props = { link: NavigationLink };
+  type Props = { link: NavigationLink; count?: number | undefined };
 
-  const { link }: Props = $props();
+  const { link, count }: Props = $props();
 
-  // The ticket popup opens over the list, so it counts as part of it.
+  // The ticket popup counts as part of the view it opened over.
   const isCurrent = $derived(
     page.route.id === link.route ||
-      (link.route === '/(app)/(tickets)/list' &&
-        page.route.id === '/(app)/(tickets)/tickets/[key]'),
+      (page.route.id === '/(app)/(tickets)/tickets/[key]' && link.route === ticketView.last),
   );
 </script>
 
@@ -22,4 +22,9 @@
 >
   <link.icon class="size-4" aria-hidden="true" />
   {link.label}
+  {#if count}
+    <span class="ml-auto rounded-full bg-amber-400/15 px-1.5 text-xs font-semibold text-amber-300">
+      {count}
+    </span>
+  {/if}
 </a>

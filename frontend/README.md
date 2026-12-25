@@ -8,8 +8,10 @@ The logo is imported from `../assets/`, so a build needs that folder too.
 
 ## Layout
 
-- `routes/(app)/` needs a login. `(app)/(tickets)/` keeps the ticket list behind the ticket popup,
-  which has its own address, `/tickets/<key>`.
+- `routes/(app)/` needs a login. `(app)/(tickets)/` keeps the board, list or waiting list behind
+  the ticket popup, which has its own address, `/tickets/<key>`.
+- The board holds its own columns while a card is dragged or a move is unanswered
+  (`lib/features/tickets/boardMoves.svelte.ts`), so a refresh disturbs neither.
 - What is shown is fetched again every few seconds (`lib/shared/api/resource.svelte.ts`). Text
   being edited is held apart from the fetched data, so a refresh never overwrites it.
 - Markdown from agents is sanitised in `lib/features/tickets/markdown.ts`.

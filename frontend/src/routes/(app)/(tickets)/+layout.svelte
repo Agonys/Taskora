@@ -1,23 +1,31 @@
-<!-- The list stays in place behind the ticket popup, with its filters. -->
+<!-- The board or list stays in place behind the ticket popup, with its search and filters. -->
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import { page } from '$app/state';
   import { projectStore } from '#lib/features/projects/index.ts';
-  import { TicketList } from '#lib/features/tickets/index.ts';
+  import { TicketBoard, TicketList, WaitingList } from '#lib/features/tickets/index.ts';
+  import { ticketView } from '#lib/shared/navigation/ticketView.svelte.ts';
   import type { LayoutProps } from './$types';
 
   const { children }: LayoutProps = $props();
+
+  $effect.pre(() => {
+    ticketView.remember(page.route.id);
+  });
+
+  const View = $derived(ticketView.last === '/(app)/(tickets)/list' ? TicketList : TicketBoard);
 </script>
 
-{#if projectStore.current}
+{#if ticketView.last === '/(app)/(tickets)/waiting'}
+  <WaitingList />
+{:else if projectStore.current}
   {#key projectStore.current.key}
-    <TicketList projectKey={projectStore.current.key} projectName={projectStore.current.name} />
+    <View projectKey={projectStore.current.key} projectName={projectStore.current.name} />
   {/key}
 {:else if projectStore.isLoaded}
-  <h1 class="text-2xl font-bold">Tickets</h1>
+  <h1 class="text-2xl font-bold">No project yet</h1>
   <p class="mt-2 text-sm text-muted-foreground">
-    There is no project yet. <a href={resolve('/(app)/projects')} class="text-primary underline">
-      Create one
-    </a> first.
+    <a href={resolve('/(app)/projects')} class="text-primary underline">Create one</a> first.
   </p>
 {:else}
   <p class="text-sm text-muted-foreground">{projectStore.error ?? 'Loading…'}</p>

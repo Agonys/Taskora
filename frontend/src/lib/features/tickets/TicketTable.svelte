@@ -85,17 +85,15 @@
         <!-- The key is a link for keyboard users; the row is a wider target for the mouse. -->
         <Table.Row
           class="cursor-pointer"
-          onclick={() => {
-            open(ticket.key);
+          onclick={(event: MouseEvent) => {
+            // The link opens itself. Stopping its click here would make the browser load the page anew.
+            if (!(event.target as Element).closest('a')) open(ticket.key);
           }}
         >
           <Table.Cell class="whitespace-nowrap">
             <a
               href={resolve('/(app)/(tickets)/tickets/[key]', { key: ticket.key })}
               class="text-muted-foreground hover:underline"
-              onclick={(event) => {
-                event.stopPropagation();
-              }}
             >
               {ticket.key}
             </a>

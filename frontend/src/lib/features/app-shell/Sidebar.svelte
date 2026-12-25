@@ -3,9 +3,9 @@
   import { projectLinks, settingsLinks } from './navigation.ts';
   import SidebarLink from './SidebarLink.svelte';
 
-  type Props = { projectSwitcher: Snippet };
+  type Props = { projectSwitcher: Snippet; waitingCount: number };
 
-  const { projectSwitcher }: Props = $props();
+  const { projectSwitcher, waitingCount }: Props = $props();
 </script>
 
 <!-- A column beside the content; on narrow screens, a row above it. -->
@@ -16,7 +16,10 @@
 
   <nav aria-label="Main" class="flex gap-1 md:flex-1 md:flex-col">
     {#each projectLinks as link (link.route)}
-      <SidebarLink {link} />
+      <SidebarLink
+        {link}
+        count={link.route === '/(app)/(tickets)/waiting' ? waitingCount : undefined}
+      />
     {/each}
 
     <div class="flex gap-1 md:mt-auto md:flex-col">

@@ -5,9 +5,9 @@ import KeyRound from '@lucide/svelte/icons/key-round';
 import List from '@lucide/svelte/icons/list';
 
 export const projectLinks = [
-  { route: '/(app)/board', label: 'Board', icon: Columns3 },
+  { route: '/(app)/(tickets)/board', label: 'Board', icon: Columns3 },
   { route: '/(app)/(tickets)/list', label: 'List', icon: List },
-  { route: '/(app)/waiting', label: 'Waiting on you', icon: Inbox },
+  { route: '/(app)/(tickets)/waiting', label: 'Waiting on you', icon: Inbox },
 ] as const;
 
 export const settingsLinks = [
