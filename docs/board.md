@@ -17,7 +17,7 @@ don't bump `updatedAt`; search ignores case for ASCII only; requests over about 
 
 ## In Progress
 
-- TA-6 Attachments on tickets: stored in the database, usable from the web page and by agents — `feat/TA-6-attachments`
+- TA-6 Attachments on tickets: stored in the database, usable from the web page and by agents — `feat/TA-6-attachments`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A141f0c02-5f28-4fbf-99de-160623b89707%3Adelegate-task%3A1f2ce21f-35b5-4683-a946-9fbd267bd88e)
 
 
 ## To Review
