@@ -11,24 +11,35 @@
   const { status, board }: Props = $props();
 
   const cards = $derived(board.columns[status]);
+  // The count, too, only changes once the card is dropped.
+  const count = $derived(cards.filter((card) => card.slot !== 'unseen').length);
 </script>
 
-<section class="group flex min-h-0 min-w-0 flex-col rounded-lg bg-muted p-2">
-  <h2 class="flex items-center gap-2 px-1 pt-1 pb-3 text-sm font-semibold">
+<section
+  class={[
+    'flex min-w-0 flex-col rounded-lg border-x border-b bg-muted',
+    board.target === status ? 'border-primary/50' : 'border-transparent',
+  ]}
+>
+  <!-- Stays at the top of the board while the columns scroll under it. -->
+  <h2
+    class="sticky top-0 z-10 flex items-center gap-2 rounded-t-lg border-t border-inherit bg-muted p-3 text-sm font-semibold"
+  >
     <StatusIcon {status} />
     {status}
-    <span class="font-normal text-muted-foreground">{cards.length}</span>
+    <span class="font-normal text-muted-foreground">{count}</span>
   </h2>
-  <!-- The padding keeps a focused card's outline from being clipped by the scrolling. The
-    scrollbar is only made transparent, so the cards don't move when it shows. -->
+  <!-- As tall as the column, so that a card can be dropped anywhere in it. -->
   <ul
-    class="-m-0.5 min-h-0 flex-1 [scrollbar-color:transparent_transparent] space-y-2 overflow-y-auto rounded-md p-0.5 group-hover:[scrollbar-color:auto] group-has-focus-visible:[scrollbar-color:auto]"
+    class="min-h-24 flex-1 space-y-2 px-[7px] pb-[7px]"
     aria-label={status}
     {@attach fromAction(dndzone, () => ({
       items: cards,
       type: 'ticket',
+      // The board highlights the column itself: the library would mark every column.
       dropTargetStyle: {},
-      dropTargetClasses: ['ring-1', 'ring-primary/50'],
+      // The dragged card keeps its size, also over a column where its shadow takes no room.
+      morphDisabled: true,
     }))}
     onconsider={(event: CustomEvent<DndEvent<BoardCard>>) => {
       board.consider(status, event.detail);
@@ -39,9 +50,21 @@
   >
     {#each cards as card (card.id)}
       <!-- `relative` keeps the card's screen-reader text, which is positioned absolutely, inside the
-        scrolling column instead of stretching the page. -->
-      <li class="relative rounded-lg" aria-label={card.title}>
-        <TicketCard ticket={card} {status} />
+        scrolling board instead of stretching the page. -->
+      <li
+        class={['relative rounded-lg', card.slot === 'unseen' && 'h-0 overflow-hidden']}
+        aria-label={card.title}
+      >
+        <!-- A placeholder is the card itself unseen, which gives it the card's size. -->
+        <div class={card.slot && 'invisible'}>
+          <TicketCard ticket={card} {status} />
+        </div>
+        {#if card.slot === 'placeholder'}
+          <div
+            class="visible absolute inset-0 rounded-lg border border-dashed border-muted-foreground/40"
+            aria-hidden="true"
+          ></div>
+        {/if}
       </li>
     {/each}
   </ul>

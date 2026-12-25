@@ -46,9 +46,10 @@
   {/if}
 
   {#if tickets.data}
-    <!-- The row is as tall as the space left, not as the longest column; each column scrolls. -->
+    <!-- Takes the space left and scrolls both ways, under the columns' own headers. The columns
+      are all as tall as the longest one, or the space. -->
     <div
-      class="grid min-h-60 flex-1 auto-cols-[350px] grid-flow-col grid-rows-[minmax(0,1fr)] gap-3 overflow-x-auto"
+      class="grid min-h-60 flex-1 scroll-pt-12 auto-cols-[350px] grid-flow-col gap-3 overflow-auto"
     >
       {#each STATUSES as status (status)}
         <BoardColumn {status} {board} />
