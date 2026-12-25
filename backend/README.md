@@ -1,7 +1,7 @@
 # Backend
 
 NestJS with SQLite through Drizzle. It will serve the API, the MCP endpoint and the web page; so
-far it has the services they will call, and only `GET /health` over HTTP.
+far it has the services, the [MCP endpoint](#connect-an-agent) and `GET /health`.
 
 Commands run from `backend/`, after `pnpm install` at the root.
 
@@ -15,6 +15,22 @@ pnpm dev               # rebuilds and restarts on changes
 
 For a built copy: `pnpm build && pnpm start`. It listens on `127.0.0.1:3000` unless `HOST` or
 `PORT` say otherwise. `GET /health` answers `{"status":"ok"}` when the database can be queried.
+
+## Connect an agent
+
+The MCP endpoint is `http://127.0.0.1:3000/mcp`, over Streamable HTTP. Every request needs a token,
+which sets the agent's role and signs what it writes. Create one per agent and role in the web page
+(not built yet), and never hand a worker the orchestrator's.
+
+For Claude Code, run this in the project the agent works in:
+
+```sh
+claude mcp add --transport http taskora http://127.0.0.1:3000/mcp \
+  --header "Authorization: Bearer <token>"
+```
+
+Other clients need the same address and header. Workers can use `list_projects`, `list_tickets`,
+`get_ticket` and `add_comment`; the other tools refuse them.
 
 ## Test
 

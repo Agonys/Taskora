@@ -1,0 +1,280 @@
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { TokenRole } from '../common/actor.js';
+import { DATABASE, type Database } from '../database/database.module.js';
+import { startTestApp, type TestApp } from '../testApp.js';
+import { TokensService } from '../tokens/tokens.service.js';
+
+let test: TestApp;
+let url: URL;
+let orchestrator: Client;
+let worker: Client;
+
+beforeEach(async () => {
+  test = await startTestApp();
+  await test.app.listen(0, '127.0.0.1');
+  url = new URL('/mcp', await test.app.getUrl());
+  orchestrator = await connect(createToken('orchestrator').secret);
+  worker = await connect(createToken('worker').secret);
+  await call(orchestrator, 'create_project', { name: 'Billing', keyPrefix: 'BIL' });
+  await call(orchestrator, 'create_ticket', { project: 'BIL', title: 'First' });
+});
+
+afterEach(async () => {
+  await orchestrator.close();
+  await worker.close();
+  await test.close();
+});
+
+function createToken(role: TokenRole) {
+  return test.app.get(TokensService).create(test.user, { name: `${role} agent`, role });
+}
+
+async function connect(secret: string): Promise<Client> {
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await client.connect(
+    new StreamableHTTPClientTransport(url, {
+      requestInit: { headers: { Authorization: `Bearer ${secret}` } },
+    }),
+  );
+
+  return client;
+}
+
+async function call(client: Client, name: string, input: Record<string, unknown> = {}) {
+  const result = await client.callTool({ name, arguments: input });
+  const [content] = result.content;
+  if (content?.type !== 'text') throw new Error(`${name} answered no text.`);
+
+  return { text: content.text, isError: result.isError ?? false };
+}
+
+async function answer(client: Client, name: string, input: Record<string, unknown> = {}) {
+  const { text, isError } = await call(client, name, input);
+  if (isError) throw new Error(`${name} failed: ${text}`);
+
+  return text;
+}
+
+async function json(client: Client, name: string, input: Record<string, unknown> = {}) {
+  return JSON.parse(await answer(client, name, input)) as unknown;
+}
+
+async function refusal(client: Client, name: string, input: Record<string, unknown> = {}) {
+  const { text, isError } = await call(client, name, input);
+  expect(isError).toBe(true);
+
+  return text;
+}
+
+describe('the endpoint', () => {
+  it('offers the tools of the spec, each with a description', async () => {
+    const { tools } = await orchestrator.listTools();
+
+    expect(tools.map((tool) => tool.name).sort()).toEqual([
+      'add_comment',
+      'create_project',
+      'create_ticket',
+      'get_ticket',
+      'link_tickets',
+      'list_projects',
+      'list_tickets',
+      'restore_ticket',
+      'trash_ticket',
+      'update_project',
+      'update_ticket',
+    ]);
+    expect(tools.every((tool) => tool.description)).toBe(true);
+  });
+
+  it.each([
+    ['no header', {}],
+    ['an unknown token', { Authorization: 'Bearer tsk_unknown' }],
+    ['another scheme', { Authorization: 'Basic abc' }],
+  ])('refuses %s', async (_case, headers: Record<string, string>) => {
+    const response = await fetch(url, { method: 'POST', headers });
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get('www-authenticate')).toBe('Bearer');
+  });
+
+  it('refuses a token as soon as it is revoked', async () => {
+    const token = createToken('orchestrator');
+    const client = await connect(token.secret);
+    await answer(client, 'list_projects');
+
+    test.app.get(TokensService).revoke(test.user, token.id);
+
+    await expect(client.callTool({ name: 'list_projects' })).rejects.toThrow();
+    await expect(connect(token.secret)).rejects.toThrow();
+    await client.close();
+  });
+
+  it('keeps the messages of unexpected errors to itself', async () => {
+    test.app.get<Database>(DATABASE).$client.exec('drop table relations');
+
+    expect(await refusal(orchestrator, 'get_ticket', { key: 'BIL-1' })).toBe(
+      'The server failed. Try again, and tell the user if it keeps failing.',
+    );
+  });
+});
+
+describe('projects', () => {
+  it('creates, lists, renames and archives them', async () => {
+    expect(await json(orchestrator, 'create_project', { name: 'Web', keyPrefix: 'web' })).toEqual({
+      key: 'WEB',
+    });
+    await answer(orchestrator, 'update_project', { key: 'WEB', name: 'Site', archived: true });
+
+    expect(await json(orchestrator, 'list_projects')).toEqual([
+      { key: 'BIL', name: 'Billing' },
+      { key: 'WEB', name: 'Site', archived: true },
+    ]);
+  });
+
+  it('says what to do about a taken prefix', async () => {
+    const input = { name: 'Again', keyPrefix: 'BIL' };
+
+    expect(await refusal(orchestrator, 'create_project', input)).toContain('Choose another');
+  });
+});
+
+describe('tickets', () => {
+  it('lists only key, title and status, filtered and limited', async () => {
+    await answer(orchestrator, 'create_ticket', {
+      project: 'BIL',
+      title: 'Second',
+      status: 'Todo',
+      labels: ['api'],
+      description: 'Long text',
+    });
+    const second = { key: 'BIL-2', title: 'Second', status: 'Todo' };
+
+    for (const filter of [{ status: 'Todo' }, { label: 'api' }, { text: 'long' }, { limit: 1 }]) {
+      expect(await json(orchestrator, 'list_tickets', { project: 'BIL', ...filter })).toEqual([
+        second,
+      ]);
+    }
+  });
+
+  it('lists 20 unless told otherwise', async () => {
+    for (let number = 2; number <= 21; number++) {
+      await answer(orchestrator, 'create_ticket', { project: 'BIL', title: `${number}` });
+    }
+
+    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toHaveLength(20);
+  });
+
+  it('lists what waits for the user until the question is resolved', async () => {
+    const waiting = { project: 'BIL', waiting: true };
+    await answer(worker, 'add_comment', { key: 'BIL-1', body: 'Which one?', needsUser: true });
+    expect(await json(orchestrator, 'list_tickets', waiting)).toHaveLength(1);
+
+    await answer(orchestrator, 'add_comment', { key: 'BIL-1', body: 'This.', resolves: true });
+
+    expect(await json(orchestrator, 'list_tickets', waiting)).toEqual([]);
+  });
+
+  it('writes the author and leaves comments and history out unless asked', async () => {
+    expect(await json(worker, 'add_comment', { key: 'BIL-1', body: 'Done.' })).toEqual({ id: 1 });
+
+    const plain = await json(worker, 'get_ticket', { key: 'BIL-1' });
+    expect(plain).toMatchObject({ key: 'BIL-1', title: 'First', relations: [] });
+    expect(plain).not.toHaveProperty('comments');
+    expect(plain).not.toHaveProperty('history');
+
+    const full = await json(worker, 'get_ticket', { key: 'BIL-1', comments: true, history: true });
+    expect(full).toMatchObject({
+      comments: [{ body: 'Done.', author: { role: 'worker', name: 'worker agent' } }],
+      history: [{ field: 'created', author: { role: 'orchestrator', name: 'orchestrator agent' } }],
+    });
+  });
+
+  it('answers an update with key, status and version', async () => {
+    const input = { key: 'BIL-1', title: 'Better', status: 'In Progress', version: 1 };
+
+    expect(await json(orchestrator, 'update_ticket', input)).toEqual({
+      key: 'BIL-1',
+      status: 'In Progress',
+      version: 2,
+    });
+  });
+
+  it('says to read again when the version is stale or missing', async () => {
+    const input = { key: 'BIL-1', title: 'Better' };
+
+    expect(await refusal(orchestrator, 'update_ticket', input)).toContain('Read the ticket again');
+  });
+
+  it('trashes and restores', async () => {
+    await answer(orchestrator, 'trash_ticket', { key: 'BIL-1' });
+    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toEqual([]);
+    expect(await json(orchestrator, 'list_tickets', { project: 'BIL', trash: true })).toHaveLength(
+      1,
+    );
+    expect(await refusal(orchestrator, 'update_ticket', { key: 'BIL-1' })).toContain(
+      'Restore it first',
+    );
+
+    await answer(orchestrator, 'restore_ticket', { key: 'BIL-1' });
+
+    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toHaveLength(1);
+  });
+
+  it('links and unlinks', async () => {
+    await answer(orchestrator, 'create_ticket', { project: 'BIL', title: 'Second' });
+    const link = { from: 'BIL-1', to: 'BIL-2', type: 'blocks' };
+
+    await answer(orchestrator, 'link_tickets', link);
+    expect(await json(orchestrator, 'get_ticket', { key: 'BIL-2' })).toMatchObject({
+      relations: [{ kind: 'blocked_by', key: 'BIL-1' }],
+    });
+
+    await answer(orchestrator, 'link_tickets', { ...link, remove: true });
+    expect(await json(orchestrator, 'get_ticket', { key: 'BIL-2' })).toMatchObject({
+      relations: [],
+    });
+  });
+
+  it.each([
+    ['an unknown status', 'update_ticket', { key: 'BIL-1', status: 'Doing' }, 'In Progress'],
+    ['an unknown field', 'update_ticket', { key: 'BIL-1', state: 'Done' }, 'state'],
+    ['a missing title', 'create_ticket', { project: 'BIL' }, 'title'],
+    ['a limit of 0', 'list_tickets', { project: 'BIL', limit: 0 }, 'limit'],
+    [
+      'a date that does not exist',
+      'update_ticket',
+      { key: 'BIL-1', dueDate: '2026-02-30' },
+      'YYYY',
+    ],
+  ])('refuses %s', async (_case, tool, input, message) => {
+    expect(await refusal(orchestrator, tool, input)).toContain(message);
+  });
+});
+
+describe('a worker', () => {
+  it('can list, read and comment', async () => {
+    await answer(worker, 'list_projects');
+    await answer(worker, 'list_tickets', { project: 'BIL' });
+    await answer(worker, 'get_ticket', { key: 'BIL-1' });
+    await answer(worker, 'add_comment', { key: 'BIL-1', body: 'Note' });
+  });
+
+  it.each([
+    ['create_project', { name: 'Web', keyPrefix: 'WEB' }],
+    ['update_project', { key: 'BIL', archived: true }],
+    ['create_ticket', { project: 'BIL', title: 'Mine' }],
+    ['update_ticket', { key: 'BIL-1', status: 'Done' }],
+    ['trash_ticket', { key: 'BIL-1' }],
+    ['restore_ticket', { key: 'BIL-1' }],
+    ['link_tickets', { from: 'BIL-1', to: 'BIL-1', type: 'related' }],
+  ])('cannot %s', async (tool, input) => {
+    expect(await refusal(worker, tool, input)).toContain('Ask the orchestrator with add_comment');
+  });
+
+  it('cannot resolve a question', async () => {
+    const input = { key: 'BIL-1', body: 'Closed', resolves: true };
+
+    expect(await refusal(worker, 'add_comment', input)).toContain('without "resolves"');
+  });
+});
