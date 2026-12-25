@@ -5,7 +5,6 @@ the user edit this file.
 
 ## Backlog
 
-- TA-6 Attachments (version 1.1)
 
 ## Todo
 
@@ -18,6 +17,7 @@ don't bump `updatedAt`; search ignores case for ASCII only; requests over about 
 
 ## In Progress
 
+- TA-6 Attachments on tickets: stored in the database, usable from the web page and by agents — `feat/TA-6-attachments`
 
 
 ## To Review
