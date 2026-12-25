@@ -9,6 +9,7 @@ the user edit this file.
 ## Todo
 
 - TA-15 Ticket popup layout (after TA-6): move Edit to the top right; visible separators between Relations, Attachments and Activity; show a drop zone over Attachments while files are dragged in. Frontend only.
+- TA-16 Text editor for comments (after TA-6): embed links and attachments, format text, etc.
 
 Awaiting the user (asked): TA-13 for stories — create a subtask from the parent, progress on the
 parent, parent on board cards (needs a small backend change). Subtasks already work through parent
