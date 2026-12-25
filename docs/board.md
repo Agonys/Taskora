@@ -15,10 +15,12 @@ don't bump `updatedAt`; search ignores case for ASCII only.
 
 ## In Progress
 
-- TA-13 Stories: create a subtask from the parent, progress on the parent, parent on board cards — `feat/ticket-improvements` (also combines TA-6, TA-14, TA-15, TA-17), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-13-stories-combined)
 
 ## To Review
 
+TA-6, TA-13, TA-14, TA-15 and TA-17 are combined on `feat/ticket-improvements` `74649c4`: try and merge that branch.
+
+- TA-13 Stories: create a subtask from the parent, progress on the parent, parent on board cards — `feat/ticket-improvements` (also combines TA-6, TA-14, TA-15, TA-17), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-13-stories-combined) `74649c4`.
 - TA-15 Ticket popup layout (after TA-6): move Edit to the top right; visible separators between Relations, Attachments and Activity; show a drop zone over Attachments while files are dragged in. Frontend only. — `feat/TA-15-popup-layout` (on TA-6), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-15-popup-layout) `f3113b0`.
 - TA-17 Meaningful error for requests over about 100 KB — `fix/TA-17-request-too-large`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-17-request-too-large) `37ab203`.
 - TA-14 Stay logged in: extend the 30-day login on use — `feat/TA-14-stay-logged-in`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-14-stay-logged-in) `31b1b4c`.
