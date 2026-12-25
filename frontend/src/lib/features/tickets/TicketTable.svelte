@@ -56,7 +56,7 @@
             {#if column.sort}
               <button
                 type="button"
-                class="flex items-center gap-1 text-xs font-bold text-muted-foreground uppercase"
+                class="flex items-center gap-1 text-xs font-bold text-muted-foreground uppercase hover:text-foreground"
                 onclick={() => {
                   if (column.sort) onSort(column.sort);
                 }}

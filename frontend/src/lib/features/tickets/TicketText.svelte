@@ -79,7 +79,7 @@
           </p>
           <p>Your text above is kept. Compare it with the current one before you save.</p>
           <details>
-            <summary class="cursor-pointer text-primary">Show the current text</summary>
+            <summary class="text-primary hover:underline">Show the current text</summary>
             <p class="mt-2 font-semibold">{ticket.title}</p>
             <pre
               class="mt-1 max-h-60 overflow-auto rounded-md bg-muted p-2 whitespace-pre-wrap">{ticket.description}</pre>

@@ -19,7 +19,7 @@
 
 <DropdownMenu.Root>
   <DropdownMenu.Trigger
-    class="flex size-8 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white uppercase"
+    class="flex size-8 items-center justify-center rounded-full bg-violet-600 text-xs font-bold text-white uppercase hover:bg-violet-500"
     aria-label="Account menu"
   >
     {name.slice(0, 2)}
