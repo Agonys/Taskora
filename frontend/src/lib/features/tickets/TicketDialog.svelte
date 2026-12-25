@@ -20,6 +20,8 @@
 
   let hasUnsavedText = $state(false);
   let hasUnsentComment = $state(false);
+  // The box under the attachments, which also goes for files added in a comment.
+  let compress = $state(true);
 
   // Closing, going back and following a link would all throw typed text away.
   beforeNavigate((navigation) => {
@@ -54,9 +56,14 @@
         <TicketText ticket={data} onChanged={ticket.refresh} bind:isDirty={hasUnsavedText} />
         <TicketRelations ticket={data} onChanged={ticket.refresh} />
         <Separator />
-        <TicketAttachments ticket={data} onChanged={ticket.refresh} />
+        <TicketAttachments ticket={data} onChanged={ticket.refresh} bind:compress />
         <Separator />
-        <TicketActivity ticket={data} onChanged={ticket.refresh} bind:isDirty={hasUnsentComment} />
+        <TicketActivity
+          ticket={data}
+          onChanged={ticket.refresh}
+          {compress}
+          bind:isDirty={hasUnsentComment}
+        />
       </div>
       <TicketProperties ticket={data} onChanged={ticket.refresh} />
     {:else}

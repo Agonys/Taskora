@@ -3,6 +3,8 @@ import sharp, { type Sharp } from 'sharp';
 import { detectContentType } from './contentType.js';
 
 const QUALITY = 80;
+// Higher than the others: at 80 a small amber icon in a screenshot came out red.
+const PNG_QUALITY = 100;
 // Above any screenshot or photo; a file that claims more would take gigabytes to decode.
 const MOST_PIXELS = 50_000_000;
 
@@ -10,7 +12,7 @@ const MOST_PIXELS = 50_000_000;
 const ENCODERS: Partial<Record<string, (image: Sharp) => Sharp>> = {
   'image/jpeg': (image) => image.jpeg({ quality: QUALITY, mozjpeg: true }),
   // PNG has no quality of its own: this reduces the colours as far as the quality allows.
-  'image/png': (image) => image.png({ quality: QUALITY, compressionLevel: 9 }),
+  'image/png': (image) => image.png({ quality: PNG_QUALITY, compressionLevel: 9 }),
   'image/webp': (image) => image.webp({ quality: QUALITY }),
 };
 

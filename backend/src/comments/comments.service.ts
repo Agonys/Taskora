@@ -26,24 +26,14 @@ export class CommentsService {
       );
     }
 
-    const ticket = this.ticketsService.findLiveRecord(actor, key);
-    const row = this.database
-      .insert(comments)
-      .values({
-        ticketId: ticket.id,
-        userId: actor.userId,
-        tokenId: actor.tokenId,
-        authorRole: actor.role,
-        authorName: actor.name,
-        body: requireText(input.body, 'body'),
-        needsUser: input.needsUser ?? false,
-        resolves: input.resolves ?? false,
-        createdAt: new Date().toISOString(),
-      })
-      .returning()
-      .get();
-
-    return toDto(row);
+    return this.insert(actor, key, {
+      authorRole: actor.role,
+      authorName: actor.name,
+      body: requireText(input.body, 'body'),
+      needsUser: input.needsUser ?? false,
+      resolves: input.resolves ?? false,
+      createdAt: new Date().toISOString(),
+    });
   }
 
   /**
@@ -56,25 +46,15 @@ export class CommentsService {
     const createdAt = requireTimestamp(input.createdAt, 'createdAt');
     const authorName =
       input.author === undefined ? actor.name : requireText(input.author, 'author');
-    const ticket = this.ticketsService.findLiveRecord(actor, key);
-    const row = this.database
-      .insert(comments)
-      .values({
-        ticketId: ticket.id,
-        userId: actor.userId,
-        tokenId: actor.tokenId,
-        // Never `user`, whose comments close questions.
-        authorRole: 'orchestrator',
-        authorName,
-        body: requireText(input.body, 'body'),
-        needsUser: false,
-        resolves: false,
-        createdAt,
-      })
-      .returning()
-      .get();
-
-    return toDto(row);
+    return this.insert(actor, key, {
+      // Never `user`, whose comments close questions.
+      authorRole: 'orchestrator',
+      authorName,
+      body: requireText(input.body, 'body'),
+      needsUser: false,
+      resolves: false,
+      createdAt,
+    });
   }
 
   /** Oldest first. The caller has checked that the actor may see the ticket. */
@@ -116,7 +96,31 @@ export class CommentsService {
 
     return new Map(rows.map((row) => [row.ticketId, toDto(row)]));
   }
+
+  private insert(actor: Actor, key: string, values: NewComment): CommentDto {
+    return this.database.transaction(
+      () => {
+        const ticket = this.ticketsService.findLiveRecord(actor, key);
+        const row = this.database
+          .insert(comments)
+          .values({
+            ...values,
+            ticketId: ticket.id,
+            userId: actor.userId,
+            tokenId: actor.tokenId,
+          })
+          .returning()
+          .get();
+        this.ticketsService.markUpdated(ticket.id, row.createdAt);
+
+        return toDto(row);
+      },
+      { behavior: 'immediate' },
+    );
+  }
 }
+
+type NewComment = Omit<typeof comments.$inferInsert, 'ticketId' | 'userId' | 'tokenId'>;
 
 function toDto(row: typeof comments.$inferSelect): CommentDto {
   return {

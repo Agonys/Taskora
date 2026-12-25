@@ -80,6 +80,7 @@ export class AttachmentsService {
           { field: 'attachment', oldValue: null, newValue: fileName },
           origin.createdAt,
         );
+        this.ticketsService.markUpdated(ticket.id, origin.createdAt);
 
         return toDto(row);
       },
@@ -130,6 +131,7 @@ export class AttachmentsService {
           oldValue: row.fileName,
           newValue: null,
         });
+        this.ticketsService.markUpdated(ticket.id);
       },
       { behavior: 'immediate' },
     );

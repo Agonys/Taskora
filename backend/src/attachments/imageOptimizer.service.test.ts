@@ -37,6 +37,38 @@ describe('the image optimizer', () => {
     expect(await describeImage(result)).toMatchObject({ format, width: 200, height: 100 });
   });
 
+  // At quality 80 this icon turns red. An image with more shades still can lose a colour at 100.
+  it('keeps the colour of a small icon in a PNG with many colours', async () => {
+    const [width, height, size] = [800, 500, 5];
+    const amber = [245, 158, 11];
+    const pixels = Buffer.alloc(width * height * 3);
+    const colours = new Set<string>();
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const isRed = x > 500 && y > 300;
+        let colour = isRed
+          ? [200 + Math.floor((x - 500) / 8), 30 + (y % 30), 30]
+          : [12 + (x % 12), 12 + (y % 12), 16 + ((x + y) % 8)];
+        if (x >= 40 && x < 40 + size && y >= 40 && y < 40 + size) colour = amber;
+        pixels.set(colour, (y * width + x) * 3);
+        colours.add(colour.join());
+      }
+    }
+    const original = await sharp(pixels, { raw: { width, height, channels: 3 } })
+      .png({ compressionLevel: 0 })
+      .toBuffer();
+
+    const result = await optimizer.optimize(original);
+
+    expect(colours.size).toBeGreaterThan(256);
+    expect(result.length).toBeLessThan(original.length);
+    const written = await sharp(result).removeAlpha().raw().toBuffer();
+    const middle = (42 * width + 42) * 3;
+    for (const [channel, value] of amber.entries()) {
+      expect(Math.abs(written.readUInt8(middle + channel) - value)).toBeLessThan(8);
+    }
+  });
+
   it('turns a photo upright, as its orientation says', async () => {
     const sideways = noise().jpeg({ quality: 100 }).withMetadata({ orientation: 6 });
 

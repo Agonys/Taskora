@@ -227,3 +227,18 @@ describe('import_comment', () => {
     expect(await getTicket(orchestrator, 'BIL-1')).toMatchObject({ comments: [] });
   });
 });
+
+describe('an archived project', () => {
+  it('refuses the import tools and says why', async () => {
+    const orchestrator = await start(true);
+    await call(orchestrator, 'import_ticket', imported);
+    await call(orchestrator, 'update_project', { key: 'BIL', archived: true });
+
+    for (const [name, input] of [
+      ['import_ticket', imported],
+      ['import_comment', { key: 'BIL-1', body: 'Old', createdAt: CREATED }],
+    ] as const) {
+      expect(await call(orchestrator, name, input)).toContain('The project BIL is archived');
+    }
+  });
+});

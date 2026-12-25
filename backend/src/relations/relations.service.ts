@@ -125,8 +125,8 @@ export class RelationsService {
 
   // Trashed tickets can be unlinked, or a trashed parent could never be replaced.
   private remove(actor: Actor, { from, to, type }: LinkTicketsDto): void {
-    const source = this.ticketsService.findRecord(actor, from);
-    const target = this.ticketsService.findRecord(actor, to);
+    const source = this.ticketsService.findChangeableRecord(actor, from);
+    const target = this.ticketsService.findChangeableRecord(actor, to);
     const existing = this.find(toLink(source, target, type));
     if (!existing) {
       throw new DomainError('not_found', `There is no such link between ${from} and ${to}.`);
@@ -175,6 +175,7 @@ export class RelationsService {
     return seen.has(goalId);
   }
 
+  /** A link added or removed changes both of its tickets. */
   private recordBoth(
     actor: Actor,
     source: TicketRecord,
@@ -193,6 +194,7 @@ export class RelationsService {
         oldValue: action === 'removed' ? value : null,
         newValue: action === 'added' ? value : null,
       });
+      this.ticketsService.markUpdated(ticket.id);
     }
   }
 }

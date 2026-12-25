@@ -1,38 +1,34 @@
 <script lang="ts">
   import Paperclip from '@lucide/svelte/icons/paperclip';
   import Trash from '@lucide/svelte/icons/trash-2';
-  import { toast } from 'svelte-sonner';
   import { attempt } from '#lib/shared/api/errors.ts';
   import type { Schemas } from '#lib/shared/api/client.ts';
   import * as AlertDialog from '#lib/shared/components/ui/alert-dialog/index.js';
   import { Button } from '#lib/shared/components/ui/button/index.js';
   import { Checkbox } from '#lib/shared/components/ui/checkbox/index.js';
   import { formatDateTime, formatSize } from '#lib/shared/format.ts';
-  import { attachmentUrl, deleteAttachment, uploadAttachment } from './ticketApi.ts';
+  import AttachmentGallery from './AttachmentGallery.svelte';
+  import { uploadFile } from './attachmentUpload.ts';
+  import { attachmentUrl, deleteAttachment } from './ticketApi.ts';
   import type { LoadedTicket } from './ticketApi.ts';
 
-  type Props = { ticket: LoadedTicket; onChanged: () => Promise<void> };
+  type Props = { ticket: LoadedTicket; onChanged: () => Promise<void>; compress: boolean };
 
-  const { ticket, onChanged }: Props = $props();
+  let { ticket, onChanged, compress = $bindable() }: Props = $props();
 
-  // The server's limit, checked here too so that a large file isn't sent for nothing.
-  const MAX_BYTES = 10 * 1024 * 1024;
-
-  let compress = $state(true);
   let uploading = $state(0);
   let toDelete = $state<Schemas['Attachment']>();
   let isDraggingFiles = $state(false);
   let picker = $state<HTMLInputElement>();
+  let shownId = $state<number>();
+  // While the gallery is open, nothing is pasted or dropped onto the ticket behind it.
+  const isViewing = $derived(ticket.attachments.some((attachment) => attachment.id === shownId));
 
   async function upload(files: Iterable<File>) {
     const key = ticket.key;
     for (const file of files) {
-      if (file.size > MAX_BYTES) {
-        toast.error(`${file.name} is over the limit of 10 MB.`);
-        continue;
-      }
       uploading += 1;
-      await attempt(() => uploadAttachment(key, file, compress));
+      await uploadFile(key, file, compress);
       await onChanged();
       uploading -= 1;
     }
@@ -45,10 +41,12 @@
     picker.value = '';
   }
 
-  // Files can be pasted or dropped anywhere on the open ticket. Pasted text is left alone.
+  // Files can be pasted or dropped anywhere on the open ticket. Pasted text is left alone, and so is
+  // what the comment editor has already taken.
   function take(event: Event, data: DataTransfer | null) {
-    if (ticket.deletedAt || !data?.files.length) return;
+    if (event.defaultPrevented || ticket.deletedAt || !data?.files.length) return;
     event.preventDefault();
+    if (isViewing) return;
     void upload([...data.files]);
   }
 
@@ -64,7 +62,9 @@
   function allowDrop(event: DragEvent) {
     if (ticket.deletedAt || !event.dataTransfer?.types.includes('Files')) return;
     event.preventDefault();
-    isDraggingFiles = true;
+    // Refused here rather than ignored, or the browser would leave the page to open the file.
+    if (isViewing) event.dataTransfer.dropEffect = 'none';
+    else isDraggingFiles = true;
   }
 
   function leave(event: DragEvent) {
@@ -101,27 +101,24 @@
       {const url = $derived(attachmentUrl(ticket.key, attachment.id))}
       {const isImage = $derived(attachment.contentType.startsWith('image/'))}
       <li class="flex items-center gap-2 rounded-md border bg-background px-2 py-1">
-        {#if isImage}
-          <img src={url} alt="" class="size-12 shrink-0 rounded object-cover" loading="lazy" />
-        {:else}
-          <Paperclip class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        {/if}
-        <div class="min-w-0 flex-1">
-          <!-- An image opens in a new tab; the server sends anything else as a download. -->
-          <a
-            href={url}
-            target="_blank"
-            rel="external noopener"
-            download={isImage ? undefined : attachment.fileName}
-            class="block truncate hover:underline"
-          >
-            {attachment.fileName}
-          </a>
-          <p class="text-xs text-muted-foreground">
-            {formatSize(attachment.size)} · {attachment.author.name} ·
-            {formatDateTime(attachment.createdAt)}
-          </p>
-        </div>
+        <button
+          type="button"
+          class="group flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded text-left"
+          onclick={() => (shownId = attachment.id)}
+        >
+          {#if isImage}
+            <img src={url} alt="" class="size-12 shrink-0 rounded object-cover" loading="lazy" />
+          {:else}
+            <Paperclip class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {/if}
+          <span class="min-w-0 flex-1">
+            <span class="block truncate group-hover:underline">{attachment.fileName}</span>
+            <span class="block text-xs text-muted-foreground">
+              {formatSize(attachment.size)} · {attachment.author.name} ·
+              {formatDateTime(attachment.createdAt)}
+            </span>
+          </span>
+        </button>
         {#if !ticket.deletedAt}
           <Button
             variant="ghost"
@@ -158,6 +155,8 @@
     </div>
   {/if}
 </section>
+
+<AttachmentGallery ticketKey={ticket.key} attachments={ticket.attachments} bind:shownId />
 
 <AlertDialog.Root
   open={toDelete !== undefined}

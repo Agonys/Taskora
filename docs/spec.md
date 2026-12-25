@@ -28,16 +28,23 @@ Ticket keys count up per project and are never reused. Relation types: `parent` 
 `blocks`, `related`. Cycles in `parent` and `blocks` are rejected.
 
 The server sets the timestamps: `started_at` on the first move to `In Progress`, `completed_at` on
-a move to `Done`, cleared if the ticket is reopened.
+a move to `Done`, cleared if the ticket is reopened. `updated_at` moves on every change to a ticket,
+comments, links (on both tickets) and attachments added or deleted included.
 
 The one exception is [importing](running.md#import-from-another-tracker) from another tracker: while
 the server runs with `ALLOW_IMPORT=true`, an orchestrator can give a new ticket its old number and
-timestamps, and a comment or attachment its old date and author name.
+timestamps, and a comment or attachment its old date and author name. Such an old comment or file
+moves `updated_at` forward to its own date, never back. Links take no date, so they count as made
+now.
 
 Changing a title or description needs the ticket's current `version`; a stale one is refused, so
 one writer can't silently erase another's text. Other fields need no version.
 
 A project's key prefix is unique and never changes.
+
+An archived project is locked: nothing about its tickets can be changed, by anyone, imports
+included. That covers new tickets, edits and status changes, trash and restore, comments, links
+(also one from another project's ticket) and attachments. Reading and unarchiving still work.
 
 ## Statuses and roles
 
@@ -62,11 +69,11 @@ Files on a ticket, stored in the database, so that backups and restores include 
 orchestrator delete them, for good. Adding and deleting show in the history. A trashed ticket's
 files can be read, not changed.
 
-JPEG, PNG and WebP images are compressed at quality 80 unless the upload says otherwise, keeping
-format and name. The original is kept if the result isn't smaller or compressing fails; GIFs,
-animations and other files are never touched. A compressed image loses its metadata, such as EXIF
-(its orientation is applied first), and a PNG is reduced to at most 256 colours, which can shift
-the colour of small details.
+JPEG, PNG and WebP images are compressed unless the upload says otherwise, keeping format and
+name: JPEG and WebP at quality 80, PNG at quality 100. The original is kept if the result isn't
+smaller or compressing fails; GIFs, animations and other files are never touched. A compressed image
+loses its metadata, such as EXIF (its orientation is applied first), and a PNG is reduced to at most
+256 colours, which can still shift colours in an image with very many of them.
 
 Files travel over HTTP, never through MCP, with the web page's session or an agent's bearer token:
 
@@ -132,7 +139,11 @@ comments, relations, attachments, history), projects and tokens. Agents' changes
 refreshing every few seconds is enough. Files are added with a picker, by dropping or by pasting,
 with a "Compress images" box that starts ticked; images are previewed and deleting asks first. A
 parent's page adds subtasks and shows how many are done, leaving out canceled and trashed ones, and a
-subtask's board card names its parent. Rendered Markdown is sanitised, because agents write it.
+subtask's board card names its parent. Rendered Markdown is sanitised, because agents write it, and
+shows no images but attached ones.
+
+Comments are written in a rich text editor and stored as Markdown. A file added, pasted or dropped
+in it is attached to the ticket and put into the comment as an image or a link.
 
 ## Tech and running
 

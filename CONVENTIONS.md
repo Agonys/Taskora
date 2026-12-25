@@ -38,5 +38,5 @@ needs it.
 ## UI
 
 Tailwind with shadcn-svelte (on Bits UI), svelte-dnd-action for the board, Lucide icons,
-svelte-sonner for toasts, mode-watcher for dark mode. Add another library only when these can't do
-the job.
+svelte-sonner for toasts, mode-watcher for dark mode, Milkdown for the comment editor. Add another
+library only when these can't do the job.

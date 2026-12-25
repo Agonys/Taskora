@@ -2,21 +2,30 @@
   import { attempt } from '#lib/shared/api/errors.ts';
   import { Badge } from '#lib/shared/components/ui/badge/index.js';
   import { Button } from '#lib/shared/components/ui/button/index.js';
-  import { Textarea } from '#lib/shared/components/ui/textarea/index.js';
   import { formatDateTime } from '#lib/shared/format.ts';
+  import { uploadFile } from './attachmentUpload.ts';
   import Markdown from './Markdown.svelte';
+  import MarkdownEditor from './MarkdownEditor.svelte';
   import { addComment, type LoadedTicket } from './ticketApi.ts';
 
-  type Props = { ticket: LoadedTicket; onChanged: () => Promise<void>; body: string };
+  type Props = {
+    ticket: LoadedTicket;
+    onChanged: () => Promise<void>;
+    compress: boolean;
+    body: string;
+  };
 
-  let { ticket, onChanged, body = $bindable() }: Props = $props();
+  let { ticket, onChanged, compress, body = $bindable() }: Props = $props();
 
   let isSending = $state(false);
-  let field = $state<HTMLTextAreaElement | null>(null);
+  let uploading = $state(0);
+  // Only what is used: the linter can't read the type of another component.
+  let editor = $state<{ focus: () => void }>();
 
   async function send() {
     const sent = body;
-    if (!sent.trim() || isSending) return;
+    // Not while a file is on its way into the text.
+    if (!sent.trim() || isSending || uploading > 0) return;
     isSending = true;
     const worked = await attempt(() => addComment(ticket.key, sent));
     await onChanged();
@@ -29,8 +38,13 @@
     void send();
   }
 
-  function sendOnControlEnter(event: KeyboardEvent) {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) void send();
+  async function upload(file: File) {
+    const key = ticket.key;
+    const attachment = await uploadFile(key, file, compress);
+    if (!attachment) return undefined;
+    await onChanged();
+    // Not into the comment of another ticket, opened while the file was on its way.
+    return ticket.key === key ? { key, attachment } : undefined;
   }
 </script>
 
@@ -40,7 +54,7 @@
       <p class="font-semibold text-amber-300">{ticket.question.author.name} needs your answer</p>
       <Markdown source={ticket.question.body} />
       {#if !ticket.deletedAt}
-        <Button size="sm" onclick={() => field?.focus()}>Reply</Button>
+        <Button size="sm" onclick={() => editor?.focus()}>Reply</Button>
       {/if}
     </div>
   {/if}
@@ -66,14 +80,16 @@
 
   {#if !ticket.deletedAt}
     <form onsubmit={submit} class="space-y-2">
-      <Textarea
-        bind:ref={field}
+      <MarkdownEditor
+        bind:this={editor}
         bind:value={body}
-        onkeydown={sendOnControlEnter}
-        aria-label="Comment"
+        bind:uploading
+        onSubmit={() => void send()}
+        {upload}
+        label="Comment"
         placeholder={ticket.question ? 'Write your reply…' : 'Add a comment…'}
       />
-      <Button type="submit" size="sm" disabled={isSending || !body.trim()}>
+      <Button type="submit" size="sm" disabled={isSending || uploading > 0 || !body.trim()}>
         {ticket.question ? 'Send reply' : 'Comment'}
       </Button>
     </form>

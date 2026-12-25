@@ -4,9 +4,14 @@
   import TicketComments from './TicketComments.svelte';
   import TicketHistory from './TicketHistory.svelte';
 
-  type Props = { ticket: LoadedTicket; onChanged: () => Promise<void>; isDirty: boolean };
+  type Props = {
+    ticket: LoadedTicket;
+    onChanged: () => Promise<void>;
+    compress: boolean;
+    isDirty: boolean;
+  };
 
-  let { ticket, onChanged, isDirty = $bindable() }: Props = $props();
+  let { ticket, onChanged, compress, isDirty = $bindable() }: Props = $props();
 
   let tab = $state('comments');
   // Held here, so that looking at the history keeps a half-written comment.
@@ -25,7 +30,7 @@
       <Tabs.Trigger value="history">History</Tabs.Trigger>
     </Tabs.List>
     <Tabs.Content value="comments">
-      <TicketComments {ticket} {onChanged} bind:body={comment} />
+      <TicketComments {ticket} {onChanged} {compress} bind:body={comment} />
     </Tabs.Content>
     <Tabs.Content value="history">
       <TicketHistory history={ticket.history} />

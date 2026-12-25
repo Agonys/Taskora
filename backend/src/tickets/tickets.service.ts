@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq, inArray } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import { ActivityService } from '../activity/activity.service.js';
 import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
@@ -34,7 +34,7 @@ export class TicketsService {
     const fields = cleanNewTicket(input);
 
     return this.write(() => {
-      const project = this.projectsService.findRecord(actor, input.project);
+      const project = this.projectsService.findActiveRecord(actor, input.project);
       const number = this.projectsService.takeTicketNumber(project.id);
       const now = new Date().toISOString();
 
@@ -56,7 +56,7 @@ export class TicketsService {
     const wanted = input.number === undefined ? undefined : requireTicketNumber(input.number);
 
     return this.write(() => {
-      const project = this.projectsService.findRecord(actor, input.project);
+      const project = this.projectsService.findActiveRecord(actor, input.project);
       const number =
         wanted === undefined
           ? this.projectsService.takeTicketNumber(project.id)
@@ -117,7 +117,7 @@ export class TicketsService {
     requireManager(actor);
 
     return this.write(() => {
-      const ticket = this.findRecord(actor, key);
+      const ticket = this.findChangeableRecord(actor, key);
       if (!ticket.deletedAt) {
         throw new DomainError('conflict', `${ticket.key} isn't in the trash.`);
       }
@@ -146,14 +146,39 @@ export class TicketsService {
     return row;
   }
 
-  /** For changes, which a trashed ticket refuses. */
-  findLiveRecord(actor: Actor, key: string): TicketRecord {
+  /**
+   * For changes, which an archived project refuses. Also finds trashed tickets. Call inside the
+   * transaction that makes the change.
+   */
+  findChangeableRecord(actor: Actor, key: string): TicketRecord {
     const ticket = this.findRecord(actor, key);
+    // A ticket's key starts with its project's, which never changes.
+    this.projectsService.findActiveRecord(actor, ticket.key.slice(0, ticket.key.lastIndexOf('-')));
+
+    return ticket;
+  }
+
+  /** As `findChangeableRecord`, for changes that a trashed ticket refuses too. */
+  findLiveRecord(actor: Actor, key: string): TicketRecord {
+    const ticket = this.findChangeableRecord(actor, key);
     if (ticket.deletedAt) {
       throw new DomainError('conflict', `${ticket.key} is in the trash. Restore it first.`);
     }
 
     return ticket;
+  }
+
+  /**
+   * For changes to what hangs on a ticket, such as comments: moves `updatedAt` to when the change
+   * was made, which for an import is in the past, so never backwards. Call inside the transaction
+   * that makes the change.
+   */
+  markUpdated(ticketId: number, at = new Date().toISOString()): void {
+    this.database
+      .update(tickets)
+      .set({ updatedAt: sql`max(${tickets.updatedAt}, ${at})` })
+      .where(eq(tickets.id, ticketId))
+      .run();
   }
 
   /** Last changed first unless sorted otherwise. The caller passes only projects the actor owns. */

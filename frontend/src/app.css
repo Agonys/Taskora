@@ -160,6 +160,9 @@ input::-webkit-search-cancel-button {
   .markdown table {
     @apply block overflow-x-auto;
   }
+  .markdown img {
+    @apply inline-block max-h-96 rounded-md border;
+  }
   .markdown :is(th, td) {
     @apply border px-2 py-1 text-left;
   }

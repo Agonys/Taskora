@@ -107,8 +107,10 @@ is on, and only for an orchestrator token.
   ticket. Later tickets count on after the highest number, which can't be undone.
 - Times are ISO 8601 with a zone, such as `2025-03-01T14:30:00Z`, and not in the future.
 - Send each ticket's comments oldest first: they are shown in the order they are added.
-- Import relations with `link_tickets`; its history entries are dated today. Changing an imported
-  ticket with another tool sets `updatedAt` to now, so give it its final fields on import.
+- Import relations with `link_tickets`; its history entries are dated today, and both tickets get
+  `updatedAt` of now. Changing an imported ticket with another tool does the same, so give it its
+  final fields on import. An imported comment or attachment moves `updatedAt` only up to its own
+  date.
 - Attachments are uploaded over HTTP with the orchestrator token (see
   [Attached files](../backend/README.md#attached-files)), with `createdAt` and optionally `author`
   as query parameters. Add `optimize=false` to keep images exactly as they were.

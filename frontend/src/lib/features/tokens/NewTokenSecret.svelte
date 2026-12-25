@@ -3,6 +3,7 @@
   import { toast } from 'svelte-sonner';
   import { Button } from '#lib/shared/components/ui/button/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
+  import { copyText } from './copyText.ts';
 
   type Props = { token: Schemas['CreatedToken']; onDone: () => void };
 
@@ -10,7 +11,7 @@
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(token.secret);
+      await copyText(token.secret);
       toast.success('Token copied.');
     } catch {
       toast.error('The browser refused to copy. Select the token and copy it by hand.');

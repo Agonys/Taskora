@@ -81,6 +81,23 @@ export class ProjectsService {
     return toRecord(row);
   }
 
+  /**
+   * For changes to a project's tickets, which an archived project refuses. Call inside the
+   * transaction that makes the change.
+   */
+  findActiveRecord(actor: Actor, key: string): ProjectRecord {
+    const project = this.findRecord(actor, key);
+    if (project.archived) {
+      throw new DomainError(
+        'conflict',
+        `The project ${project.key} is archived, so its tickets can't be changed. ` +
+          'Unarchive it first.',
+      );
+    }
+
+    return project;
+  }
+
   /** Call inside the transaction that creates the ticket. */
   takeTicketNumber(projectId: number): number {
     const row = this.database
