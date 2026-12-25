@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { type Actor, requireUser, TOKEN_ROLES } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
+import { createSecret, hashSecret } from '../common/secrets.js';
 import { requireOneOf, requireText } from '../common/validation.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import type { CreatedTokenDto, CreateTokenDto, TokenDto } from './tokens.dto.js';
@@ -15,7 +15,7 @@ export class TokensService {
   create(actor: Actor, input: CreateTokenDto): CreatedTokenDto {
     requireUser(actor);
 
-    const secret = `tsk_${randomBytes(32).toString('base64url')}`;
+    const secret = createSecret('tsk_');
     const row = this.database
       .insert(tokens)
       .values({
@@ -67,12 +67,6 @@ export class TokensService {
 
     return { userId: row.userId, tokenId: row.id, role: row.role, name: row.name };
   }
-}
-
-// A token is 256 random bits, so it can't be guessed and needs no slow hash. A plain hash also
-// lets it be looked up.
-function hashSecret(secret: string): string {
-  return createHash('sha256').update(secret).digest('hex');
 }
 
 function toDto(row: typeof tokens.$inferSelect): TokenDto {

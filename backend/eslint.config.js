@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist/', 'drizzle/']),
+  globalIgnores(['dist/', 'dist-openapi/', 'drizzle/']),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {

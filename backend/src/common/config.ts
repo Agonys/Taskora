@@ -1,13 +1,19 @@
+import { fileURLToPath } from 'node:url';
+
 export interface Config {
   databasePath: string;
   host: string;
   port: number;
+  /** The built web page. It doesn't have to exist. */
+  webRoot: string;
   defaultUser: { name: string; password: string | undefined };
 }
 
 const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 3000;
 const DEFAULT_USER_NAME = 'admin';
+// Three levels up from both `src/common` and `dist/common`.
+const DEFAULT_WEB_ROOT = fileURLToPath(new URL('../../../frontend/build', import.meta.url));
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const databasePath = env['DATABASE_PATH'];
@@ -19,6 +25,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databasePath,
     host: env['HOST'] || DEFAULT_HOST,
     port: parsePort(env['PORT']),
+    webRoot: env['WEB_ROOT'] || DEFAULT_WEB_ROOT,
     defaultUser: {
       name: env['DEFAULT_USER_NAME'] || DEFAULT_USER_NAME,
       password: env['DEFAULT_USER_PASSWORD'] || undefined,

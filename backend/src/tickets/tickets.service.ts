@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { desc, eq, inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { ActivityService } from '../activity/activity.service.js';
 import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
@@ -7,7 +7,7 @@ import { DATABASE, type Database } from '../database/database.module.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { datesForStatus, listChanges } from './ticketChanges.js';
 import { cleanFields } from './ticketFields.js';
-import { checkLimit, searchCondition } from './ticketSearch.js';
+import { checkLimit, searchCondition, searchOrder } from './ticketSearch.js';
 import type {
   CreateTicketDto,
   TicketDto,
@@ -156,15 +156,15 @@ export class TicketsService {
     return ticket;
   }
 
-  /** Last changed first. The caller passes only projects the actor owns. */
+  /** Last changed first unless sorted otherwise. The caller passes only projects the actor owns. */
   search(search: TicketSearch): TicketRecord[] {
     const query = this.database
       .select()
       .from(tickets)
       .where(searchCondition(search))
-      .orderBy(desc(tickets.updatedAt), desc(tickets.id))
+      .orderBy(...searchOrder(search))
       .$dynamic();
-    if (search.limit !== undefined) query.limit(checkLimit(search.limit));
+    if (search.limit != null) query.limit(checkLimit(search.limit));
 
     return query.all();
   }

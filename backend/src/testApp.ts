@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from './app.module.js';
 import type { Actor, TokenRole } from './common/actor.js';
@@ -30,6 +31,7 @@ export async function startTestApp(): Promise<TestApp> {
     databasePath: join(folder, 'taskora.db'),
     host: '127.0.0.1',
     port: 0,
+    webRoot: join(folder, 'web'),
     defaultUser: { name: 'admin', password: TEST_PASSWORD },
   };
   const database = openDatabase(config.databasePath);
@@ -59,6 +61,14 @@ export async function startTestApp(): Promise<TestApp> {
       rmSync(folder, { recursive: true, force: true });
     },
   };
+}
+
+/** An HTTP client with its own logged-in session, as the web page has. */
+export async function logInToApp(app: INestApplication<App>, password = TEST_PASSWORD) {
+  const agent = request.agent(app.getHttpServer());
+  await agent.post('/api/auth/login').send({ name: 'admin', password }).expect(200);
+
+  return agent;
 }
 
 export async function startApp(config: Config): Promise<INestApplication<App>> {

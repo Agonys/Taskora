@@ -8,6 +8,8 @@ needs it.
 - One folder per feature, not per kind. Code moves to `common/` when a second feature needs it.
 - Backend: `<feature>.module.ts`, `.controller.ts`, `.service.ts`, `*.dto.ts`, tests beside them.
   Controllers hold no logic. MCP tools and REST controllers call the same services.
+- REST controllers use `@ApiController`, which puts them under `/api` behind the login. Their zod
+  schemas are in `<feature>.api.dto.ts`; they validate requests and describe the OpenAPI document.
 - Frontend: thin `routes/`, `lib/features/<name>/`, `lib/shared/`. Imports go
   `shared` → `features` → `routes`, never between features.
 - A feature uses another only through its module, service or DTOs. No import cycles.

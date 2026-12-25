@@ -1,7 +1,7 @@
 import type { ActivityDto } from '../activity/activity.dto.js';
 import type { CommentDto } from '../comments/comments.dto.js';
 import type { RelationDto } from '../relations/relations.dto.js';
-import type { TicketDto, TicketStatus } from '../tickets/tickets.dto.js';
+import type { SortOrder, TicketDto, TicketSort, TicketStatus } from '../tickets/tickets.dto.js';
 
 export interface ListTicketsDto {
   /** The project's key prefix. */
@@ -14,8 +14,10 @@ export interface ListTicketsDto {
   waiting?: boolean;
   /** Lists the trash instead. */
   trash?: boolean;
-  /** Defaults to 20. */
-  limit?: number;
+  sort?: TicketSort;
+  order?: SortOrder;
+  /** Defaults to 20; `null` lists all. */
+  limit?: number | null;
 }
 
 export interface GetTicketDto {

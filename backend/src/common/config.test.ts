@@ -7,6 +7,7 @@ describe('loadConfig', () => {
       databasePath: 'a.db',
       host: '127.0.0.1',
       port: 3000,
+      webRoot: expect.stringMatching(/frontend\/build$/) as string,
       defaultUser: { name: 'admin', password: undefined },
     });
   });

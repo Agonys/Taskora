@@ -1,7 +1,7 @@
 # Backend
 
-NestJS with SQLite through Drizzle. It will serve the API, the MCP endpoint and the web page; so
-far it has the services they will call, and only `GET /health` over HTTP.
+NestJS with SQLite through Drizzle. It serves the web page's API under `/api` and the built web
+page itself. The MCP endpoint is still to come.
 
 Commands run from `backend/`, after `pnpm install` at the root.
 
@@ -14,7 +14,20 @@ pnpm dev               # rebuilds and restarts on changes
 ```
 
 For a built copy: `pnpm build && pnpm start`. It listens on `127.0.0.1:3000` unless `HOST` or
-`PORT` say otherwise. `GET /health` answers `{"status":"ok"}` when the database can be queried.
+`PORT` say otherwise. `GET /health` (or `/api/health`) answers `{"status":"ok"}` when the database
+can be queried. The web page is served from `frontend/build`, or the folder in `WEB_ROOT`.
+
+## API
+
+`packages/api-client` holds the OpenAPI document and the types generated from it. After changing
+the API, run `pnpm generate` there.
+
+- Everything under `/api` except login and health needs the session cookie from
+  `POST /api/auth/login`, which lasts 30 days.
+- The server answers only when called as `localhost`, `127.0.0.1` or `[::1]`, and refuses a request
+  whose `Origin` is another address. A dev server that proxies `/api` must keep the `Host` header:
+  in Vite write `'/api': { target: 'http://127.0.0.1:3000' }`, not the string shorthand, which
+  changes it.
 
 ## Test
 
@@ -44,6 +57,7 @@ a folder's `*.module.ts`, `*.service.ts` and `*.dto.ts`, and rejects import cycl
 
 `ticket-views` reads a ticket or a list with what belongs to it (relations, comments, history,
 waiting filter); it is what `get_ticket` and `list_tickets` should call. Changes go to
-`tickets`, `comments` and `relations`.
+`tickets`, `comments` and `relations`. `auth` holds the web page's login, and `http` what applies
+to every request.
 
 Tests start the whole app on a temporary database with `src/testApp.ts`.

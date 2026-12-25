@@ -13,6 +13,20 @@ export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 
 export const DEFAULT_TICKET_LIMIT = 20;
 
+export const TICKET_SORTS = [
+  'updatedAt',
+  'createdAt',
+  'key',
+  'title',
+  'status',
+  'priority',
+  'dueDate',
+] as const;
+export type TicketSort = (typeof TICKET_SORTS)[number];
+
+export const SORT_ORDERS = ['asc', 'desc'] as const;
+export type SortOrder = (typeof SORT_ORDERS)[number];
+
 export interface TicketFieldsDto {
   title?: string;
   description?: string;
@@ -75,6 +89,10 @@ export interface TicketSearch {
   text?: string;
   /** Lists the trash instead of the live tickets. */
   trash?: boolean;
-  /** No limit when left out. */
-  limit?: number;
+  /** Defaults to `updatedAt`. */
+  sort?: TicketSort;
+  /** Defaults to newest first for the two timestamps and ascending otherwise. */
+  order?: SortOrder;
+  /** No limit when left out or `null`. */
+  limit?: number | null;
 }

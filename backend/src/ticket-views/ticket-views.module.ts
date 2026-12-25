@@ -6,6 +6,7 @@ import { RelationsModule } from '../relations/relations.module.js';
 import { TicketsModule } from '../tickets/tickets.module.js';
 import { WaitingModule } from '../waiting/waiting.module.js';
 import { TicketViewsService } from './ticket-views.service.js';
+import { TicketViewsController } from './ticket-views.controller.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { TicketViewsService } from './ticket-views.service.js';
     TicketsModule,
     WaitingModule,
   ],
+  controllers: [TicketViewsController],
   providers: [TicketViewsService],
   exports: [TicketViewsService],
 })
