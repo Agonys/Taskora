@@ -8,7 +8,7 @@ the user edit this file.
 
 ## Todo
 
-- TA-16 Text editor for comments (after TA-6): embed links and attachments, format text, etc.
+- TA-16 Text editor for comments embed links and attachments, format text, etc.
 
 Awaiting the user (found testing MCP, not tickets yet): archived projects accept new tickets; comments and links
 don't bump `updatedAt`; search ignores case for ASCII only.
@@ -17,14 +17,6 @@ don't bump `updatedAt`; search ignores case for ASCII only.
 
 
 ## To Review
-
-TA-6, TA-13, TA-14, TA-15 and TA-17 are combined on `feat/ticket-improvements` `74649c4`: try and merge that branch. A card change made in the TA-13 thread is `1b20cf7` on `feat/ticket-improvements-card`, to fast-forward into it first.
-
-- TA-13 Stories: create a subtask from the parent, progress on the parent, parent on board cards — `feat/ticket-improvements` (also combines TA-6, TA-14, TA-15, TA-17), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-13-stories-combined) `74649c4`.
-- TA-15 Ticket popup layout (after TA-6): move Edit to the top right; visible separators between Relations, Attachments and Activity; show a drop zone over Attachments while files are dragged in. Frontend only. — `feat/TA-15-popup-layout` (on TA-6), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-15-popup-layout) `f3113b0`.
-- TA-17 Meaningful error for requests over about 100 KB — `fix/TA-17-request-too-large`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-17-request-too-large) `37ab203`.
-- TA-14 Stay logged in: extend the 30-day login on use — `feat/TA-14-stay-logged-in`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-14-stay-logged-in) `31b1b4c`.
-- TA-6 Attachments on tickets: stored in the database, usable from the web page and by agents — `feat/TA-6-attachments`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A141f0c02-5f28-4fbf-99de-160623b89707%3Adelegate-task%3A1f2ce21f-35b5-4683-a946-9fbd267bd88e) `e25b0ee`. Asked: PNG quality 100 instead of 80 (80 shifts small colours).
 
 ## Done
 
@@ -41,5 +33,10 @@ TA-1 to TA-5, TA-8 and TA-9 were merged together, without squashing, as `9c45f4e
 - TA-7 Docker setup and backups (after TA-3 and TA-8; migrate on container start, backup first) — `feat/TA-7-docker-backups`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3A2a96c062-adf4-466c-b854-c9716f657b6b) Merged as `9b78c2b`.
 - TA-11 Fix the label change lost with commas, and keep history in `get_ticket` answers small — `fix/TA-11-labels-history`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A53e0034f-9e86-4d28-8298-4a7a47446e2d%3Adelegate-task%3A386e397e-8d0c-4e13-a718-a2d5f36fb662) Merged as `4e7aece`.
 - TA-12 Import tools for orchestrators, off unless switched on: keep numbers, dates and comment authors — `feat/TA-12-import-tools` , [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A969f3a17-7d7c-4bc9-8fc1-eef7cc407c26%3Adelegate-task%3A34008b14-35db-4822-afd4-120dd5247558). Merged as `b8d03dc`.
+- TA-6 Attachments on tickets: stored in the database, usable from the web page and by agents — `feat/TA-6-attachments`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3A141f0c02-5f28-4fbf-99de-160623b89707%3Adelegate-task%3A1f2ce21f-35b5-4683-a946-9fbd267bd88e) `e25b0ee`. Open question: PNG quality 100 instead of 80 (80 shifts small colours). Merged as `be5e67b`.
+- TA-13 Stories: create a subtask from the parent, progress on the parent, parent on board cards — `feat/ticket-improvements` (also combines TA-6, TA-14, TA-15, TA-17), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-13-stories-combined) `74649c4`. Merged as `be5e67b`.
+- TA-14 Stay logged in: extend the 30-day login on use — `feat/TA-14-stay-logged-in`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-14-stay-logged-in) `31b1b4c`. Merged as `be5e67b`.
+- TA-15 Ticket popup layout (after TA-6): move Edit to the top right; visible separators between Relations, Attachments and Activity; show a drop zone over Attachments while files are dragged in. Frontend only. — `feat/TA-15-popup-layout` (on TA-6), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-15-popup-layout) `f3113b0`. Merged as `be5e67b`.
+- TA-17 Meaningful error for requests over about 100 KB — `fix/TA-17-request-too-large`, [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Ab6758621-4d12-408d-933c-971b2aa829a6%3Adelegate-task%3Ata-17-request-too-large) `37ab203`. Merged as `be5e67b`.
 
 ## Canceled
