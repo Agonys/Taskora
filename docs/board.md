@@ -14,6 +14,8 @@ don't bump `updatedAt`; search ignores case for ASCII only; requests over about 
 
 ## In Progress
 
+- TA-12 Import tools for orchestrators, off unless switched on: keep numbers, dates and comment authors — `feat/TA-12-import-tools` (on `test/TA-7-TA-11`)
+
 
 ## To Review
 
