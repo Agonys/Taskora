@@ -11,6 +11,10 @@ the user edit this file.
 
 - TA-7 Docker setup and backups (after TA-3 and TA-8; migrate on container start, backup first)
 
+Awaiting the user (found testing MCP, not tickets yet): the label bug noted on TA-2; full descriptions
+in history make `get_ticket` answers huge; archived projects accept new tickets; comments and links
+don't bump `updatedAt`; search ignores case for ASCII only; requests over about 100 KB get a bare 413.
+
 ## In Progress
 
 ## To Review
