@@ -1,7 +1,7 @@
 # Backend
 
-NestJS with SQLite through Drizzle. It serves the web page's API under `/api` and the built web
-page itself. The MCP endpoint is still to come.
+NestJS with SQLite through Drizzle. It serves the web page's API under `/api`, the
+[MCP endpoint](#connect-an-agent) and the built web page itself.
 
 Commands run from `backend/`, after `pnpm install` at the root.
 
@@ -28,6 +28,22 @@ the API, run `pnpm generate` there.
   whose `Origin` is another address. A dev server that proxies `/api` must keep the `Host` header:
   in Vite write `'/api': { target: 'http://127.0.0.1:3000' }`, not the string shorthand, which
   changes it.
+
+## Connect an agent
+
+The MCP endpoint is `http://127.0.0.1:3000/mcp`, over Streamable HTTP. Every request needs a token,
+which sets the agent's role and signs what it writes. Create one per agent and role in the web page,
+and never hand a worker the orchestrator's.
+
+For Claude Code, run this in the project the agent works in:
+
+```sh
+claude mcp add --transport http taskora http://127.0.0.1:3000/mcp \
+  --header "Authorization: Bearer <token>"
+```
+
+Other clients need the same address and header. Workers can use `list_projects`, `list_tickets`,
+`get_ticket` and `add_comment`; the other tools refuse them.
 
 ## Test
 

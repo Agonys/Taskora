@@ -54,7 +54,8 @@ describe('the web page', () => {
     build();
 
     await load('/api/unknown').expect(404);
-    await load('/mcp').expect(404);
+    // The MCP endpoint's own refusal: it wants a token.
+    await load('/mcp').expect(401);
     await load('/health').expect(200, { status: 'ok' });
   });
 

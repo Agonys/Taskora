@@ -1,0 +1,110 @@
+import type { McpServer } from '@modelcontextprotocol/server';
+import type { CommentsService } from '../comments/comments.service.js';
+import type { Actor } from '../common/actor.js';
+import type { RelationsService } from '../relations/relations.service.js';
+import type { TicketViewsService } from '../ticket-views/ticket-views.service.js';
+import type { TicketsService } from '../tickets/tickets.service.js';
+import {
+  addCommentSchema,
+  createTicketSchema,
+  getTicketSchema,
+  linkTicketsSchema,
+  listTicketsSchema,
+  ticketKeySchema,
+  updateTicketSchema,
+} from './ticketSchemas.js';
+import { toolResult } from './toolResult.js';
+
+export interface TicketToolServices {
+  ticketViewsService: TicketViewsService;
+  ticketsService: TicketsService;
+  commentsService: CommentsService;
+  relationsService: RelationsService;
+}
+
+export function registerTicketTools(
+  server: McpServer,
+  actor: Actor,
+  services: TicketToolServices,
+): void {
+  const { ticketViewsService, ticketsService, commentsService, relationsService } = services;
+
+  server.registerTool(
+    'list_tickets',
+    {
+      description: "Lists a project's tickets, last changed first.",
+      inputSchema: listTicketsSchema,
+    },
+    (input) =>
+      toolResult(() =>
+        ticketViewsService
+          .list(actor, input)
+          .map(({ key, title, status }) => ({ key, title, status })),
+      ),
+  );
+
+  server.registerTool(
+    'get_ticket',
+    {
+      description: 'Reads a ticket with its relations, and on request comments and history.',
+      inputSchema: getTicketSchema,
+    },
+    ({ key, ...include }) => toolResult(() => ticketViewsService.get(actor, key, include)),
+  );
+
+  server.registerTool(
+    'create_ticket',
+    {
+      description: 'Creates a ticket, in Backlog unless a status is given.',
+      inputSchema: createTicketSchema,
+    },
+    (input) => toolResult(() => ({ key: ticketsService.create(actor, input).key })),
+  );
+
+  server.registerTool(
+    'update_ticket',
+    { description: 'Changes the given fields of a ticket.', inputSchema: updateTicketSchema },
+    ({ key, ...changes }) =>
+      toolResult(() => {
+        const ticket = ticketsService.update(actor, key, changes);
+
+        return { key: ticket.key, status: ticket.status, version: ticket.version };
+      }),
+  );
+
+  server.registerTool(
+    'trash_ticket',
+    {
+      description: 'Moves a ticket to the trash, from where it can be restored.',
+      inputSchema: ticketKeySchema,
+    },
+    ({ key }) => toolResult(() => `${ticketsService.trash(actor, key).key} is in the trash.`),
+  );
+
+  server.registerTool(
+    'restore_ticket',
+    { description: 'Restores a ticket from the trash.', inputSchema: ticketKeySchema },
+    ({ key }) => toolResult(() => `${ticketsService.restore(actor, key).key} is restored.`),
+  );
+
+  server.registerTool(
+    'add_comment',
+    { description: 'Comments on a ticket.', inputSchema: addCommentSchema },
+    ({ key, ...comment }) =>
+      toolResult(() => ({ id: commentsService.add(actor, key, comment).id })),
+  );
+
+  server.registerTool(
+    'link_tickets',
+    {
+      description: 'Adds or removes a relation between two tickets.',
+      inputSchema: linkTicketsSchema,
+    },
+    (input) =>
+      toolResult(() => {
+        relationsService.link(actor, input);
+
+        return input.remove ? 'Unlinked.' : 'Linked.';
+      }),
+  );
+}
