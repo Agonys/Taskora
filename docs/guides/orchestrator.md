@@ -61,4 +61,4 @@ Don't read a worker's thread; its report is enough. Don't read code to write a b
 
 When the hook warns that context passed 150k, wait until no worker is running, note anything the
 board and git don't hold on its ticket, then start a new thread with `/orchestrator` on Sonnet at
-medium and give the user its link.
+medium and give the user its link. Then settle the old thread, and do any further work in the new one.
