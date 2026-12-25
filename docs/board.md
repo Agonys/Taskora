@@ -9,7 +9,6 @@ the user edit this file.
 
 ## Todo
 
-- TA-8 SvelteKit app with ticket list and ticket page, login, projects, tokens (after TA-4 and TA-9)
 - TA-5 Board view, waiting-on-you list (after TA-8)
 - TA-7 Docker setup and backups (after TA-3 and TA-8; migrate on container start, backup first)
 
@@ -17,7 +16,7 @@ the user edit this file.
 
 To reach a demo, tickets stack on unmerged branches; nothing merges until the user confirms.
 
-- TA-4 REST API and generated api-client; login, refuse requests from other origins, serve the built web app — `feat/TA-4-rest-api` (on TA-2), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3A38765044-9804-48c8-ab12-0726abf36eb4)
+- TA-8 SvelteKit app with ticket list and ticket page, login, projects, tokens — `feat/TA-8-web-app` (on TA-4, TA-9 and TA-3), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3Aa1051ceb-0c2d-41eb-9119-4da9f43b10f6)
 
 ## To Review
 
@@ -25,6 +24,7 @@ To reach a demo, tickets stack on unmerged branches; nothing merges until the us
 - TA-2 Data model, role rules and services, default user, tokens — `feat/TA-2-data-model` (on TA-1), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3A562aff71-9367-487a-bf41-9ed12df38c40) `59e4d4b`
 - TA-9 Frontend foundation: SvelteKit, shadcn-svelte, theme, app layout — `feat/TA-9-frontend-foundation` (on TA-1), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3A3d627ef1-962a-426f-b135-a11a3e870ecb) `37de1f6`
 - TA-3 MCP server — `feat/TA-3-mcp-server` (on TA-2), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3Ad247fa49-f1a8-4bb1-8ad7-f1453871393f) `b046d7e`
+- TA-4 REST API and generated api-client; login, refuse requests from other origins, serve the built web app — `feat/TA-4-rest-api` (on TA-2), [thread](t3-thread://v2/9f153a79-495e-4097-8828-c94e65ca43a1/thread:delegated-task:command%3Amcp%3Adfd70e48-97e8-4c6f-adec-5630811e5bf7%3Adelegate-task%3A38765044-9804-48c8-ab12-0726abf36eb4) `28f967c`
 
 ## Done
 
