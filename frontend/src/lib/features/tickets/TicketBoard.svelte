@@ -46,7 +46,7 @@
   {/if}
 
   {#if tickets.data}
-    <div class="grid flex-1 auto-cols-[minmax(11rem,1fr)] grid-flow-col gap-2 overflow-x-auto">
+    <div class="grid flex-1 auto-cols-[350px] grid-flow-col gap-3 overflow-x-auto">
       {#each STATUSES as status (status)}
         <BoardColumn {status} {board} />
       {/each}

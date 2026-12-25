@@ -3,6 +3,7 @@
   import { dndzone, type DndEvent } from 'svelte-dnd-action';
   import type { Schemas } from '#lib/shared/api/client.ts';
   import type { BoardCard, BoardMoves } from './boardMoves.svelte.ts';
+  import StatusIcon from './StatusIcon.svelte';
   import TicketCard from './TicketCard.svelte';
 
   type Props = { status: Schemas['TicketStatus']; board: BoardMoves };
@@ -13,8 +14,10 @@
 </script>
 
 <section class="flex min-w-0 flex-col rounded-lg bg-muted p-2">
-  <h2 class="px-1 pb-2 text-xs font-bold text-muted-foreground uppercase">
-    {status} · {cards.length}
+  <h2 class="flex items-center gap-2 px-1 pt-1 pb-3 text-sm font-semibold">
+    <StatusIcon {status} />
+    {status}
+    <span class="font-normal text-muted-foreground">{cards.length}</span>
   </h2>
   <ul
     class="min-h-24 flex-1 space-y-2 rounded-md"
@@ -34,7 +37,7 @@
   >
     {#each cards as card (card.id)}
       <li class="rounded-lg" aria-label={card.title}>
-        <TicketCard ticket={card} />
+        <TicketCard ticket={card} {status} />
       </li>
     {/each}
   </ul>
