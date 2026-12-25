@@ -8,7 +8,7 @@ the user edit this file.
 
 ## Todo
 
-- TA-16 Text editor for comments embed links and attachments, format text, etc.
+- TA-16 Text editor for comments: embed links and attachments, format text, etc.
 
 Awaiting the user (found testing MCP, not tickets yet): archived projects accept new tickets; comments and links
 don't bump `updatedAt`; search ignores case for ASCII only.
