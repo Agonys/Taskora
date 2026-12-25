@@ -1,0 +1,21 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import Sidebar from './Sidebar.svelte';
+  import TopBar from './TopBar.svelte';
+
+  type Props = { children: Snippet };
+
+  const { children }: Props = $props();
+</script>
+
+<div class="flex h-dvh flex-col">
+  <TopBar />
+
+  <div class="flex min-h-0 flex-1 flex-col md:flex-row">
+    <Sidebar />
+
+    <main class="min-w-0 flex-1 overflow-auto p-4">
+      {@render children()}
+    </main>
+  </div>
+</div>
