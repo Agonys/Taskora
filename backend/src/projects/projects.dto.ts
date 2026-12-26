@@ -46,6 +46,8 @@ export interface IconImageDto {
 export interface CreateProjectDto {
   name: string;
   keyPrefix: string;
+  /** As in `UpdateProjectDto`. */
+  color?: string;
 }
 
 /** The key prefix never changes, so it isn't here. */

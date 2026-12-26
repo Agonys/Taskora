@@ -54,12 +54,13 @@ never what it said.
 
 A project's key prefix is unique and never changes.
 
-A project's color and icon mark it beside its name in the web page and nowhere else. The color is
+A project's color and icon mark it beside its name in the web page. The color is
 one of a built-in set or any other that can be seen on the dark page (contrast 3:1). The icon is a
 built-in one, a Lucide one by name, or an uploaded SVG, PNG or WebP of at most 256 KB, which the
 server draws again as a 128px PNG and stores in the database; nothing of the uploaded file is kept.
 An image keeps its own colors unless all of it is too dark, when its shape takes the project's
-color. Both are set in the web page, not through MCP, and not while the project is archived.
+color. Both are set in the web page, the color also through MCP, and neither while the project is
+archived.
 
 An archived project is locked: nothing about its tickets can be changed, by anyone, imports
 included. That covers new tickets, edits and status changes, trash and restore, comments, links
@@ -125,9 +126,9 @@ HTTP transport; each agent's token sets its role and is the author of what it wr
 
 | Tool | Input | Returns |
 | --- | --- | --- |
-| `list_projects` | none | keys and names |
-| `create_project` | name, key prefix | key |
-| `update_project` | key; new name, archived flag | key |
+| `list_projects` | none | keys, names and any color set |
+| `create_project` | name, key prefix; optional color | key |
+| `update_project` | key; new name, color, archived flag | key |
 | `list_tickets` | project; optional statuses, label, text, waiting, trash, changed since, sort, order, limit, offset | tickets with key, title, status, priority, labels, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
 | `get_ticket` | key; optional comments and history | ticket with relations and attachments' id, name and size; with comments, their number in total if some were deleted |
 | `create_ticket` | project, title; optional fields | key |

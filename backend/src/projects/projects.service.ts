@@ -50,9 +50,17 @@ export class ProjectsService {
       throw new DomainError('conflict', `The prefix ${keyPrefix} is taken. Choose another.`);
     }
 
+    const color = input.color === undefined ? null : requireColor(input.color);
+
     const row = this.database
       .insert(projects)
-      .values({ userId: actor.userId, name, keyPrefix, createdAt: new Date().toISOString() })
+      .values({
+        userId: actor.userId,
+        name,
+        keyPrefix,
+        color,
+        createdAt: new Date().toISOString(),
+      })
       .returning()
       .get();
 
