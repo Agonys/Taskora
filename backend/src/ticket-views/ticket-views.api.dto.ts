@@ -32,6 +32,7 @@ export const ticketDetailSchema = z
     relations: z.array(relationSchema),
     attachments: z.array(attachmentSchema),
     comments: z.array(commentSchema),
+    commentsInTotal: z.int(),
     history: z.array(activitySchema),
   })
   .meta({ id: 'TicketDetail' }) satisfies z.ZodType<TicketDetailDto>;

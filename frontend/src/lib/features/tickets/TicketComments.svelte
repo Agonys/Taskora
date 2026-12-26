@@ -1,12 +1,13 @@
 <script lang="ts">
   import { attempt } from '#lib/shared/api/errors.ts';
-  import { Badge } from '#lib/shared/components/ui/badge/index.js';
+  import * as AlertDialog from '#lib/shared/components/ui/alert-dialog/index.js';
   import { Button } from '#lib/shared/components/ui/button/index.js';
-  import { formatDateTime } from '#lib/shared/format.ts';
   import { uploadFile } from './attachmentUpload.ts';
+  import type { CommentDraft } from './commentDraft.ts';
   import Markdown from './Markdown.svelte';
   import MarkdownEditor from './MarkdownEditor.svelte';
-  import { addComment, type LoadedTicket } from './ticketApi.ts';
+  import { addComment, deleteComment, type LoadedTicket } from './ticketApi.ts';
+  import TicketComment from './TicketComment.svelte';
 
   type Props = {
     ticket: LoadedTicket;
@@ -14,9 +15,21 @@
     onChanged: () => Promise<void>;
     compress: boolean;
     body: string;
+    draft: CommentDraft | undefined;
   };
 
-  let { ticket, isLocked, onChanged, compress, body = $bindable() }: Props = $props();
+  let {
+    ticket,
+    isLocked,
+    onChanged,
+    compress,
+    body = $bindable(),
+    draft = $bindable(),
+  }: Props = $props();
+
+  let toDelete = $state<LoadedTicket['comments'][number]>();
+  // One at a time, so that starting another edit can't throw typed text away.
+  const isEditing = $derived(ticket.comments.some(({ id }) => id === draft?.id));
 
   const placeholder = $derived.by(() => {
     if (isLocked) return 'The project is archived, so no comments can be added.';
@@ -44,6 +57,14 @@
     void send();
   }
 
+  async function confirmDelete() {
+    const comment = toDelete;
+    toDelete = undefined;
+    if (!comment) return;
+    await attempt(() => deleteComment(ticket.key, comment.id));
+    await onChanged();
+  }
+
   async function upload(file: File) {
     const key = ticket.key;
     const attachment = await uploadFile(key, file, compress);
@@ -67,20 +88,17 @@
 
   <ul class="space-y-3">
     {#each ticket.comments as comment (comment.id)}
-      <li class="space-y-1 rounded-lg border bg-background p-3">
-        <p class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span class="font-semibold text-foreground">{comment.author.name}</span>
-          <span>{comment.author.role}</span>
-          <span>{formatDateTime(comment.createdAt)}</span>
-          {#if comment.needsUser}
-            <Badge class="bg-amber-400/15 text-amber-300">Needs user</Badge>
-          {/if}
-          {#if comment.resolves}
-            <Badge class="bg-emerald-400/15 text-emerald-300">Resolves</Badge>
-          {/if}
-        </p>
-        <Markdown source={comment.body} />
-      </li>
+      <TicketComment
+        ticketKey={ticket.key}
+        {comment}
+        {isLocked}
+        isTrashed={Boolean(ticket.deletedAt)}
+        {isEditing}
+        {onChanged}
+        onDelete={() => (toDelete = comment)}
+        {upload}
+        bind:draft
+      />
     {/each}
   </ul>
 
@@ -106,3 +124,25 @@
     </form>
   {/if}
 </div>
+
+<AlertDialog.Root
+  open={toDelete !== undefined}
+  onOpenChange={(open) => {
+    if (!open) toDelete = undefined;
+  }}
+>
+  <AlertDialog.Content>
+    <AlertDialog.Header>
+      <AlertDialog.Title>Delete the comment by {toDelete?.author.name}?</AlertDialog.Title>
+      <AlertDialog.Description>
+        It is no longer shown anywhere, and can't be brought back here.
+      </AlertDialog.Description>
+    </AlertDialog.Header>
+    <AlertDialog.Footer>
+      <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+      <AlertDialog.Action disabled={isLocked} onclick={confirmDelete}>
+        Delete comment
+      </AlertDialog.Action>
+    </AlertDialog.Footer>
+  </AlertDialog.Content>
+</AlertDialog.Root>

@@ -56,11 +56,17 @@ export function registerTicketTools(
     },
     ({ key, ...include }) =>
       toolResult(() => {
-        const { attachments, history, ...ticket } = ticketViewsService.get(actor, key, include);
+        const { attachments, history, commentsInTotal, ...ticket } = ticketViewsService.get(
+          actor,
+          key,
+          include,
+        );
         const files = attachments.map(({ id, fileName, size }) => ({ id, fileName, size }));
 
         return {
           ...ticket,
+          // Only said when some were deleted.
+          ...(commentsInTotal !== ticket.comments?.length && { commentsInTotal }),
           ...(files.length && { attachments: files }),
           ...(history && { history: shortenHistory(history) }),
         };
@@ -78,7 +84,12 @@ export function registerTicketTools(
 
   server.registerTool(
     'update_ticket',
-    { description: 'Changes the given fields of a ticket.', inputSchema: updateTicketSchema },
+    {
+      description:
+        'Changes the given fields of a ticket. To add to the labels or the description without ' +
+        'replacing them, use addLabels, removeLabels or appendDescription.',
+      inputSchema: updateTicketSchema,
+    },
     ({ key, ...changes }) =>
       toolResult(() => {
         const ticket = ticketsService.update(actor, key, changes);

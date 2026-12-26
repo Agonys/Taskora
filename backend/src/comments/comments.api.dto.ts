@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { authorSchema } from '../common/api.dto.js';
-import type { CommentDto, CreateCommentDto } from './comments.dto.js';
+import type { CommentDto, CreateCommentDto, UpdateCommentDto } from './comments.dto.js';
 
 export const createCommentSchema = z
   .strictObject({
@@ -9,6 +9,10 @@ export const createCommentSchema = z
     resolves: z.boolean().optional(),
   })
   .meta({ id: 'CreateComment' }) satisfies z.ZodType<CreateCommentDto>;
+
+export const updateCommentSchema = z
+  .strictObject({ body: z.string() })
+  .meta({ id: 'UpdateComment' }) satisfies z.ZodType<UpdateCommentDto>;
 
 export const commentSchema = z
   .strictObject({

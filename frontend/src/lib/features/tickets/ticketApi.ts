@@ -43,6 +43,19 @@ export function addComment(key: string, body: string) {
   );
 }
 
+export function editComment(key: string, id: number, body: string) {
+  return unwrap(
+    api.PATCH('/api/tickets/{key}/comments/{id}', {
+      params: { path: { key, id } },
+      body: { body },
+    }),
+  );
+}
+
+export function deleteComment(key: string, id: number) {
+  return unwrap(api.DELETE('/api/tickets/{key}/comments/{id}', { params: { path: { key, id } } }));
+}
+
 export function linkTickets(link: Schemas['Link']) {
   return unwrap(api.POST('/api/relations', { body: link }));
 }

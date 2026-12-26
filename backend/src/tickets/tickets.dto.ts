@@ -58,8 +58,17 @@ export interface ImportTicketDto extends CreateTicketDto {
   completedAt?: string;
 }
 
+/** Changes made to what the ticket holds at that moment, so another writer's work stays. */
+export interface PartialChangesDto {
+  /** A new paragraph at the end of the description. Not with `description`. */
+  appendDescription?: string;
+  /** Not with `labels`, like `removeLabels`. */
+  addLabels?: string[];
+  removeLabels?: string[];
+}
+
 /** Only the changed fields. */
-export interface UpdateTicketDto extends TicketFieldsDto {
+export interface UpdateTicketDto extends TicketFieldsDto, PartialChangesDto {
   /** Needed to change the title or description. */
   version?: number;
 }

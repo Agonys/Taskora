@@ -1,15 +1,13 @@
 <script lang="ts">
   import { editorViewCtx, type Editor } from '@milkdown/kit/core';
   import { TextSelection } from '@milkdown/kit/prose/state';
-  import { replaceAll } from '@milkdown/kit/utils';
+  import { getMarkdown, replaceAll } from '@milkdown/kit/utils';
   import { untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { toast } from 'svelte-sonner';
-  import type { Schemas } from '#lib/shared/api/client.ts';
+  import type { UploadIntoText } from './attachmentUpload.ts';
   import EditorToolbar from './EditorToolbar.svelte';
   import { createMarkdownEditor, insertAttachment } from './markdownEditor.ts';
-
-  type Uploaded = { key: string; attachment: Schemas['Attachment'] };
 
   type Props = {
     /** Markdown. */
@@ -19,9 +17,10 @@
     /** Shows the text without letting it be changed; it can still be selected and copied. */
     disabled: boolean;
     onSubmit: () => void;
-    /** Adds the file to the ticket; nothing if there is nothing to put into the text. */
-    upload: (file: File) => Promise<Uploaded | undefined>;
+    upload: UploadIntoText;
     uploading: number;
+    /** Given the text as the editor writes it, which may differ in style from `value`. */
+    onReady?: (markdown: string) => void;
   };
 
   let {
@@ -32,6 +31,7 @@
     onSubmit,
     upload,
     uploading = $bindable(),
+    onReady,
   }: Props = $props();
 
   let editor = $state.raw<Editor>();
@@ -55,7 +55,10 @@
         },
       });
       void created.then(
-        (ready) => (editor = ready),
+        (ready) => {
+          editor = ready;
+          onReady?.(ready.action(getMarkdown()).trimEnd());
+        },
         () => toast.error('The editor could not be started. Reload the page.'),
       );
 

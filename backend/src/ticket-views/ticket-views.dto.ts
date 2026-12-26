@@ -62,5 +62,7 @@ export interface TicketDetailDto extends TicketDto {
   relations: RelationDto[];
   attachments: AttachmentDto[];
   comments?: CommentDto[];
+  /** With the comments: how many there have been, deleted ones included. */
+  commentsInTotal?: number;
   history?: ActivityDto[];
 }

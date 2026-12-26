@@ -36,6 +36,13 @@
       "when": 1798229347280,
       "tag": "0004_project_icons",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798243886288,
+      "tag": "0005_deleted_comments",
+      "breakpoints": true
     }
   ]
 }

@@ -21,6 +21,8 @@ export const comments = sqliteTable(
     needsUser: integer('needs_user', { mode: 'boolean' }).notNull(),
     resolves: integer('resolves', { mode: 'boolean' }).notNull(),
     createdAt: text('created_at').notNull(),
+    // Deleted comments stay stored, but nothing shows them.
+    deletedAt: text('deleted_at'),
   },
   (table) => [index('comments_ticket').on(table.ticketId)],
 );

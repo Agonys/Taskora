@@ -19,6 +19,7 @@ import { TicketViewsService } from '../ticket-views/ticket-views.service.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { registerAttachmentTools } from './attachmentTools.js';
+import { registerCommentTools } from './commentTools.js';
 import { registerImportTools } from './importTools.js';
 import type { McpRequestDto } from './mcp.dto.js';
 import { registerProjectTools } from './projectTools.js';
@@ -89,6 +90,7 @@ export class McpService implements OnModuleDestroy {
       commentsService: this.commentsService,
       relationsService: this.relationsService,
     });
+    registerCommentTools(server, actor, this.commentsService);
     registerAttachmentTools(server, actor, {
       attachmentsService: this.attachmentsService,
       baseUrl,

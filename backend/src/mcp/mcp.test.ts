@@ -42,6 +42,8 @@ describe('the endpoint', () => {
       'create_project',
       'create_ticket',
       'delete_attachment',
+      'delete_comment',
+      'edit_comment',
       'get_ticket',
       'link_tickets',
       'list_projects',

@@ -18,6 +18,8 @@ export function describeChange({ field, oldValue, newValue }: Schemas['Activity'
   if (field === 'attachment') {
     return newValue ? `attached ${newValue}` : `deleted the file ${oldValue}`;
   }
+  // Without the text, which the server leaves out.
+  if (field === 'comment') return `${newValue} a comment`;
   // A whole description would drown the list.
   if (field === 'description') return 'changed the description';
 

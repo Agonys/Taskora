@@ -23,3 +23,8 @@ export async function uploadFile(
   });
   return attachment;
 }
+
+/** Adds a file to the ticket for an editor; nothing if there is nothing to put into the text. */
+export type UploadIntoText = (
+  file: File,
+) => Promise<{ key: string; attachment: Schemas['Attachment'] } | undefined>;

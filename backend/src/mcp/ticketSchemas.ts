@@ -77,6 +77,21 @@ export const updateTicketSchema = z.strictObject({
   key: ticketKey,
   title: z.string().optional(),
   ...optionalFields,
+  appendDescription: z
+    .string()
+    .optional()
+    .describe(
+      'Markdown added as a new paragraph at the end of the description; needs no version. ' +
+        'Not with description',
+    ),
+  addLabels: z
+    .array(z.string())
+    .optional()
+    .describe('Labels to add, keeping the others. Not with labels'),
+  removeLabels: z
+    .array(z.string())
+    .optional()
+    .describe('Labels to remove, keeping the others; missing ones are ignored. Not with labels'),
   version: z.int().optional().describe('Current version, to change the title or description'),
 });
 
@@ -88,6 +103,16 @@ export const addCommentSchema = z.strictObject({
   needsUser: z.boolean().optional().describe('Asks the user a question'),
   resolves: z.boolean().optional().describe('Closes open questions; orchestrator only'),
 });
+
+const commentId = z.int().describe('Comment id, from get_ticket with comments');
+
+export const editCommentSchema = z.strictObject({
+  key: ticketKey,
+  id: commentId,
+  body: z.string().describe('Markdown; replaces the whole text'),
+});
+
+export const deleteCommentSchema = z.strictObject({ key: ticketKey, id: commentId });
 
 export const attachmentSchema = z.strictObject({
   key: ticketKey,

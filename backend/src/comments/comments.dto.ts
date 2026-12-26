@@ -17,6 +17,10 @@ export interface ImportCommentDto {
   author?: string;
 }
 
+export interface UpdateCommentDto {
+  body: string;
+}
+
 export interface CommentDto {
   id: number;
   author: AuthorDto;

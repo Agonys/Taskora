@@ -6,6 +6,7 @@ import { DomainError } from '../common/errors.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import type { ProjectRecord } from '../projects/projects.dto.js';
 import { ProjectsService } from '../projects/projects.service.js';
+import { withPartialChanges } from './partialChanges.js';
 import { datesForStatus, listChanges } from './ticketChanges.js';
 import { cleanFields } from './ticketFields.js';
 import { importedDates, requireTicketNumber } from './ticketImport.js';
@@ -69,15 +70,19 @@ export class TicketsService {
   update(actor: Actor, key: string, input: UpdateTicketDto): TicketDto {
     requireManager(actor);
 
-    const fields = cleanFields(input);
-
     return this.write(() => {
       const ticket = this.findLiveRecord(actor, key);
+      const fields = cleanFields(withPartialChanges(ticket, input));
       const changes = listChanges(ticket, fields);
       if (!changes.length) return toDto(ticket);
 
       const changesText = changes.some(({ field }) => field === 'title' || field === 'description');
-      if (changesText && input.version !== ticket.version) {
+      // An append replaces nobody's text, so only the other text changes need the version.
+      const replacesText = changes.some(
+        ({ field }) =>
+          field === 'title' || (field === 'description' && input.description !== undefined),
+      );
+      if (replacesText && input.version !== ticket.version) {
         throw new DomainError(
           'conflict',
           `Changing the title or description of ${ticket.key} needs its current version. ` +

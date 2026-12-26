@@ -97,7 +97,10 @@ export class TicketViewsService {
       relations: this.relationsService.listForTicket(id),
       attachments: this.attachmentsService.listForTicket(id),
     };
-    if (include.comments) detail.comments = this.commentsService.listForTicket(id);
+    if (include.comments) {
+      detail.comments = this.commentsService.listForTicket(id);
+      detail.commentsInTotal = this.commentsService.countInTotal(id);
+    }
     if (include.history) detail.history = this.activityService.listForTicket(id);
 
     return detail;

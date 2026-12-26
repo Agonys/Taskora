@@ -40,6 +40,18 @@ now.
 Changing a title or description needs the ticket's current `version`; a stale one is refused, so
 one writer can't silently erase another's text. Other fields need no version.
 
+Agents can also add and remove single labels and append to the description. These change what the
+ticket holds at that moment, so they keep other writers' work and need no version. An append still
+counts up the version, so a later replacement based on the older text is refused.
+
+Every author can edit and delete their own comments, and the user can edit and delete all of
+them. An agent's own comments are those written with its token under its name, so a new token
+doesn't own what an old one wrote, and a comment imported under another name is only the user's to
+change. Editing changes the text only. A deleted comment stays stored but is shown to nobody and
+found by no search, and it neither asks nor answers a question. The ticket page then gives both
+counts, such as "3 comments (5 in total)". The history says that a comment was edited or deleted,
+never what it said.
+
 A project's key prefix is unique and never changes.
 
 A project's color and icon mark it beside its name in the web page and nowhere else. The color is
@@ -58,9 +70,10 @@ included. That covers new tickets, edits and status changes, trash and restore, 
 `Backlog` → `Todo` → `In Progress` → `To Review` → `Done`, or `Canceled`.
 
 - The **orchestrator** acts as the user: same rights over projects and tickets, including every
-  status and delete. History shows which of the two made a change.
-- **Workers** can only use `list_projects`, `list_tickets`, `get_ticket`, `add_comment` and
-  `attachment_commands`, and add and read attachments.
+  status and delete, but not over the user's [comments](#records), or another agent's. History shows
+  which of the two made a change.
+- **Workers** can only use `list_projects`, `list_tickets`, `get_ticket`, `add_comment`,
+  `edit_comment`, `delete_comment` and `attachment_commands`, and add and read attachments.
 - Each role has its own token, and a worker must never be handed the orchestrator's. Roles stop
   mistakes; they don't stop an agent that has a shell and goes looking for another token.
 - Deleting moves a ticket to a trash it can be restored from.
@@ -114,12 +127,14 @@ HTTP transport; each agent's token sets its role and is the author of what it wr
 | `create_project` | name, key prefix | key |
 | `update_project` | key; new name, archived flag | key |
 | `list_tickets` | project; optional statuses, label, text, waiting, trash, changed since, sort, order, limit, offset | tickets with key, title, status, priority, labels, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
-| `get_ticket` | key; optional comments and history | ticket with relations and attachments' id, name and size |
+| `get_ticket` | key; optional comments and history | ticket with relations and attachments' id, name and size; with comments, their number in total if some were deleted |
 | `create_ticket` | project, title; optional fields | key |
-| `update_ticket` | key and only the changed fields; version for title or description | key, status, version |
+| `update_ticket` | key and only the changed fields; labels to add or remove, text to append to the description; version to replace title or description | key, status, version |
 | `trash_ticket` | key | confirmation |
 | `restore_ticket` | key | confirmation |
 | `add_comment` | key, body, needs user or resolves flag | comment id |
+| `edit_comment` | key, comment id, body | comment id |
+| `delete_comment` | key, comment id | confirmation |
 | `link_tickets` | from, to, type, remove flag | confirmation |
 | `attachment_commands` | key | the curl commands to upload and download the ticket's files |
 | `delete_attachment` | key, attachment id | confirmation |
@@ -156,8 +171,12 @@ In descriptions and comments, a link to a ticket on this server, or its key stan
 spaces, shows as a badge with status, key and title that opens the ticket. Keys in code and keys of
 no ticket stay text, and the stored Markdown is not changed.
 
-Comments are written in a rich text editor and stored as Markdown. A file added, pasted or dropped
-in it is attached to the ticket and put into the comment as an image or a link.
+Comments are written and edited in a rich text editor and stored as Markdown; deleting asks first.
+Saving without a change leaves the stored text exactly as it was. Saving a change writes the whole
+comment in the editor's style, which can lose what it can't hold: the link around a remote image,
+reference definitions that nothing uses (hidden `[//]: #` notes among them) and repeated ones. A file
+added, pasted or dropped in the editor is attached to the ticket and put into the comment as an image
+or a link.
 
 ## Tech and running
 
