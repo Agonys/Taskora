@@ -50,6 +50,22 @@ describe('list', () => {
     expect(() => list({ status: 'Doing' as 'Done' })).toThrow('status');
   });
 
+  it('ignores the case of any letter in the text', () => {
+    create('Łódź');
+    create('description', { description: 'Zażółć gęślą jaźń' });
+    create('comment');
+    create('ΟΔΟΣ');
+    test.app.get(CommentsService).add(test.worker, 'BIL-3', { body: 'ŚWIĘTO' });
+
+    expect(list({ text: 'łódź' })).toEqual(['Łódź']);
+    expect(list({ text: 'ŁÓDŹ' })).toEqual(['Łódź']);
+    expect(list({ text: 'ZAŻÓŁĆ' })).toEqual(['description']);
+    expect(list({ text: 'święto' })).toEqual(['comment']);
+    expect(list({ text: 'Bil-3' })).toEqual(['comment']);
+    expect(list({ text: 'οδοσ' })).toEqual(['ΟΔΟΣ']);
+    expect(list({ text: 'lodz' })).toEqual([]);
+  });
+
   it('filters by several statuses and by the last change', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime('2026-03-01T10:00:00Z');

@@ -157,7 +157,8 @@ Keep answers small: lists carry no descriptions or comments and default to 20 ro
 in one line, tool descriptions are a sentence or two, errors say what to do instead.
 
 Searching by text, in `list_tickets` and in the web page, looks in a ticket's key, title,
-description and comments.
+description and comments. It ignores the case of any letter, but not diacritics: `łódź` finds
+`Łódź`, `lodz` doesn't.
 
 ## Web UI
 
