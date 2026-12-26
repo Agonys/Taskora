@@ -9,7 +9,7 @@ import { ProjectsService } from '../projects/projects.service.js';
 import { datesForStatus, listChanges } from './ticketChanges.js';
 import { cleanFields } from './ticketFields.js';
 import { importedDates, requireTicketNumber } from './ticketImport.js';
-import { checkLimit, searchCondition, searchOrder } from './ticketSearch.js';
+import { checkLimit, checkOffset, searchCondition, searchOrder } from './ticketSearch.js';
 import type {
   CreateTicketDto,
   ImportTicketDto,
@@ -189,7 +189,9 @@ export class TicketsService {
       .where(searchCondition(search))
       .orderBy(...searchOrder(search))
       .$dynamic();
-    if (search.limit != null) query.limit(checkLimit(search.limit));
+    if (search.limit != null) {
+      query.limit(checkLimit(search.limit)).offset(checkOffset(search.offset ?? 0));
+    }
 
     return query.all();
   }

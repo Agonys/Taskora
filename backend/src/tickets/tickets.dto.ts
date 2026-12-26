@@ -97,7 +97,10 @@ export interface TicketSearch {
   projectIds: number[];
   /** Only these tickets. */
   ids?: number[];
-  status?: TicketStatus;
+  /** Any of these, when several are given. */
+  status?: TicketStatus | TicketStatus[];
+  /** Only tickets changed after this time: ISO 8601 with a time zone. */
+  changedSince?: string;
   label?: string;
   text?: string;
   /** Lists the trash instead of the live tickets. */
@@ -108,4 +111,6 @@ export interface TicketSearch {
   order?: SortOrder;
   /** No limit when left out or `null`. */
   limit?: number | null;
+  /** How many tickets to skip. Only used with a limit. */
+  offset?: number;
 }

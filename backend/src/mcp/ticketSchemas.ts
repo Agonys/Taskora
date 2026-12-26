@@ -1,6 +1,11 @@
 import * as z from 'zod';
 import { RELATION_TYPES } from '../relations/relations.dto.js';
-import { TICKET_PRIORITIES, TICKET_STATUSES } from '../tickets/tickets.dto.js';
+import {
+  SORT_ORDERS,
+  TICKET_PRIORITIES,
+  TICKET_SORTS,
+  TICKET_STATUSES,
+} from '../tickets/tickets.dto.js';
 
 // Unknown fields are refused, so a misspelled one isn't silently ignored.
 
@@ -17,14 +22,28 @@ const optionalFields = {
   threadLink: z.string().nullable().optional(),
 };
 
+const timestamp = z.string().describe('ISO 8601 with a time zone, such as 2025-03-01T14:30:00Z');
+
 export const listTicketsSchema = z.strictObject({
   project: z.string().describe('Project key'),
-  status: z.enum(TICKET_STATUSES).optional(),
-  label: z.string().optional(),
+  status: z.array(z.enum(TICKET_STATUSES)).min(1).optional().describe('Any of these'),
+  label: z.string().optional().describe('Only tickets with this label'),
   text: z.string().optional().describe('Searched in key, title and description'),
   waiting: z.boolean().optional().describe('Only tickets that wait for the user'),
   trash: z.boolean().optional().describe('Lists the trash instead'),
-  limit: z.int().min(1).optional().describe('Defaults to 20'),
+  changedSince: timestamp
+    .optional()
+    .describe('Only tickets changed after this ISO 8601 time, such as an earlier updatedAt'),
+  sort: z.enum(TICKET_SORTS).optional().describe('Defaults to updatedAt'),
+  order: z
+    .enum(SORT_ORDERS)
+    .optional()
+    .describe(
+      'Defaults to desc for updatedAt and createdAt, else asc. Ascending priority is none to ' +
+        'urgent, ascending status is Backlog to Canceled',
+    ),
+  limit: z.int().min(1).optional().describe('Page size; defaults to 20'),
+  offset: z.int().min(0).optional().describe('The nextOffset of the previous page'),
 });
 
 export const getTicketSchema = z.strictObject({
@@ -38,8 +57,6 @@ export const createTicketSchema = z.strictObject({
   title: z.string(),
   ...optionalFields,
 });
-
-const timestamp = z.string().describe('ISO 8601 with a time zone, such as 2025-03-01T14:30:00Z');
 
 export const importTicketSchema = createTicketSchema.extend({
   number: z.int().min(1).optional().describe('Gives the key PREFIX-number; else the next one'),

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommentsService } from '../comments/comments.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { RelationsService } from '../relations/relations.service.js';
@@ -48,6 +48,21 @@ describe('list', () => {
     expect(list({ text: '_' })).toEqual(['Export']);
     expect(list({ trash: true })).toEqual(['Gone']);
     expect(() => list({ status: 'Doing' as 'Done' })).toThrow('status');
+  });
+
+  it('filters by several statuses and by the last change', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime('2026-03-01T10:00:00Z');
+    create('old');
+    create('done', { status: 'Done' });
+    vi.setSystemTime('2026-03-02T10:00:00Z');
+    create('new', { status: 'Todo' });
+
+    expect(list({ status: ['Todo', 'Done'] })).toEqual(['done', 'new']);
+    expect(list({ changedSince: '2026-03-01T10:00:00Z' })).toEqual(['new']);
+    expect(list({ changedSince: '2026-03-01T10:59:59+01:00' })).toEqual(['done', 'new', 'old']);
+    expect(() => list({ changedSince: 'yesterday' })).toThrow('changedSince');
+    vi.useRealTimers();
   });
 
   it('filters the waiting tickets', () => {

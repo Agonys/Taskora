@@ -46,7 +46,7 @@ export default defineConfig(
   // See CONVENTIONS.md, "Layout".
   {
     files: ['src/**/*.ts'],
-    ignores: ['src/**/*.test.ts', 'src/testApp.ts'],
+    ignores: ['src/**/*.test.ts', 'src/testApp.ts', 'src/mcp/testClient.ts'],
     plugins: { boundaries },
     settings: {
       'import/resolver': { typescript: true },

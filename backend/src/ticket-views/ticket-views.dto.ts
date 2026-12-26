@@ -13,7 +13,10 @@ import type {
 export interface ListTicketsDto {
   /** The project's key prefix. */
   project: string;
-  status?: TicketStatus;
+  /** Any of these, when several are given. */
+  status?: TicketStatus | TicketStatus[];
+  /** Only tickets changed after this time: ISO 8601 with a time zone. */
+  changedSince?: string;
   label?: string;
   /** Looked for in key, title and description. */
   text?: string;
@@ -30,6 +33,24 @@ export interface ListTicketsDto {
 export interface ListedTicketDto extends TicketSummaryDto {
   /** `null` also when the parent is in the trash. */
   parent: ParentDto | null;
+}
+
+export interface ListPageDto extends Omit<ListTicketsDto, 'limit'> {
+  /** Defaults to 20. */
+  limit?: number;
+  /** How many matching tickets to skip. */
+  offset?: number;
+}
+
+export interface PagedTicketDto extends ListedTicketDto {
+  /** Keys of the unfinished tickets that block this one. */
+  blockedBy: string[];
+}
+
+export interface TicketPageDto {
+  tickets: PagedTicketDto[];
+  /** The offset of the next page; `null` when this is the last one. */
+  nextOffset: number | null;
 }
 
 export interface GetTicketDto {

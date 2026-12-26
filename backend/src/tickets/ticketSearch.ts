@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, or, type SQL, sql } from 'drizzle-orm';
+import { and, asc, desc, gt, inArray, isNotNull, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { DomainError } from '../common/errors.js';
+import { requireTimestamp } from '../common/timestamps.js';
 import { requireOneOf } from '../common/validation.js';
 import {
   SORT_ORDERS,
@@ -11,13 +12,19 @@ import {
 import { tickets } from './tickets.schema.js';
 
 export function searchCondition(search: TicketSearch): SQL | undefined {
-  if (search.status) requireOneOf(search.status, TICKET_STATUSES, 'status');
+  const statuses = search.status && [search.status].flat();
+  statuses?.forEach((status) => requireOneOf(status, TICKET_STATUSES, 'status'));
+  const changedSince =
+    search.changedSince === undefined
+      ? undefined
+      : requireTimestamp(search.changedSince, 'changedSince');
 
   return and(
     inArray(tickets.projectId, search.projectIds),
     search.ids && inArray(tickets.id, search.ids),
     search.trash ? isNotNull(tickets.deletedAt) : isNull(tickets.deletedAt),
-    search.status && eq(tickets.status, search.status),
+    statuses && inArray(tickets.status, statuses),
+    changedSince ? gt(tickets.updatedAt, changedSince) : undefined,
     search.label
       ? sql`exists (select 1 from json_each(${tickets.labels}) where value = ${search.label})`
       : undefined,
@@ -70,4 +77,10 @@ export function checkLimit(limit: number): number {
   if (Number.isInteger(limit) && limit > 0) return limit;
 
   throw new DomainError('invalid', 'Give a limit of 1 or more.');
+}
+
+export function checkOffset(offset: number): number {
+  if (Number.isInteger(offset) && offset >= 0) return offset;
+
+  throw new DomainError('invalid', 'Give an offset of 0 or more.');
 }

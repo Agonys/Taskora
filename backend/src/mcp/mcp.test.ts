@@ -1,10 +1,11 @@
-import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import type { Client } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AttachmentsService } from '../attachments/attachments.service.js';
 import type { TokenRole } from '../common/actor.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { startTestApp, type TestApp } from '../testApp.js';
 import { TokensService } from '../tokens/tokens.service.js';
+import { answer, call, connect, json, refusal } from './testClient.js';
 
 let test: TestApp;
 let url: URL;
@@ -15,8 +16,8 @@ beforeEach(async () => {
   test = await startTestApp();
   await test.app.listen(0, '127.0.0.1');
   url = new URL('/mcp', await test.app.getUrl());
-  orchestrator = await connect(createToken('orchestrator').secret);
-  worker = await connect(createToken('worker').secret);
+  orchestrator = await connect(url, createToken('orchestrator').secret);
+  worker = await connect(url, createToken('worker').secret);
   await call(orchestrator, 'create_project', { name: 'Billing', keyPrefix: 'BIL' });
   await call(orchestrator, 'create_ticket', { project: 'BIL', title: 'First' });
 });
@@ -29,43 +30,6 @@ afterEach(async () => {
 
 function createToken(role: TokenRole) {
   return test.app.get(TokensService).create(test.user, { name: `${role} agent`, role });
-}
-
-async function connect(secret: string): Promise<Client> {
-  const client = new Client({ name: 'test', version: '1.0.0' });
-  await client.connect(
-    new StreamableHTTPClientTransport(url, {
-      requestInit: { headers: { Authorization: `Bearer ${secret}` } },
-    }),
-  );
-
-  return client;
-}
-
-async function call(client: Client, name: string, input: Record<string, unknown> = {}) {
-  const result = await client.callTool({ name, arguments: input });
-  const [content] = result.content;
-  if (content?.type !== 'text') throw new Error(`${name} answered no text.`);
-
-  return { text: content.text, isError: result.isError ?? false };
-}
-
-async function answer(client: Client, name: string, input: Record<string, unknown> = {}) {
-  const { text, isError } = await call(client, name, input);
-  if (isError) throw new Error(`${name} failed: ${text}`);
-
-  return text;
-}
-
-async function json(client: Client, name: string, input: Record<string, unknown> = {}) {
-  return JSON.parse(await answer(client, name, input)) as unknown;
-}
-
-async function refusal(client: Client, name: string, input: Record<string, unknown> = {}) {
-  const { text, isError } = await call(client, name, input);
-  expect(isError).toBe(true);
-
-  return text;
 }
 
 describe('the endpoint', () => {
@@ -103,13 +67,13 @@ describe('the endpoint', () => {
 
   it('refuses a token as soon as it is revoked', async () => {
     const token = createToken('orchestrator');
-    const client = await connect(token.secret);
+    const client = await connect(url, token.secret);
     await answer(client, 'list_projects');
 
     test.app.get(TokensService).revoke(test.user, token.id);
 
     await expect(client.callTool({ name: 'list_projects' })).rejects.toThrow();
-    await expect(connect(token.secret)).rejects.toThrow();
+    await expect(connect(url, token.secret)).rejects.toThrow();
     await client.close();
   });
 
@@ -143,7 +107,7 @@ describe('projects', () => {
 });
 
 describe('tickets', () => {
-  it('lists only key, title and status, filtered and limited', async () => {
+  it('lists what is set on each ticket, filtered and limited', async () => {
     await answer(orchestrator, 'create_ticket', {
       project: 'BIL',
       title: 'Second',
@@ -151,12 +115,13 @@ describe('tickets', () => {
       labels: ['api'],
       description: 'Long text',
     });
-    const second = { key: 'BIL-2', title: 'Second', status: 'Todo' };
+    const updatedAt = expect.any(String) as unknown;
+    const second = { key: 'BIL-2', title: 'Second', status: 'Todo', labels: ['api'], updatedAt };
 
-    for (const filter of [{ status: 'Todo' }, { label: 'api' }, { text: 'long' }, { limit: 1 }]) {
-      expect(await json(orchestrator, 'list_tickets', { project: 'BIL', ...filter })).toEqual([
-        second,
-      ]);
+    for (const filter of [{ status: ['Todo'] }, { label: 'api' }, { text: 'long' }]) {
+      expect(await json(orchestrator, 'list_tickets', { project: 'BIL', ...filter })).toEqual({
+        tickets: [second],
+      });
     }
   });
 
@@ -165,17 +130,22 @@ describe('tickets', () => {
       await answer(orchestrator, 'create_ticket', { project: 'BIL', title: `${number}` });
     }
 
-    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toHaveLength(20);
+    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toMatchObject({
+      tickets: { length: 20 },
+      nextOffset: 20,
+    });
   });
 
   it('lists what waits for the user until the question is resolved', async () => {
     const waiting = { project: 'BIL', waiting: true };
     await answer(worker, 'add_comment', { key: 'BIL-1', body: 'Which one?', needsUser: true });
-    expect(await json(orchestrator, 'list_tickets', waiting)).toHaveLength(1);
+    expect(await json(orchestrator, 'list_tickets', waiting)).toMatchObject({
+      tickets: [{ key: 'BIL-1' }],
+    });
 
     await answer(orchestrator, 'add_comment', { key: 'BIL-1', body: 'This.', resolves: true });
 
-    expect(await json(orchestrator, 'list_tickets', waiting)).toEqual([]);
+    expect(await json(orchestrator, 'list_tickets', waiting)).toEqual({ tickets: [] });
   });
 
   it('writes the author and leaves comments and history out unless asked', async () => {
@@ -230,9 +200,11 @@ describe('tickets', () => {
 
   it('trashes and restores', async () => {
     await answer(orchestrator, 'trash_ticket', { key: 'BIL-1' });
-    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toEqual([]);
-    expect(await json(orchestrator, 'list_tickets', { project: 'BIL', trash: true })).toHaveLength(
-      1,
+    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toEqual({ tickets: [] });
+    expect(await json(orchestrator, 'list_tickets', { project: 'BIL', trash: true })).toMatchObject(
+      {
+        tickets: [{ key: 'BIL-1' }],
+      },
     );
     expect(await refusal(orchestrator, 'update_ticket', { key: 'BIL-1' })).toContain(
       'Restore it first',
@@ -240,7 +212,9 @@ describe('tickets', () => {
 
     await answer(orchestrator, 'restore_ticket', { key: 'BIL-1' });
 
-    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toHaveLength(1);
+    expect(await json(orchestrator, 'list_tickets', { project: 'BIL' })).toMatchObject({
+      tickets: [{ key: 'BIL-1' }],
+    });
   });
 
   it('links and unlinks', async () => {
@@ -263,6 +237,14 @@ describe('tickets', () => {
     ['an unknown field', 'update_ticket', { key: 'BIL-1', state: 'Done' }, 'state'],
     ['a missing title', 'create_ticket', { project: 'BIL' }, 'title'],
     ['a limit of 0', 'list_tickets', { project: 'BIL', limit: 0 }, 'limit'],
+    ['a negative offset', 'list_tickets', { project: 'BIL', offset: -1 }, 'offset'],
+    ['no statuses', 'list_tickets', { project: 'BIL', status: [] }, 'status'],
+    [
+      'a day as changedSince',
+      'list_tickets',
+      { project: 'BIL', changedSince: '2026-01-01' },
+      'ISO',
+    ],
     [
       'a date that does not exist',
       'update_ticket',

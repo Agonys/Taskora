@@ -101,6 +101,33 @@ export class RelationsService {
     );
   }
 
+  /**
+   * The keys of the unfinished tickets that block each of these, by the blocked ticket's id. Done,
+   * canceled and trashed tickets block nothing. The caller has checked that the actor may see the
+   * tickets.
+   */
+  findOpenBlockers(ticketIds: number[]): Map<number, string[]> {
+    const links = this.database
+      .select()
+      .from(relations)
+      .where(and(eq(relations.type, 'blocks'), inArray(relations.toTicketId, ticketIds)))
+      .orderBy(asc(relations.id))
+      .all();
+    const blockers = this.ticketsService.findByIds(links.map((link) => link.fromTicketId));
+    const byId = new Map(blockers.map((ticket) => [ticket.id, ticket]));
+    const found = new Map<number, string[]>();
+
+    for (const link of links) {
+      const blocker = byId.get(link.fromTicketId);
+      if (!blocker || blocker.deletedAt) continue;
+      if (blocker.status === 'Done' || blocker.status === 'Canceled') continue;
+
+      found.set(link.toTicketId, [...(found.get(link.toTicketId) ?? []), blocker.key]);
+    }
+
+    return found;
+  }
+
   private add(actor: Actor, { from, to, type }: LinkTicketsDto): void {
     const source = this.ticketsService.findLiveRecord(actor, from);
     const target = this.ticketsService.findLiveRecord(actor, to);

@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import type { CommentsService } from '../comments/comments.service.js';
 import type { Actor } from '../common/actor.js';
 import type { RelationsService } from '../relations/relations.service.js';
+import type { PagedTicketDto } from '../ticket-views/ticket-views.dto.js';
 import type { TicketViewsService } from '../ticket-views/ticket-views.service.js';
 import type { TicketsService } from '../tickets/tickets.service.js';
 import { shortenHistory } from './shortenHistory.js';
@@ -33,15 +34,17 @@ export function registerTicketTools(
   server.registerTool(
     'list_tickets',
     {
-      description: "Lists a project's tickets, last changed first.",
+      description:
+        "Lists a project's tickets; empty fields are left out and blockedBy names unfinished " +
+        'blockers. A nextOffset means more match: call again with the same input and it as offset.',
       inputSchema: listTicketsSchema,
     },
     (input) =>
-      toolResult(() =>
-        ticketViewsService
-          .list(actor, input)
-          .map(({ key, title, status }) => ({ key, title, status })),
-      ),
+      toolResult(() => {
+        const { tickets, nextOffset } = ticketViewsService.listPage(actor, input);
+
+        return { tickets: tickets.map(compactTicket), ...(nextOffset !== null && { nextOffset }) };
+      }),
   );
 
   server.registerTool(
@@ -119,4 +122,20 @@ export function registerTicketTools(
         return input.remove ? 'Unlinked.' : 'Linked.';
       }),
   );
+}
+
+/** Leaves out what is empty, because agents pay for every token of a list. */
+function compactTicket(ticket: PagedTicketDto) {
+  const { key, title, status, priority, labels, parent, blockedBy, updatedAt } = ticket;
+
+  return {
+    key,
+    title,
+    status,
+    ...(priority !== 'none' && { priority }),
+    ...(labels.length && { labels }),
+    ...(parent && { parent: parent.key }),
+    ...(blockedBy.length && { blockedBy }),
+    updatedAt,
+  };
 }

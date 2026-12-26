@@ -113,7 +113,7 @@ HTTP transport; each agent's token sets its role and is the author of what it wr
 | `list_projects` | none | keys and names |
 | `create_project` | name, key prefix | key |
 | `update_project` | key; new name, archived flag | key |
-| `list_tickets` | project; optional status, label, text, waiting, trash, limit | key, title, status |
+| `list_tickets` | project; optional statuses, label, text, waiting, trash, changed since, sort, order, limit, offset | tickets with key, title, status, priority, labels, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
 | `get_ticket` | key; optional comments and history | ticket with relations and attachments' id, name and size |
 | `create_ticket` | project, title; optional fields | key |
 | `update_ticket` | key and only the changed fields; version for title or description | key, status, version |

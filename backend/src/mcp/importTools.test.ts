@@ -200,7 +200,7 @@ describe('import_comment', () => {
     const waiting = () => call(orchestrator, 'list_tickets', { project: 'BIL', waiting: true });
     const old = { key: 'BIL-1', body: 'Which one?', createdAt: '2025-03-01T11:00:00+01:00' };
     await call(orchestrator, 'import_comment', { ...old, author: 'Alex' });
-    expect(await waiting()).toBe('[]');
+    expect(await waiting()).toBe('{"tickets":[]}');
 
     await call(orchestrator, 'add_comment', { key: 'BIL-1', body: 'Now?', needsUser: true });
     await call(orchestrator, 'import_comment', old);
