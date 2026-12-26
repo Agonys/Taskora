@@ -45,7 +45,7 @@ export function checkContextSize(lines: string[], warnedStep: number): ContextWa
 
   return {
     step,
-    message: `This orchestrator thread's context is at ${thousands}k tokens: hand over to a new thread once no worker is running (docs/guides/orchestrator.md).`,
+    message: `This orchestrator thread's context is at ${thousands}k tokens: hand over to a new thread once nothing is pending, or earlier if the user asks (docs/guides/orchestrator.md).`,
   };
 }
 
