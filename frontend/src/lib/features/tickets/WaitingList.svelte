@@ -8,19 +8,25 @@
   import { provideTicketReferences } from './ticketReferences.svelte.ts';
   import { waitingStore } from './waitingStore.svelte.ts';
 
-  provideTicketReferences(() => waitingStore.all.map((ticket) => ticket.question?.body ?? ''));
+  type Props = { projectKey: string; projectName: string };
+
+  const { projectKey, projectName }: Props = $props();
+
+  const tickets = $derived(waitingStore.inProject(projectKey));
+  provideTicketReferences(() => tickets.map((ticket) => ticket.question?.body ?? ''));
 </script>
 
 <div class="max-w-4xl space-y-3">
+  <p class="text-xs text-muted-foreground">Projects / {projectName}</p>
   <h1 class="text-2xl font-bold">Waiting on you</h1>
 
   {#if waitingStore.error}
     <p role="alert" class="text-sm text-destructive">{waitingStore.error}</p>
   {/if}
 
-  {#if waitingStore.all.length}
+  {#if tickets.length}
     <ul class="space-y-3">
-      {#each waitingStore.all as ticket (ticket.key)}
+      {#each tickets as ticket (ticket.key)}
         <li class="space-y-2 rounded-lg border bg-card p-4">
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="text-muted-foreground">{ticket.key}</span>

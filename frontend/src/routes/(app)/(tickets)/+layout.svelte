@@ -1,4 +1,4 @@
-<!-- The board or list stays in place behind the ticket popup, with its search and filters. -->
+<!-- The view stays in place behind the ticket popup, with its search and filters. -->
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
@@ -13,12 +13,15 @@
     ticketView.remember(page.route.id);
   });
 
-  const View = $derived(ticketView.last === '/(app)/(tickets)/list' ? TicketList : TicketBoard);
+  const VIEWS = {
+    '/(app)/(tickets)/board': TicketBoard,
+    '/(app)/(tickets)/list': TicketList,
+    '/(app)/(tickets)/waiting': WaitingList,
+  };
+  const View = $derived(VIEWS[ticketView.last]);
 </script>
 
-{#if ticketView.last === '/(app)/(tickets)/waiting'}
-  <WaitingList />
-{:else if projectStore.current}
+{#if projectStore.current}
   {#key projectStore.current.key}
     <View projectKey={projectStore.current.key} projectName={projectStore.current.name} />
   {/key}

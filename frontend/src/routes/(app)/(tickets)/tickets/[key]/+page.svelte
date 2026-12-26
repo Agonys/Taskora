@@ -10,8 +10,8 @@
 
   const key = $derived(params.key.toUpperCase());
 
-  // The board or list behind the popup shows the ticket's own project. The waiting list spans them
-  // all, so opening a ticket from it leaves the chosen project alone.
+  // The board or list behind the popup shows the ticket's own project. Opening a ticket from the
+  // waiting list leaves the chosen project alone, so closing it leads back to the same list.
   $effect(() => {
     if (ticketView.last === '/(app)/(tickets)/waiting') return;
     const prefix = key.split('-')[0];

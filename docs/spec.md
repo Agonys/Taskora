@@ -112,10 +112,11 @@ as a file.
 
 ## Waiting on you
 
-One list of what needs the user: tickets in `To Review`, and tickets with an open question. This is
-worked out from the comments, not stored on the ticket. A comment with `needs user` opens a
-question; a later comment from the user, or one from the orchestrator with `resolves`, closes it.
-Tickets of archived projects are left out.
+One list of what needs the user: tickets in `To Review`, and tickets with an open question. The web
+page shows and counts only those of the selected project. The list is worked out from the comments,
+not stored on the ticket. A comment with `needs user` opens a question; a later comment from the
+user, or one from the orchestrator with `resolves`, closes it. Tickets of archived projects are left
+out.
 
 A finished task gets a comment naming the check that ran, its result and the commit. This is a
 habit, not enforced by the server.

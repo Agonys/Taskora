@@ -14,7 +14,7 @@
   keepFresh(waitingStore.refresh);
 </script>
 
-<AppShell waitingCount={waitingStore.all.length}>
+<AppShell waitingCount={waitingStore.inProject(projectStore.current?.key).length}>
   {#snippet projectSwitcher()}
     <ProjectSwitcher />
   {/snippet}
