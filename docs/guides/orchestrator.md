@@ -14,9 +14,16 @@ context on every call, so short workers and a thin orchestrator keep every conte
 
 ## Starting
 
-The user opens a thread on Sonnet at medium and types `/orchestrator`. Load nothing up front: an
-orchestrator is only replaced when nothing is pending. Read tickets, git or docs when the request
-calls for them.
+The user opens a thread on Sonnet at medium and types `/orchestrator`. It loads what it needs to
+work: AGENTS.md (automatic), this guide and its tools. It does **not** list tickets or check the
+board: it is only replaced when nothing is pending. It reads tickets when the request is about them.
+
+Load the tools by exact name in one `ToolSearch` call, so none has to be searched for later:
+
+- Tickets (`mcp__taskora__`): `list_tickets`, `get_ticket`, `create_ticket`, `update_ticket`,
+  `add_comment`, `link_tickets`, `attachment_commands`.
+- Workers and handover (`mcp__t3-code__`): `orchestrator_capabilities`, `delegate_task`,
+  `task_status`, `task_cancel`, `t3_thread_send`, `t3_thread_launch`, `t3_thread_organize`.
 
 ## Delegating
 
