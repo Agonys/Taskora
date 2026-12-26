@@ -56,6 +56,14 @@ describe('GET /api/tickets', () => {
     expect(await listKeys({ text: '100%' })).toEqual(['BIL-1']);
   });
 
+  it('finds nothing waiting in an archived project', async () => {
+    create({ status: 'To Review' });
+    test.app.get(ProjectsService).update(test.user, 'BIL', { archived: true });
+
+    expect(await listKeys({ waiting: 'true' })).toEqual([]);
+    expect(await listKeys()).toEqual(['BIL-1']);
+  });
+
   it.each([
     ['key', ['BIL-1', 'BIL-2', 'BIL-3']],
     ['title', ['BIL-2', 'BIL-3', 'BIL-1']],

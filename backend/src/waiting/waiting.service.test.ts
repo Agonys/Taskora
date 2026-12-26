@@ -44,6 +44,28 @@ describe('WaitingService', () => {
     expect(service.list({ ...test.user, userId: 999 })).toEqual([]);
   });
 
+  it('leaves out the tickets of an archived project until it is unarchived', () => {
+    const projects = test.app.get(ProjectsService);
+    const tickets = test.app.get(TicketsService);
+    const comments = test.app.get(CommentsService);
+    projects.create(test.user, { name: 'Old', keyPrefix: 'OLD' });
+    tickets.create(test.user, { project: 'BIL', title: 'active', status: 'To Review' });
+    tickets.create(test.user, { project: 'OLD', title: 'review', status: 'To Review' });
+    tickets.create(test.user, { project: 'OLD', title: 'question' });
+    comments.add(test.worker, 'OLD-2', { body: 'Which one?', needsUser: true });
+    const waitingKeys = () =>
+      service
+        .list(test.user)
+        .map((ticket) => ticket.key)
+        .sort();
+
+    projects.update(test.user, 'OLD', { archived: true });
+    expect(waitingKeys()).toEqual(['BIL-1']);
+
+    projects.update(test.user, 'OLD', { archived: false });
+    expect(waitingKeys()).toEqual(['BIL-1', 'OLD-1', 'OLD-2']);
+  });
+
   it('is not one of the tools of a worker', () => {
     expect(() => service.list(test.worker)).toThrow('Workers');
   });

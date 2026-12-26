@@ -59,8 +59,9 @@ export class TicketViewsService {
 
   private find(actor: Actor, input: ListTicketsDto & { offset?: number }): TicketRecord[] {
     const { project, waiting, ...filters } = input;
-    const projectIds = [this.projectsService.findRecord(actor, project).id];
-    const ids = waiting ? this.waitingService.findIds(projectIds) : undefined;
+    const record = this.projectsService.findRecord(actor, project);
+    const projectIds = [record.id];
+    const ids = waiting ? this.waitingService.findIds([record]) : undefined;
 
     return this.ticketsService.search({
       ...filters,

@@ -150,6 +150,14 @@ describe('tickets', () => {
     expect(await json(orchestrator, 'list_tickets', waiting)).toEqual({ tickets: [] });
   });
 
+  it('lists nothing as waiting in an archived project', async () => {
+    await answer(worker, 'add_comment', { key: 'BIL-1', body: 'Which one?', needsUser: true });
+    await answer(orchestrator, 'update_project', { key: 'BIL', archived: true });
+
+    const waiting = { project: 'BIL', waiting: true };
+    expect(await json(orchestrator, 'list_tickets', waiting)).toEqual({ tickets: [] });
+  });
+
   it('writes the author and leaves comments and history out unless asked', async () => {
     expect(await json(worker, 'add_comment', { key: 'BIL-1', body: 'Done.' })).toEqual({ id: 1 });
 

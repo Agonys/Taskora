@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CommentsService } from '../comments/comments.service.js';
 import { type Actor, requireManager } from '../common/actor.js';
+import type { ProjectRecord } from '../projects/projects.dto.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import type { WaitingTicketDto } from './waiting.dto.js';
@@ -17,9 +18,10 @@ export class WaitingService {
   list(actor: Actor): WaitingTicketDto[] {
     requireManager(actor);
 
-    const projectIds = this.projectsService.listRecords(actor).map((project) => project.id);
+    const projects = this.projectsService.listRecords(actor);
+    const projectIds = projects.map((project) => project.id);
     const questions = this.commentsService.findOpenQuestions();
-    const ids = this.findIds(projectIds, questions);
+    const ids = this.findIds(projects, questions);
 
     return this.ticketsService.search({ projectIds, ids }).map((ticket) => ({
       key: ticket.key,
@@ -33,10 +35,15 @@ export class WaitingService {
     }));
   }
 
-  /** The ids of the waiting tickets in these projects, possibly with trashed ones. */
-  findIds(projectIds: number[], questions = this.commentsService.findOpenQuestions()): number[] {
+  /** The ids of the waiting tickets in these projects, leaving out the archived ones. */
+  findIds(
+    projects: ProjectRecord[],
+    questions = this.commentsService.findOpenQuestions(),
+  ): number[] {
+    const projectIds = projects.filter((project) => !project.archived).map((project) => project.id);
     const inReview = this.ticketsService.search({ projectIds, status: 'To Review' });
+    const asked = this.ticketsService.search({ projectIds, ids: [...questions.keys()] });
 
-    return [...new Set([...inReview.map((ticket) => ticket.id), ...questions.keys()])];
+    return [...new Set([...inReview, ...asked].map((ticket) => ticket.id))];
   }
 }
