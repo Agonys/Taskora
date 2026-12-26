@@ -25,7 +25,7 @@
       }}
     >
       {#each projectStore.active as project (project.key)}
-        <DropdownMenu.RadioItem value={project.key}>
+        <DropdownMenu.RadioItem value={project.key} closeOnSelect>
           <ProjectMark {project} class="size-4" />
           <span class="truncate">{project.name}</span>
           <span class="mt-px text-xs text-muted-foreground">{project.key}</span>
