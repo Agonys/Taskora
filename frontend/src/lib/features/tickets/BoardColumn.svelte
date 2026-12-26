@@ -52,9 +52,14 @@
   >
     {#each cards as card (card.id)}
       <!-- `relative` keeps the card's screen-reader text, which is positioned absolutely, inside the
-        scrolling board instead of stretching the page. -->
+        scrolling board instead of stretching the page. A card far off screen is not rendered until
+        scrolled near: until it has been once, it takes a typical card's height. The clip margin keeps
+        the card's shadow, which this would otherwise cut off. -->
       <li
-        class={['relative rounded-lg', card.slot === 'unseen' && 'h-0 overflow-hidden']}
+        class={[
+          'relative rounded-lg [contain-intrinsic-size:auto_148px] [content-visibility:auto] [overflow-clip-margin:4px]',
+          card.slot === 'unseen' && 'h-0 overflow-hidden',
+        ]}
         aria-label={card.title}
       >
         <!-- A placeholder is the card itself unseen, which gives it the card's size. -->
