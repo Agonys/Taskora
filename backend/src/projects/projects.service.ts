@@ -16,6 +16,7 @@ import { requireColor, requireIcon } from './projectLook.js';
 import { projectIcons, projects } from './projects.schema.js';
 
 const KEY_PREFIX = /^[A-Z][A-Z0-9]{0,9}$/;
+const LOOK = 'color and icon';
 
 @Injectable()
 export class ProjectsService {
@@ -62,7 +63,7 @@ export class ProjectsService {
     requireManager(actor);
 
     const project = this.findRecord(actor, key);
-    const name = input.name === undefined ? project.name : requireText(input.name, 'name');
+    const name = this.cleanName(project, input);
     const archived = input.archived ?? project.archived;
     const changes = { name, archived, ...this.cleanLook(project, input) };
     this.database.update(projects).set(changes).where(eq(projects.id, project.id)).run();
@@ -70,10 +71,17 @@ export class ProjectsService {
     return toDto({ ...project, ...changes });
   }
 
+  private cleanName(project: ProjectRecord, { name }: UpdateProjectDto): string {
+    if (name === undefined) return project.name;
+    requireUnlocked(project, 'name');
+
+    return requireText(name, 'name');
+  }
+
   /** The color and icon to change, checked; the ones left out stay left out. */
   private cleanLook(project: ProjectRecord, { color, icon }: UpdateProjectDto) {
     if (color === undefined && icon === undefined) return {};
-    requireUnlockedLook(project);
+    requireUnlocked(project, LOOK);
     if (icon === IMAGE_ICON && !project.iconImage) {
       throw new DomainError('invalid', `Upload an image for ${project.key} first.`);
     }
@@ -88,12 +96,12 @@ export class ProjectsService {
   async uploadIcon(actor: Actor, key: string, data: Buffer): Promise<ProjectDto> {
     requireManager(actor);
     // Before the work on the image, and again when it is stored.
-    requireUnlockedLook(this.findRecord(actor, key));
+    requireUnlocked(this.findRecord(actor, key), LOOK);
     const image = await toIconImage(data);
 
     return this.database.transaction(() => {
       const project = this.findRecord(actor, key);
-      requireUnlockedLook(project);
+      requireUnlocked(project, LOOK);
       const stored = { ...image, updatedAt: new Date().toISOString() };
       this.database
         .insert(projectIcons)
@@ -191,12 +199,12 @@ interface ProjectRow {
   image: { tinted: boolean; updatedAt: string } | null;
 }
 
-function requireUnlockedLook({ key, archived }: ProjectRecord): void {
+function requireUnlocked({ key, archived }: ProjectRecord, what: 'name' | typeof LOOK): void {
   if (!archived) return;
 
   throw new DomainError(
     'conflict',
-    `The project ${key} is archived, so its color and icon can't be changed. Unarchive it first.`,
+    `The project ${key} is archived, so its ${what} can't be changed. Unarchive it first.`,
   );
 }
 

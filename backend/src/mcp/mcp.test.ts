@@ -101,6 +101,19 @@ describe('projects', () => {
     ]);
   });
 
+  it('refuses to rename an archived one until it is unarchived', async () => {
+    await answer(orchestrator, 'update_project', { key: 'BIL', archived: true });
+
+    const rename = { key: 'BIL', name: 'Invoices' };
+    expect(await refusal(orchestrator, 'update_project', rename)).toBe(
+      "The project BIL is archived, so its name can't be changed. Unarchive it first.",
+    );
+    await answer(orchestrator, 'update_project', { key: 'BIL', archived: false });
+    await answer(orchestrator, 'update_project', rename);
+
+    expect(await json(orchestrator, 'list_projects')).toEqual([{ key: 'BIL', name: 'Invoices' }]);
+  });
+
   it('says what to do about a taken prefix', async () => {
     const input = { name: 'Again', keyPrefix: 'BIL' };
 

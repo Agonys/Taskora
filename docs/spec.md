@@ -63,7 +63,8 @@ color. Both are set in the web page, not through MCP, and not while the project 
 
 An archived project is locked: nothing about its tickets can be changed, by anyone, imports
 included. That covers new tickets, edits and status changes, trash and restore, comments, links
-(also one from another project's ticket) and attachments. Reading and unarchiving still work.
+(also one from another project's ticket) and attachments. The project can't be renamed either.
+Reading and unarchiving still work.
 
 ## Statuses and roles
 

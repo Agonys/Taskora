@@ -43,6 +43,18 @@ describe('/api/projects', () => {
     expect(listed.body).toMatchObject([{ color: 'teal', icon: 'rocket' }]);
   });
 
+  it('refuses to rename an archived project until it is unarchived', async () => {
+    await web.post('/api/projects').send(billing).expect(201);
+    await web.patch('/api/projects/BIL').send({ archived: true }).expect(200);
+
+    await web.patch('/api/projects/BIL').send({ name: 'Invoices' }).expect(409, {
+      statusCode: 409,
+      message: "The project BIL is archived, so its name can't be changed. Unarchive it first.",
+    });
+    await web.patch('/api/projects/BIL').send({ archived: false }).expect(200);
+    await web.patch('/api/projects/BIL').send({ name: 'Invoices' }).expect(200);
+  });
+
   it('answers a refusal with its status and reason', async () => {
     await web.post('/api/projects').send(billing).expect(201);
 

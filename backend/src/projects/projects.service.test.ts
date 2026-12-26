@@ -86,6 +86,31 @@ describe('ProjectsService', () => {
     },
   );
 
+  it.each([{ name: 'Invoices' }, { name: 'Invoices', archived: false }])(
+    'refuses the rename %o of an archived project',
+    (input) => {
+      service.create(test.user, billing);
+      service.update(test.user, 'BIL', { archived: true });
+
+      expect(() => service.update(test.orchestrator, 'BIL', input)).toThrow(
+        "The project BIL is archived, so its name can't be changed. Unarchive it first.",
+      );
+      expect(service.list(test.user)).toMatchObject([{ name: 'Billing', archived: true }]);
+    },
+  );
+
+  it('unarchives an archived project, which can then be renamed', () => {
+    service.create(test.user, billing);
+    service.update(test.user, 'BIL', { archived: true });
+
+    service.update(test.user, 'BIL', { archived: false });
+
+    expect(service.update(test.user, 'BIL', { name: 'Invoices' })).toMatchObject({
+      name: 'Invoices',
+      archived: false,
+    });
+  });
+
   it('takes a color of its own and a Lucide icon', () => {
     service.create(test.user, billing);
 

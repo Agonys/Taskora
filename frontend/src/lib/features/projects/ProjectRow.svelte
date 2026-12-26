@@ -14,6 +14,11 @@
   // `null` while not renaming.
   let newName = $state<string | null>(null);
 
+  // Archiving locks the name, so an open form could only fail.
+  $effect(() => {
+    if (project.archived) newName = null;
+  });
+
   async function rename(event: SubmitEvent) {
     event.preventDefault();
     if (newName === null) return;
@@ -39,7 +44,14 @@
     {/if}
   </Table.Cell>
   <Table.Cell class="text-right">
-    <Button variant="ghost" size="sm" onclick={() => (newName = project.name)}>Rename</Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={project.archived}
+      onclick={() => (newName = project.name)}
+    >
+      Rename
+    </Button>
     <Button
       variant="ghost"
       size="sm"
