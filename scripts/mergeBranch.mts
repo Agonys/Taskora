@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const OUTPUT_LINES_ON_FAILURE = 40;
+// Node's default of 1 MB fails a command that passed but printed more.
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 
 export interface Merge {
   repo: string;
@@ -50,7 +52,14 @@ export function mergeBranch({ repo, branch, reviewedCommit, message }: Merge): s
 /** Quiet on success; a failure carries only the end of the output, to keep agent context small. */
 function run(folder: string, command: string, args: string[]): string {
   try {
-    return execFileSync(command, args, { cwd: folder, encoding: 'utf8', stdio: 'pipe' }).trim();
+    const output = execFileSync(command, args, {
+      cwd: folder,
+      encoding: 'utf8',
+      stdio: 'pipe',
+      maxBuffer: MAX_OUTPUT_BYTES,
+    });
+
+    return output.trim();
   } catch (error) {
     const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
     const tail = `${stdout}\n${stderr}`.trim().split('\n').slice(-OUTPUT_LINES_ON_FAILURE);

@@ -6,15 +6,24 @@ import { join } from 'node:path';
 import { type TestContext, test } from 'node:test';
 import { mergeBranch } from './mergeBranch.mts';
 
-/** A repo whose check fails when the file `broken` exists, with one commit on `feat/x`. */
+/**
+ * A repo with one commit on `feat/x`. Its check fails when the file `broken` exists, and prints
+ * 5 MB when the file `noisy` exists.
+ */
 function createRepo(context: TestContext, file: string) {
   const repo = mkdtempSync(join(tmpdir(), 'merge-test-'));
   context.after(() => rmSync(repo, { recursive: true, force: true }));
 
   const run = (command: string, ...args: string[]) =>
     execFileSync(command, args, { cwd: repo, encoding: 'utf8', stdio: 'pipe' }).trim();
-  const check = `node -e "process.exit(require('node:fs').existsSync('broken') ? 1 : 0)"`;
+  const check = 'node check.cjs';
 
+  writeFileSync(
+    join(repo, 'check.cjs'),
+    `const { existsSync } = require('node:fs');
+     if (existsSync('noisy')) process.stdout.write('passed\\n'.repeat(750_000));
+     process.exitCode = existsSync('broken') ? 1 : 0;`,
+  );
   writeFileSync(join(repo, 'package.json'), JSON.stringify({ scripts: { check } }));
   run('pnpm', 'install');
   writeFileSync(join(repo, '.gitignore'), 'node_modules/\n');
@@ -40,6 +49,14 @@ test('merges a passing branch as one commit and deletes it', (context) => {
 
   assert.equal(run('git', 'log', '--format=%s', '-1'), 'feat: x');
   assert.equal(run('git', 'branch', '--list', 'feat/x'), '');
+});
+
+test('merges a passing branch whose check prints a lot', (context) => {
+  const { run, merge } = createRepo(context, 'noisy');
+
+  mergeBranch(merge);
+
+  assert.equal(run('git', 'log', '--format=%s', '-1'), 'feat: x');
 });
 
 test('leaves main untouched when the check fails', (context) => {
