@@ -40,6 +40,8 @@
       dropTargetStyle: {},
       // The dragged card keeps its size, also over a column where its shadow takes no room.
       morphDisabled: true,
+      // A swipe over a card scrolls the board; only a card held this long (ms) is dragged.
+      delayTouchStart: 200,
     }))}
     onconsider={(event: CustomEvent<DndEvent<BoardCard>>) => {
       board.consider(status, event.detail);
