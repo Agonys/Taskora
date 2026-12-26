@@ -1,22 +1,22 @@
 # The orchestrator
 
-One thread a day plans, delegates and tracks; workers do the work. A session's cost grows with its
+One long-running thread plans, delegates and tracks; workers do the work. A session's cost grows with its
 context on every call, so short workers and a thin orchestrator keep every context small.
 
 ## Roles
 
-- **Orchestrator:** Sonnet at medium. Reads the board, writes briefs, starts workers (at most two
+- **Orchestrator:** Sonnet at medium. Writes briefs, starts workers (at most two
   at once: each one's tests use half the machine's cores), tells the user what is ready. Never
   changes code (`backend/`, `frontend/`, `packages/`, `scripts/`, build or config files). It may
   edit docs and the tickets.
 - **Worker:** one task, one branch. Investigates, changes, tests, commits, reports.
 - **User:** reviews every change, decides what is done.
 
-## Starting the day
+## Starting
 
-Open a new thread on Sonnet at medium and type `/orchestrator`. It lists the Todo, In Progress and
-To Review tickets of project `TA`, reads `git log --oneline -10` and `git branch`, then proposes the
-day's plan and waits.
+The user opens a thread on Sonnet at medium and types `/orchestrator`. Load nothing up front: an
+orchestrator is only replaced when nothing is pending. Read tickets, git or docs when the request
+calls for them.
 
 ## Delegating
 
@@ -66,6 +66,9 @@ Don't read a worker's thread; its report is enough. Don't read code to write a b
 
 ## Handing over
 
-When the hook warns that context passed 150k, wait until no worker is running, note anything the
-tickets and git don't hold on its ticket, then start a new thread with `/orchestrator` on Sonnet at
-medium and give the user its link. Then settle the old thread, and do any further work in the new one.
+Replace the orchestrator only when the hook has warned that context passed 150k **and** nothing is
+pending: no worker running, no correction waiting, no ticket In Progress or To Review. Then note
+anything the tickets and git don't hold on its ticket, start a thread with `/orchestrator` on Sonnet
+at medium, give the user its link and settle the old one.
+
+If the user asks for a new thread earlier, tell the new one what is still pending.
