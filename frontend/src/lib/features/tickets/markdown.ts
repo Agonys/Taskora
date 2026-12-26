@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
+import { addTicketBadges, type TicketIndex } from './ticketBadges.ts';
 
 // Agents write the Markdown, so what it becomes is limited to text, links, lists, tables and
 // attached images. No other images: a remote one tells its server when and where a ticket was read.
@@ -32,7 +33,18 @@ const marked = new Marked({
   },
 });
 
-/** Safe HTML for Markdown from anyone. */
-export function renderMarkdown(source: string): string {
-  return purify.sanitize(marked.parse(source, { async: false }), SANITIZE);
+/** Safe HTML for Markdown from anyone, with the references to `tickets` shown as badges. */
+export function renderMarkdown(source: string, tickets: TicketIndex = new Map()): string {
+  const fragment = purify.sanitize(marked.parse(source, { async: false }), {
+    ...SANITIZE,
+    RETURN_DOM_FRAGMENT: true,
+  });
+  // There is none only when there is nothing to show.
+  if (!fragment) return '';
+  // After sanitising, which would strip the classes of the badges.
+  addTicketBadges(fragment, tickets);
+  // In the fragment's own document, which loads nothing.
+  const holder = fragment.ownerDocument.createElement('div');
+  holder.append(fragment);
+  return holder.innerHTML;
 }

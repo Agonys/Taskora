@@ -1,11 +1,14 @@
 <script lang="ts">
   import { renderMarkdown } from './markdown.ts';
+  import { referencedTickets } from './ticketReferences.svelte.ts';
 
   type Props = { source: string };
 
   const { source }: Props = $props();
 
-  const html = $derived(renderMarkdown(source));
+  const tickets = referencedTickets();
+
+  const html = $derived(renderMarkdown(source, tickets()));
 </script>
 
 <div class="markdown">

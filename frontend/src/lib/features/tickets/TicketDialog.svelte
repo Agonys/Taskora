@@ -7,6 +7,7 @@
   import TicketActivity from './TicketActivity.svelte';
   import TicketAttachments from './TicketAttachments.svelte';
   import TicketProperties from './TicketProperties.svelte';
+  import { provideTicketReferences } from './ticketReferences.svelte.ts';
   import TicketRelations from './TicketRelations.svelte';
   import TicketText from './TicketText.svelte';
 
@@ -24,6 +25,10 @@
   const ticket = createResource(() => loadTicket(ticketKey));
   keepFresh(ticket.refresh);
   const data = $derived(ticket.data);
+  // The open question is one of the comments.
+  provideTicketReferences(() =>
+    data ? [data.description, ...data.comments.map((comment) => comment.body)] : [],
+  );
 
   let hasUnsavedText = $state(false);
   let hasUnsentComment = $state(false);

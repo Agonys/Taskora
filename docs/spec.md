@@ -149,6 +149,10 @@ parent's page adds subtasks and shows how many are done, leaving out canceled an
 subtask's board card names its parent. Rendered Markdown is sanitised, because agents write it, and
 shows no images but attached ones.
 
+In descriptions and comments, a link to a ticket on this server, or its key standing alone between
+spaces, shows as a badge with status, key and title that opens the ticket. Keys in code and keys of
+no ticket stay text, and the stored Markdown is not changed.
+
 Comments are written in a rich text editor and stored as Markdown. A file added, pasted or dropped
 in it is attached to the ticket and put into the comment as an image or a link.
 

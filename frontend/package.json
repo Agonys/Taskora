@@ -11,9 +11,10 @@
     "preview": "vite preview",
     "sync": "svelte-kit sync",
     "format": "prettier --write .",
+    "test": "vitest run",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "check": "pnpm sync && pnpm typecheck && pnpm lint && prettier --check ."
+    "check": "pnpm sync && pnpm typecheck && pnpm lint && prettier --check . && pnpm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -36,6 +37,7 @@
     "eslint-plugin-import-x": "^4.20.4",
     "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
     "marked": "^18.4.4",
     "mode-watcher": "^1.1.0",
     "prettier": "^3.10.3",
@@ -52,6 +54,7 @@
     "tw-animate-css": "^1.5.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

@@ -5,7 +5,10 @@
   import LabelChip from './LabelChip.svelte';
   import Markdown from './Markdown.svelte';
   import PriorityText from './PriorityText.svelte';
+  import { provideTicketReferences } from './ticketReferences.svelte.ts';
   import { waitingStore } from './waitingStore.svelte.ts';
+
+  provideTicketReferences(() => waitingStore.all.map((ticket) => ticket.question?.body ?? ''));
 </script>
 
 <div class="max-w-4xl space-y-3">
