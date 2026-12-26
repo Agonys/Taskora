@@ -21,7 +21,9 @@ export default defineConfig(({ mode }) => {
     server: {
       // The logo lives in the repository's `assets/`.
       fs: { allow: ['../assets'] },
-      proxy: { '/api': env['BACKEND_URL'] ?? 'http://127.0.0.1:3000' },
+      // The object form keeps the `Host` header, which the backend compares with `Origin`. The
+      // string shorthand rewrites it to the target, so that logging in is refused.
+      proxy: { '/api': { target: env['BACKEND_URL'] ?? 'http://127.0.0.1:3000' } },
     },
   };
 });
