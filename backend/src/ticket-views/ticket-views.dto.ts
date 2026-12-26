@@ -18,7 +18,7 @@ export interface ListTicketsDto {
   /** Only tickets changed after this time: ISO 8601 with a time zone. */
   changedSince?: string;
   label?: string;
-  /** Looked for in key, title and description. */
+  /** Looked for in key, title, description and comments. */
   text?: string;
   /** Only tickets that wait for the user. */
   waiting?: boolean;

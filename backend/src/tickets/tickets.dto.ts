@@ -103,6 +103,8 @@ export interface TicketSearch {
   changedSince?: string;
   label?: string;
   text?: string;
+  /** Tickets that match `text` by something kept outside them, such as a comment. */
+  textMatchIds?: number[];
   /** Lists the trash instead of the live tickets. */
   trash?: boolean;
   /** Defaults to `updatedAt`. */

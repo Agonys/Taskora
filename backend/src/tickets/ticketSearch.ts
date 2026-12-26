@@ -1,6 +1,7 @@
 import { and, asc, desc, gt, inArray, isNotNull, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { DomainError } from '../common/errors.js';
 import { requireTimestamp } from '../common/timestamps.js';
+import { containsText } from '../common/textSearch.js';
 import { requireOneOf } from '../common/validation.js';
 import {
   SORT_ORDERS,
@@ -28,16 +29,17 @@ export function searchCondition(search: TicketSearch): SQL | undefined {
     search.label
       ? sql`exists (select 1 from json_each(${tickets.labels}) where value = ${search.label})`
       : undefined,
-    search.text ? textCondition(search.text) : undefined,
+    search.text ? textCondition(search.text, search.textMatchIds) : undefined,
   );
 }
 
-function textCondition(text: string): SQL | undefined {
-  // `%` and `_` in the searched text are meant literally.
-  const pattern = `%${text.replace(/[\\%_]/g, '\\$&')}%`;
+function textCondition(text: string, textMatchIds: number[] = []): SQL | undefined {
   const columns = [tickets.key, tickets.title, tickets.description];
 
-  return or(...columns.map((column) => sql`${column} like ${pattern} escape '\\'`));
+  return or(
+    ...columns.map((column) => containsText(column, text)),
+    inArray(tickets.id, textMatchIds),
+  );
 }
 
 // Statuses and priorities sort in the order they are declared in, not alphabetically.

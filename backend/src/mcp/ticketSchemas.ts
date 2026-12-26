@@ -28,7 +28,7 @@ export const listTicketsSchema = z.strictObject({
   project: z.string().describe('Project key'),
   status: z.array(z.enum(TICKET_STATUSES)).min(1).optional().describe('Any of these'),
   label: z.string().optional().describe('Only tickets with this label'),
-  text: z.string().optional().describe('Searched in key, title and description'),
+  text: z.string().optional().describe('Searched in key, title, description and comments'),
   waiting: z.boolean().optional().describe('Only tickets that wait for the user'),
   trash: z.boolean().optional().describe('Lists the trash instead'),
   changedSince: timestamp

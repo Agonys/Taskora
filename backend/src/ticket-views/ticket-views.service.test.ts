@@ -90,6 +90,25 @@ describe('list', () => {
       'no project',
     );
   });
+
+  it('searches the comments, within the other filters', () => {
+    create('one', { status: 'Todo' });
+    create('two');
+    create('gone');
+    const comments = test.app.get(CommentsService);
+    comments.add(test.worker, 'BIL-1', { body: 'Rounding fails at 100%' });
+    comments.add(test.worker, 'BIL-1', { body: 'Rounding again' });
+    comments.add(test.worker, 'BIL-2', { body: 'Rounding in the CSV_file' });
+    comments.add(test.worker, 'BIL-3', { body: 'Rounding too' });
+    tickets.trash(test.user, 'BIL-3');
+
+    expect(list({ text: 'rounding' })).toEqual(['one', 'two']);
+    expect(list({ text: 'rounding', status: 'Todo' })).toEqual(['one']);
+    expect(list({ text: 'rounding', trash: true })).toEqual(['gone']);
+    expect(list({ text: '0%' })).toEqual(['one']);
+    expect(list({ text: '_' })).toEqual(['two']);
+    expect(list({ text: 'nowhere' })).toEqual([]);
+  });
 });
 
 describe('get', () => {

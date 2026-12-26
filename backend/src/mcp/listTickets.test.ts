@@ -78,4 +78,21 @@ describe('list_tickets', () => {
       'nextOffset',
     );
   });
+
+  it('finds tickets by the text of their comments, page by page', async () => {
+    await answer(orchestrator, 'create_ticket', { project: 'BIL', title: 'Second' });
+    await answer(orchestrator, 'create_ticket', { project: 'BIL', title: 'Third' });
+    for (const key of ['BIL-1', 'BIL-3']) {
+      await answer(worker, 'add_comment', { key, body: 'Rounding fails here.' });
+    }
+    const input = { project: 'BIL', text: 'rounding', sort: 'key', limit: 1 };
+
+    expect(await json(worker, 'list_tickets', input)).toMatchObject({
+      tickets: [{ key: 'BIL-1' }],
+      nextOffset: 1,
+    });
+    const last = await json(worker, 'list_tickets', { ...input, offset: 1 });
+    expect(last).toMatchObject({ tickets: [{ key: 'BIL-3' }] });
+    expect(last).not.toHaveProperty('nextOffset');
+  });
 });

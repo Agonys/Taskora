@@ -62,7 +62,14 @@ export class TicketViewsService {
     const projectIds = [this.projectsService.findRecord(actor, project).id];
     const ids = waiting ? this.waitingService.findIds(projectIds) : undefined;
 
-    return this.ticketsService.search({ ...filters, projectIds, ...(ids && { ids }) });
+    return this.ticketsService.search({
+      ...filters,
+      projectIds,
+      ...(ids && { ids }),
+      ...(filters.text && {
+        textMatchIds: this.commentsService.findTicketIdsWithText(filters.text),
+      }),
+    });
   }
 
   private withParents(found: TicketRecord[]): { id: number; ticket: ListedTicketDto }[] {

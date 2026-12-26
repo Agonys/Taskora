@@ -137,6 +137,9 @@ work while `ALLOW_IMPORT=true`, for the orchestrator.
 Keep answers small: lists carry no descriptions or comments and default to 20 rows, writes answer
 in one line, tool descriptions are a sentence or two, errors say what to do instead.
 
+Searching by text, in `list_tickets` and in the web page, looks in a ticket's key, title,
+description and comments.
+
 ## Web UI
 
 The logo and favicon are `assets/logo.svg`.

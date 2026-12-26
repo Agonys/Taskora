@@ -3,6 +3,7 @@ import { and, asc, eq, gt, notExists, or } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
+import { containsText } from '../common/textSearch.js';
 import { requireTimestamp } from '../common/timestamps.js';
 import { requireText } from '../common/validation.js';
 import { DATABASE, type Database } from '../database/database.module.js';
@@ -66,6 +67,16 @@ export class CommentsService {
       .orderBy(asc(comments.id))
       .all()
       .map(toDto);
+  }
+
+  /** The ids of the tickets with a comment that contains the text, in every project. */
+  findTicketIdsWithText(text: string): number[] {
+    return this.database
+      .selectDistinct({ ticketId: comments.ticketId })
+      .from(comments)
+      .where(containsText(comments.body, text))
+      .all()
+      .map((row) => row.ticketId);
   }
 
   /**
