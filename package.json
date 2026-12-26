@@ -7,6 +7,7 @@
     "node": ">=26"
   },
   "scripts": {
+    "setup-branch": "pnpm install --frozen-lockfile && node scripts/createDevEnv.mts && pnpm --filter @taskora/backend db:migrate",
     "test:scripts": "node --test \"scripts/*.test.mts\"",
     "check": "node scripts/checkPackages.mts && pnpm test:scripts && pnpm -r --if-present check",
     "merge-branch": "node scripts/merge.mts"

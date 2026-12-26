@@ -5,15 +5,26 @@ NestJS with SQLite through Drizzle. It serves the web page's API under `/api`, t
 
 The copy in daily use runs in Docker instead: see [Running Taskora](../docs/running.md).
 
-Commands run from `backend/`, after `pnpm install` at the root.
-
 ## Run
 
+In a fresh clone, and after switching branches, run this at the repository's root:
+
 ```sh
-cp .env.example .env   # once; then set DEFAULT_USER_PASSWORD
-pnpm db:migrate        # creates or updates the database
-pnpm dev               # rebuilds and restarts on changes
+pnpm setup-branch
 ```
+
+It installs the packages as locked, creates `backend/.env` with a random login password if there is
+none, and applies pending migrations to the database named there (by default
+`backend/data/taskora.db`). It can be run again at any time. Stop the dev servers first.
+
+Then start both, each in its own terminal:
+
+```sh
+pnpm --filter @taskora/backend dev    # rebuilds and restarts on changes
+pnpm --filter @taskora/frontend dev
+```
+
+The other commands here run from `backend/`.
 
 For a built copy: `pnpm build && pnpm start`. It listens on `127.0.0.1:3000` unless `HOST` or
 `PORT` say otherwise. `GET /health` (or `/api/health`) answers `{"status":"ok"}` when the database
@@ -82,6 +93,11 @@ Tests create their own temporary databases and need no `.env`.
 1. Change the tables in a `src/<feature>/<feature>.schema.ts`.
 2. `pnpm db:generate` writes the migration to `drizzle/`. Read it, then commit it.
 3. `pnpm db:migrate` applies what is missing to the database in `.env`.
+
+Migrations only go forwards. On a branch with fewer of them, the database keeps the newer tables
+and columns, which older code may not work with. A migration generated before the newest one
+already applied, such as one from another branch, is skipped without a message. Deleting the
+development database and migrating again fixes both, and loses what is in it.
 
 Starting the app does not migrate; only the Docker container does, through `dist/start.js`. Migrations run with foreign keys off, because Drizzle wraps them
 in a transaction where a migration can't turn them off itself; broken references are reported
