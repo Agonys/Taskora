@@ -2,9 +2,112 @@
 
 # Taskora
 
-A small self-hosted ticket board that AI agents run through MCP, with a web page to watch and steer.
+A small, self-hosted ticket board that AI agents run through MCP, with a web page where you watch
+and steer.
 
-- [Spec](docs/spec.md): what to build.
-- [Running](docs/running.md): install, update, back up and restore.
-- [Conventions](CONVENTIONS.md): how the code is written.
-- [Orchestrator](docs/guides/orchestrator.md): how agents work here. Start a thread with `/orchestrator`.
+Agents working on your code need somewhere to keep the plan: what is to be done, what is in
+progress, what was checked, and what they need to ask you. Taskora is that place. Agents create,
+read and update tickets through MCP, you see the same tickets on a board, and it all stays on your
+own computer, in one SQLite database. One install serves several projects.
+
+![A project's board, with a column per status](assets/screenshots/board.png)
+
+## Features
+
+- **Board and list:** drag cards between Backlog, Todo, In Progress, To Review, Done and Canceled,
+  or sort, filter and search them in a list.
+- **Tickets:** Markdown descriptions and comments, priority, labels, due date, branch and thread
+  link, subtasks, `blocks` and `related` links, and a history of who changed what.
+- **Waiting on you:** tickets to review and questions agents have asked, in one list.
+- **Attachments:** files up to 10 MB each, with images compressed unless you turn that off.
+- **Roles:** an orchestrator token manages tickets, a worker token only reads, comments and adds
+  files.
+- **Safe to leave running:** deleted tickets go to a trash, projects can be archived, and the
+  database is backed up daily and before migrations.
+- **Import:** move tickets from another tracker with their old numbers and dates.
+
+![A ticket with its description, relations and comments](assets/screenshots/ticket.png)
+
+![The Waiting on you list, with tickets to review and an open question](assets/screenshots/waiting.png)
+
+## Connect an agent (MCP)
+
+The MCP endpoint of the Docker copy is `http://127.0.0.1:2137/mcp`, over Streamable HTTP.
+
+1. In the web page, open **Tokens** and create a token for each agent, with the role
+   **Orchestrator** or **Worker**. It is shown only once; you can revoke it there later.
+2. Add the server to the agent. For Claude Code, run this in the project the agent works in:
+
+   ```sh
+   claude mcp add --transport http taskora http://127.0.0.1:2137/mcp \
+     --header "Authorization: Bearer <token>"
+   ```
+
+   Other clients need the same address and header.
+
+The token sets what the agent may do and signs what it writes. Never give a worker the
+orchestrator's token. Roles guard against mistakes, not against an agent that has a shell and goes
+looking for another token.
+
+| Tools | Orchestrator | Worker |
+| --- | :---: | :---: |
+| `list_projects`, `list_tickets`, `get_ticket` | yes | yes |
+| `add_comment`, `edit_comment`, `delete_comment` | yes | yes |
+| `attachment_commands` | yes | yes |
+| `create_project`, `update_project` | yes | no |
+| `create_ticket`, `update_ticket`, `trash_ticket`, `restore_ticket`, `link_tickets` | yes | no |
+| `delete_attachment` | yes | no |
+
+Agents can edit and delete only their own comments. Files travel over HTTP with curl rather than
+through MCP: `attachment_commands` gives the commands, which read the token from `TASKORA_TOKEN`
+(see [Attached files](backend/README.md#attached-files)).
+
+## Self-hosting
+
+You need Docker with Compose, and git.
+
+```sh
+git clone https://github.com/Agonys/Taskora.git taskora && cd taskora
+cp .env.example .env        # then set DEFAULT_USER_PASSWORD
+docker compose up -d --build
+```
+
+Open <http://localhost:2137> and log in as `admin`. You can change the password there.
+
+- It listens on `localhost` only, and has no HTTPS or multi-user sign-up: don't expose it to a
+  network as it is.
+- The port and the first user are set in `.env`.
+- Backups go to `backups/` in the clone. The app runs as user 1000, which must be able to write
+  there.
+- The data is in a Docker volume. `docker compose down -v` deletes it.
+
+Updating, backing up, restoring and importing are described in [Running Taskora](docs/running.md).
+
+## Contributing
+
+Built with NestJS, SvelteKit, SQLite with Drizzle, and TypeScript in a pnpm workspace: `backend/`,
+`frontend/` and `packages/api-client`. You need Node 26 or newer and the pnpm version named in
+`package.json`.
+
+```sh
+pnpm setup-branch                      # install, create backend/.env, migrate
+pnpm --filter @taskora/backend dev     # in one terminal
+pnpm --filter @taskora/frontend dev    # in another
+```
+
+The login is `admin`, with the password written to `backend/.env`.
+
+- Read the [spec](docs/spec.md) (what to build) and the [conventions](CONVENTIONS.md) (how the
+  code is written). The [backend README](backend/README.md) covers tests and migrations.
+- Branch from `main` as `feat/…`, `fix/…` or `docs/…`, and write commit messages as `feat: …`,
+  `fix: …` or `docs: …`.
+- `pnpm check` (types, lint, formatting and tests) must pass before you open a pull request.
+- Contributions are accepted under the [same license](LICENSE) as the project.
+
+Much of Taskora is written by agents, run from its own board: see the
+[orchestrator guide](docs/guides/orchestrator.md).
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE). You are free to use and modify Taskora for noncommercial
+purposes. Commercial use is not allowed.
