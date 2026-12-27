@@ -15,6 +15,8 @@ import { UsersService } from './users/users.service.js';
 
 export const TEST_PASSWORD = 'test password';
 
+export const ALL_PROJECTS = { allProjects: true, projects: [] };
+
 export interface TestApp {
   app: INestApplication<App>;
   config: Config;
@@ -60,7 +62,9 @@ export async function startTestApp({ allowImport = false } = {}): Promise<TestAp
 
   const createActor = (role: TokenRole): Actor => {
     const tokens = app.get(TokensService);
-    const actor = tokens.authenticate(tokens.create(user, { name: role, role }).secret);
+    const actor = tokens.authenticate(
+      tokens.create(user, { name: role, role, projectAccess: ALL_PROJECTS }).secret,
+    );
     if (!actor) throw new Error(`The ${role} token doesn't work.`);
 
     return actor;

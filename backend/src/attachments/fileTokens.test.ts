@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TokenRole } from '../common/actor.js';
 import { answer, connect } from '../mcp/testClient.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, startTestApp, type TestApp } from '../testApp.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import type { AttachmentDto } from './attachments.dto.js';
@@ -37,7 +37,11 @@ const http = () => request(test.app.getHttpServer());
 /** An agent that has asked for the commands, with the token they carry. */
 async function askForCommands(role: TokenRole, key = 'BIL-1') {
   const tokens = test.app.get(TokensService);
-  const agent = tokens.create(test.user, { name: `${role} agent`, role });
+  const agent = tokens.create(test.user, {
+    name: `${role} agent`,
+    role,
+    projectAccess: ALL_PROJECTS,
+  });
   const url = new URL('/mcp', await test.app.getUrl());
   const client = await connect(url, agent.secret);
   const commands = await answer(client, 'attachment_commands', { key });

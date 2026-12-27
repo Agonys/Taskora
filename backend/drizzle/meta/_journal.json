@@ -43,6 +43,13 @@
       "when": 1798243886288,
       "tag": "0005_deleted_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798338383383,
+      "tag": "0006_token_project_access",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { ActivityService } from '../activity/activity.service.js';
 import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
@@ -186,7 +186,7 @@ export class TicketsService {
       .run();
   }
 
-  /** Last changed first unless sorted otherwise. The caller passes only projects the actor owns. */
+  /** Last changed first unless sorted otherwise. The caller passes only projects the actor has access to. */
   search(search: TicketSearch): TicketRecord[] {
     const query = this.database
       .select()
@@ -201,8 +201,15 @@ export class TicketsService {
     return query.all();
   }
 
-  findByIds(ids: number[]): TicketRecord[] {
-    return this.database.select().from(tickets).where(inArray(tickets.id, ids)).all();
+  /** Those of these tickets that are in a project the actor has access to. */
+  findByIds(actor: Actor, ids: number[]): TicketRecord[] {
+    const projectIds = this.projectsService.listRecords(actor).map((project) => project.id);
+
+    return this.database
+      .select()
+      .from(tickets)
+      .where(and(inArray(tickets.id, ids), inArray(tickets.projectId, projectIds)))
+      .all();
   }
 
   private setDeletedAt(actor: Actor, ticket: TicketRecord, deletedAt: string | null): TicketDto {

@@ -31,7 +31,7 @@ const link = (from: number, to: number, type: RelationType, remove = false) => {
 const id = (number: number) => tickets.findRecord(test.user, `BIL-${number}`).id;
 
 const read = (number: number) =>
-  service.listForTicket(id(number)).map(({ kind, key }) => `${kind} ${key}`);
+  service.listForTicket(test.user, id(number)).map(({ kind, key }) => `${kind} ${key}`);
 
 describe('link', () => {
   it('reads from both ends', () => {
@@ -95,7 +95,9 @@ describe('link', () => {
     link(1, 2, 'parent');
     tickets.trash(test.user, 'BIL-1');
 
-    expect(service.listForTicket(id(2))).toMatchObject([{ key: 'BIL-1', trashed: true }]);
+    expect(service.listForTicket(test.user, id(2))).toMatchObject([
+      { key: 'BIL-1', trashed: true },
+    ]);
     expect(() => {
       link(1, 3, 'blocks');
     }).toThrow('Restore');

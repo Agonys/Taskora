@@ -25,7 +25,7 @@ const link = { from: 'BIL-1', to: 'BIL-2', type: 'blocks' };
 const readRelations = () => {
   const { id } = test.app.get(TicketsService).findRecord(test.user, 'BIL-1');
 
-  return test.app.get(RelationsService).listForTicket(id);
+  return test.app.get(RelationsService).listForTicket(test.user, id);
 };
 
 describe('/api/relations', () => {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { createOpenApiDocument } from '../openapi.js';
 import {
+  ALL_PROJECTS,
   logInToApp,
   type NewInstall,
   startNewInstall,
@@ -147,7 +148,11 @@ describe('the session', () => {
 
   it('is not replaced by an agent token', async () => {
     const tokens = test.app.get(TokensService);
-    const { secret } = tokens.create(test.user, { name: 'Claude', role: 'orchestrator' });
+    const { secret } = tokens.create(test.user, {
+      name: 'Claude',
+      role: 'orchestrator',
+      projectAccess: ALL_PROJECTS,
+    });
 
     await request(server())
       .get('/api/projects')
@@ -158,7 +163,9 @@ describe('the session', () => {
   it.each(['orchestrator', 'worker'] as const)(
     'is needed to create a project, which a %s token cannot',
     async (role) => {
-      const { secret } = test.app.get(TokensService).create(test.user, { name: 'Claude', role });
+      const { secret } = test.app
+        .get(TokensService)
+        .create(test.user, { name: 'Claude', role, projectAccess: ALL_PROJECTS });
 
       await request(server())
         .post('/api/projects')
@@ -285,7 +292,11 @@ describe('a password reset', () => {
   it('ends every web session and keeps the agent tokens', async () => {
     const web = await logInToApp(test.app);
     const tokens = test.app.get(TokensService);
-    const { secret } = tokens.create(test.user, { name: 'Claude', role: 'worker' });
+    const { secret } = tokens.create(test.user, {
+      name: 'Claude',
+      role: 'worker',
+      projectAccess: ALL_PROJECTS,
+    });
 
     await test.app.get(AuthService).resetPassword('new password');
 

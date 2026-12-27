@@ -99,7 +99,7 @@ describe('an archived project', () => {
     const read = () => ({
       tickets: tickets.search({ projectIds: projects.listRecords(test.user).map(({ id }) => id) }),
       comments: comments.listForTicket(tickets.findRecord(test.user, 'OLD-1').id),
-      links: relations.listForTicket(tickets.findRecord(test.user, 'OLD-1').id),
+      links: relations.listForTicket(test.user, tickets.findRecord(test.user, 'OLD-1').id),
     });
     const before = read();
 

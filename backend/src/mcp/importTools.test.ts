@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CommentsService } from '../comments/comments.service.js';
 import type { TokenRole } from '../common/actor.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, startTestApp, type TestApp } from '../testApp.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
 
@@ -29,7 +29,9 @@ async function start(allowImport: boolean) {
 }
 
 async function connect(role: TokenRole): Promise<Client> {
-  const { secret } = test.app.get(TokensService).create(test.user, { name: `${role} 2`, role });
+  const { secret } = test.app
+    .get(TokensService)
+    .create(test.user, { name: `${role} 2`, role, projectAccess: ALL_PROJECTS });
   const client = new Client({ name: 'test', version: '1.0.0' });
   await client.connect(
     new StreamableHTTPClientTransport(new URL('/mcp', await test.app.getUrl()), {

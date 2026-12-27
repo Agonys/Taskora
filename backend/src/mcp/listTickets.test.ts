@@ -2,7 +2,7 @@ import type { Client } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { TokenRole } from '../common/actor.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, startTestApp, type TestApp } from '../testApp.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { answer, connect, json } from './testClient.js';
 
@@ -17,7 +17,10 @@ beforeEach(async () => {
   const connectAs = (role: TokenRole) => {
     const tokens = test.app.get(TokensService);
 
-    return connect(url, tokens.create(test.user, { name: role, role }).secret);
+    return connect(
+      url,
+      tokens.create(test.user, { name: role, role, projectAccess: ALL_PROJECTS }).secret,
+    );
   };
   orchestrator = await connectAs('orchestrator');
   worker = await connectAs('worker');

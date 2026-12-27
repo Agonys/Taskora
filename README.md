@@ -30,6 +30,7 @@ own computer, in one SQLite database. One install serves several projects.
 - **Attachments:** files up to 10 MB each, with images compressed unless you turn that off.
 - **Roles:** an orchestrator token manages tickets, a worker token only reads, comments and adds
   files.
+- **Project access:** each token reaches all projects or only those you choose.
 - **Safe to leave running:** deleted tickets go to a trash, projects can be archived, and the
   database is backed up daily and before migrations.
 - **Import:** move tickets from another tracker with their old numbers and dates.
@@ -43,7 +44,8 @@ own computer, in one SQLite database. One install serves several projects.
 The MCP endpoint of the Docker copy is `http://127.0.0.1:2137/mcp`, over Streamable HTTP.
 
 1. In the web page, open **Tokens** and create a token for each agent, with the role
-   **Orchestrator** or **Worker**. It is shown only once; you can revoke it there later.
+   **Orchestrator** or **Worker** and its projects: **All projects** (later ones included) or a
+   list. It is shown only once; you can change its projects or revoke it there later.
 2. Add the server to the agent. For Claude Code, run this in the project the agent works in:
 
    ```sh
@@ -56,6 +58,9 @@ The MCP endpoint of the Docker copy is `http://127.0.0.1:2137/mcp`, over Streama
 The token sets what the agent may do and signs what it writes. Never give a worker the
 orchestrator's token. Roles guard against mistakes, not against an agent that has a shell and goes
 looking for another token. Only you can create a project, in the web page.
+
+To an agent, a project outside its token's list doesn't exist. Changing the list applies from the
+agent's next request.
 
 | Tools | Orchestrator | Worker |
 | --- | :---: | :---: |

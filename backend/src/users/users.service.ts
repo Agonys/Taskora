@@ -39,7 +39,7 @@ export class UsersService {
     const user = this.database.select().from(users).where(eq(users.name, name)).get();
     if (!user || !(await verifyPassword(password, user.passwordHash))) return null;
 
-    return { userId: user.id, tokenId: null, role: 'user', name: user.name };
+    return { userId: user.id, tokenId: null, role: 'user', name: user.name, projectAccess: 'all' };
   }
 
   /** The actor for an already logged-in user. */
@@ -47,7 +47,7 @@ export class UsersService {
     const user = this.database.select().from(users).where(eq(users.id, userId)).get();
     if (!user) return null;
 
-    return { userId: user.id, tokenId: null, role: 'user', name: user.name };
+    return { userId: user.id, tokenId: null, role: 'user', name: user.name, projectAccess: 'all' };
   }
 
   get(actor: Actor): UserDto {
@@ -116,7 +116,13 @@ export class UsersService {
           .returning()
           .get();
 
-        return { userId: user.id, tokenId: null, role: 'user', name: user.name };
+        return {
+          userId: user.id,
+          tokenId: null,
+          role: 'user',
+          name: user.name,
+          projectAccess: 'all',
+        };
       },
       { behavior: 'immediate' },
     );

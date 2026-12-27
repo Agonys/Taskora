@@ -6,23 +6,40 @@
   import { Input } from '#lib/shared/components/ui/input/index.js';
   import { Label } from '#lib/shared/components/ui/label/index.js';
   import * as NativeSelect from '#lib/shared/components/ui/native-select/index.js';
+  import ProjectAccessPicker from '#lib/shared/project-access/ProjectAccessPicker.svelte';
+  import { isChosen, NO_ACCESS } from '#lib/shared/project-access/projectAccess.ts';
   import NewTokenSecret from './NewTokenSecret.svelte';
   import TokenTable from './TokenTable.svelte';
 
   const tokens = createResource(() => unwrap(api.GET('/api/tokens')));
   keepFresh(tokens.refresh);
+  const projects = createResource(() => unwrap(api.GET('/api/projects')));
+  keepFresh(projects.refresh);
 
   let name = $state('');
   let role = $state<Schemas['TokenRole']>('worker');
+  let projectAccess = $state.raw(NO_ACCESS);
   let created = $state<Schemas['CreatedToken']>();
 
   async function create(event: SubmitEvent) {
     event.preventDefault();
     await attempt(async () => {
-      created = await unwrap(api.POST('/api/tokens', { body: { name, role } }));
+      created = await unwrap(api.POST('/api/tokens', { body: { name, role, projectAccess } }));
       name = '';
+      projectAccess = NO_ACCESS;
     });
     await tokens.refresh();
+  }
+
+  async function setAccess(id: number, access: Schemas['ProjectAccess']): Promise<boolean> {
+    const worked = await attempt(() =>
+      unwrap(
+        api.PUT('/api/tokens/{id}/project-access', { params: { path: { id } }, body: access }),
+      ),
+    );
+    await tokens.refresh();
+
+    return worked;
   }
 
   async function revoke(id: number) {
@@ -36,34 +53,45 @@
   <h1 class="text-2xl font-bold">Tokens</h1>
   <p class="text-sm text-muted-foreground">
     Agents reach Taskora with a token. An orchestrator may change everything; a worker may only read
-    and comment. Never give a worker the orchestrator's token.
+    and comment. Never give a worker the orchestrator's token. A token sees only the projects you
+    choose for it.
   </p>
 
-  <form onsubmit={create} class="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
-    <div class="min-w-48 flex-1 space-y-1.5">
-      <Label for="token-name">Name</Label>
-      <Input id="token-name" bind:value={name} required />
+  <form onsubmit={create} class="space-y-4 rounded-lg border bg-card p-4">
+    <div class="flex flex-wrap items-end gap-3">
+      <div class="min-w-48 flex-1 space-y-1.5">
+        <Label for="token-name">Name</Label>
+        <Input id="token-name" bind:value={name} required />
+      </div>
+      <div class="space-y-1.5">
+        <Label for="token-role">Role</Label>
+        <NativeSelect.Root id="token-role" bind:value={role}>
+          <NativeSelect.Option value="worker">Worker</NativeSelect.Option>
+          <NativeSelect.Option value="orchestrator">Orchestrator</NativeSelect.Option>
+        </NativeSelect.Root>
+      </div>
     </div>
-    <div class="space-y-1.5">
-      <Label for="token-role">Role</Label>
-      <NativeSelect.Root id="token-role" bind:value={role}>
-        <NativeSelect.Option value="worker">Worker</NativeSelect.Option>
-        <NativeSelect.Option value="orchestrator">Orchestrator</NativeSelect.Option>
-      </NativeSelect.Root>
-    </div>
-    <Button type="submit">Create token</Button>
+    {#if projects.data}
+      <ProjectAccessPicker projects={projects.data} bind:value={projectAccess} />
+    {/if}
+    <Button type="submit" disabled={!isChosen(projectAccess)}>Create token</Button>
   </form>
 
   {#if created}
     <NewTokenSecret token={created} onDone={() => (created = undefined)} />
   {/if}
 
-  {#if tokens.error}
-    <p role="alert" class="text-sm text-destructive">{tokens.error}</p>
+  {#if tokens.error || projects.error}
+    <p role="alert" class="text-sm text-destructive">{tokens.error ?? projects.error}</p>
   {/if}
 
   {#if tokens.data?.length}
-    <TokenTable tokens={tokens.data} onRevoke={revoke} />
+    <TokenTable
+      tokens={tokens.data}
+      projects={projects.data ?? []}
+      onSetAccess={setAccess}
+      onRevoke={revoke}
+    />
   {:else if tokens.data}
     <p class="text-sm text-muted-foreground">No tokens yet.</p>
   {/if}

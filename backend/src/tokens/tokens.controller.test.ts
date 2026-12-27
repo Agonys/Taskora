@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { logInToApp, startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, logInToApp, startTestApp, type TestApp } from '../testApp.js';
 import { createdTokenSchema, tokenSchema } from './tokens.api.dto.js';
 import { TokensService } from './tokens.service.js';
 
@@ -18,7 +18,7 @@ afterEach(async () => {
 const create = async () => {
   const response = await web
     .post('/api/tokens')
-    .send({ name: 'Claude', role: 'worker' })
+    .send({ name: 'Claude', role: 'worker', projectAccess: ALL_PROJECTS })
     .expect(201);
 
   return createdTokenSchema.parse(response.body);
@@ -46,7 +46,10 @@ describe('/api/tokens', () => {
   });
 
   it('refuses an unknown role and an id that is no number', async () => {
-    await web.post('/api/tokens').send({ name: 'x', role: 'user' }).expect(400);
+    await web
+      .post('/api/tokens')
+      .send({ name: 'x', role: 'user', projectAccess: ALL_PROJECTS })
+      .expect(400);
     await web.delete('/api/tokens/abc').expect(400);
   });
 });

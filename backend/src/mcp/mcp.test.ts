@@ -4,7 +4,7 @@ import { AttachmentsService } from '../attachments/attachments.service.js';
 import type { TokenRole } from '../common/actor.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, startTestApp, type TestApp } from '../testApp.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { answer, call, connect, json, refusal } from './testClient.js';
 
@@ -30,7 +30,9 @@ afterEach(async () => {
 });
 
 function createToken(role: TokenRole) {
-  return test.app.get(TokensService).create(test.user, { name: `${role} agent`, role });
+  return test.app
+    .get(TokensService)
+    .create(test.user, { name: `${role} agent`, role, projectAccess: ALL_PROJECTS });
 }
 
 describe('the endpoint', () => {

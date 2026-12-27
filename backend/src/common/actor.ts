@@ -6,6 +6,9 @@ export type TokenRole = (typeof TOKEN_ROLES)[number];
 /** `user` is the person in the web page; the others are agents with a token. */
 export type ActorRole = 'user' | TokenRole;
 
+/** Which projects someone may see: all of them, later ones included, or those with these ids. */
+export type ProjectAccess = 'all' | readonly number[];
+
 /** Who is acting. Every service call that a caller can reach takes one. */
 export interface Actor {
   userId: number;
@@ -14,6 +17,8 @@ export interface Actor {
   role: ActorRole;
   /** The user's or the token's name, kept with what they write. */
   name: string;
+  /** To everything else, a project outside it doesn't exist. */
+  projectAccess: ProjectAccess;
 }
 
 export interface AuthorDto {

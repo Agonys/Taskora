@@ -16,7 +16,7 @@ fields, public sign-up, expiring claims.
 | Record | Fields |
 | --- | --- |
 | User | name, password hash; one default user in version 1 |
-| Token | user, name, role (orchestrator, worker), token hash |
+| Token | user, name, role (orchestrator, worker), project access (all, or a list), token hash |
 | Project | user, name, key prefix (`BIL`), archived, color (optional), icon (optional) |
 | Ticket | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
 | Comment | ticket, author, body (Markdown), needs user, resolves, created_at |
@@ -80,6 +80,7 @@ Reading and unarchiving still work.
 - Each role has its own token, and a worker must never be handed the orchestrator's. Roles stop
   mistakes; they don't stop an agent that has a shell and goes looking for another token.
 - Deleting moves a ticket to a trash it can be restored from.
+- A token reaches only the projects of its [project access](#project-access).
 - Passwords and tokens are managed only in the web page.
 
 There is one user. A new install has none: the web page asks for a password on the first visit, and
@@ -89,6 +90,21 @@ the data.
 
 A forgotten password is reset by a command on the hosting machine, which asks for the new one and
 ends all web sessions; projects, tickets and tokens stay. The web page offers no such reset.
+
+## Project access
+
+Each token has either **All projects**, those created later included, or a list of projects. The
+user chooses when creating the token, where nothing is chosen beforehand, and can change it later
+in the web page. A change applies from the next request on, without a new token or connection.
+Tokens made before this existed have all projects.
+
+To a token, a project outside its access doesn't exist, in every MCP tool and over HTTP, also with
+a temporary token from `attachment_commands`: it is refused in the same words as a project or
+ticket that was never there. Links between a ticket inside the access and one outside are left out
+of relations, parent, `blockedBy` and history. Two refusals still follow from such links: a ticket
+whose parent is hidden can't be given another, and a link that would close a cycle through hidden
+tickets is refused. Neither names them. Text that people or agents wrote, such as a key mentioned
+in a description, is shown as written.
 
 ## Attachments
 

@@ -2,7 +2,7 @@ import type { Client } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { TokenRole } from '../common/actor.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, startTestApp, type TestApp } from '../testApp.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { answer, connect, json, refusal } from './testClient.js';
 
@@ -15,7 +15,9 @@ beforeEach(async () => {
   await test.app.listen(0, '127.0.0.1');
   const url = new URL('/mcp', await test.app.getUrl());
   const client = (role: TokenRole) => {
-    const token = test.app.get(TokensService).create(test.user, { name: `${role} agent`, role });
+    const token = test.app
+      .get(TokensService)
+      .create(test.user, { name: `${role} agent`, role, projectAccess: ALL_PROJECTS });
 
     return connect(url, token.secret);
   };

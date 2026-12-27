@@ -4,10 +4,19 @@
   import * as Table from '#lib/shared/components/ui/table/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
   import { formatDateTime } from '#lib/shared/format.ts';
+  import { describeAccess } from '#lib/shared/project-access/projectAccess.ts';
+  import EditAccessDialog from './EditAccessDialog.svelte';
 
-  type Props = { tokens: Schemas['Token'][]; onRevoke: (id: number) => Promise<void> };
+  type Props = {
+    tokens: Schemas['Token'][];
+    projects: Schemas['Project'][];
+    onSetAccess: (id: number, access: Schemas['ProjectAccess']) => Promise<boolean>;
+    onRevoke: (id: number) => Promise<void>;
+  };
 
-  const { tokens, onRevoke }: Props = $props();
+  const { tokens, projects, onSetAccess, onRevoke }: Props = $props();
+
+  let toEdit = $state<Schemas['Token']>();
 
   let toRevoke = $state<Schemas['Token']>();
 
@@ -24,6 +33,7 @@
       <Table.Row>
         <Table.Head class="w-full">Name</Table.Head>
         <Table.Head>Role</Table.Head>
+        <Table.Head>Projects</Table.Head>
         <Table.Head>Created</Table.Head>
         <Table.Head>Status</Table.Head>
       </Table.Row>
@@ -33,11 +43,17 @@
         <Table.Row class={token.revokedAt ? 'text-muted-foreground' : ''}>
           <Table.Cell>{token.name}</Table.Cell>
           <Table.Cell class="capitalize">{token.role}</Table.Cell>
+          <Table.Cell class="min-w-40 whitespace-normal">
+            {describeAccess(token.projectAccess)}
+          </Table.Cell>
           <Table.Cell>{formatDateTime(token.createdAt)}</Table.Cell>
           <Table.Cell>
             {#if token.revokedAt}
               Revoked {formatDateTime(token.revokedAt)}
             {:else}
+              <Button variant="ghost" size="sm" onclick={() => (toEdit = token)}>
+                Edit access
+              </Button>
               <Button variant="destructive" size="sm" onclick={() => (toRevoke = token)}>
                 Revoke
               </Button>
@@ -48,6 +64,16 @@
     </Table.Body>
   </Table.Root>
 </div>
+
+{#if toEdit}
+  {const token = $derived(toEdit)}
+  <EditAccessDialog
+    {token}
+    {projects}
+    onSave={(access: Schemas['ProjectAccess']) => onSetAccess(token.id, access)}
+    onClose={() => (toEdit = undefined)}
+  />
+{/if}
 
 <AlertDialog.Root
   open={toRevoke !== undefined}

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ActivityService } from '../activity/activity.service.js';
 import type { Actor, TokenRole } from '../common/actor.js';
 import { ProjectsService } from '../projects/projects.service.js';
-import { startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, startTestApp, type TestApp } from '../testApp.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import { TicketViewsService } from '../ticket-views/ticket-views.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
@@ -39,7 +39,9 @@ const history = () =>
 /** Another agent's token, which may share its name with an earlier one. */
 function createAgent(role: TokenRole, name: string): Actor {
   const tokens = test.app.get(TokensService);
-  const actor = tokens.authenticate(tokens.create(test.user, { name, role }).secret);
+  const actor = tokens.authenticate(
+    tokens.create(test.user, { name, role, projectAccess: ALL_PROJECTS }).secret,
+  );
   if (!actor) throw new Error('The token does not work.');
 
   return actor;

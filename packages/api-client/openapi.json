@@ -105,6 +105,61 @@
         ]
       }
     },
+    "/api/tokens/{id}/project-access": {
+      "put": {
+        "operationId": "TokensController_setProjectAccess",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectAccess"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Tokens"
+        ]
+      }
+    },
     "/api/tokens/{id}": {
       "delete": {
         "operationId": "TokensController_revoke",
@@ -697,6 +752,252 @@
         ]
       }
     },
+    "/api/projects": {
+      "get": {
+        "operationId": "ProjectsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Project"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Projects"
+        ]
+      },
+      "post": {
+        "operationId": "ProjectsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/projects/{key}": {
+      "patch": {
+        "operationId": "ProjectsController_update",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProject"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/projects/{key}/icon": {
+      "put": {
+        "operationId": "ProjectsController_uploadIcon",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Projects"
+        ]
+      },
+      "get": {
+        "operationId": "ProjectsController_icon",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
     "/api/tickets/{key}/attachments": {
       "get": {
         "operationId": "AttachmentsController_list",
@@ -975,252 +1276,6 @@
         ],
         "tags": [
           "Tickets"
-        ]
-      }
-    },
-    "/api/projects": {
-      "get": {
-        "operationId": "ProjectsController_list",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Project"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Refused",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "tags": [
-          "Projects"
-        ]
-      },
-      "post": {
-        "operationId": "ProjectsController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateProject"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Project"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Refused",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "tags": [
-          "Projects"
-        ]
-      }
-    },
-    "/api/projects/{key}": {
-      "patch": {
-        "operationId": "ProjectsController_update",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateProject"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Project"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Refused",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "tags": [
-          "Projects"
-        ]
-      }
-    },
-    "/api/projects/{key}/icon": {
-      "put": {
-        "operationId": "ProjectsController_uploadIcon",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "file"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Project"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Refused",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "tags": [
-          "Projects"
-        ]
-      },
-      "get": {
-        "operationId": "ProjectsController_icon",
-        "parameters": [
-          {
-            "name": "key",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "image/png": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Refused",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "cookie": []
-          }
-        ],
-        "tags": [
-          "Projects"
         ]
       }
     },
@@ -1592,6 +1647,9 @@
           "revokedAt": {
             "nullable": true,
             "type": "string"
+          },
+          "projectAccess": {
+            "$ref": "#/components/schemas/ProjectAccess"
           }
         },
         "required": [
@@ -1599,7 +1657,8 @@
           "name",
           "role",
           "createdAt",
-          "revokedAt"
+          "revokedAt",
+          "projectAccess"
         ],
         "additionalProperties": false
       },
@@ -1610,6 +1669,25 @@
           "worker"
         ]
       },
+      "ProjectAccess": {
+        "type": "object",
+        "properties": {
+          "allProjects": {
+            "type": "boolean"
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "allProjects",
+          "projects"
+        ],
+        "additionalProperties": false
+      },
       "CreateToken": {
         "type": "object",
         "properties": {
@@ -1618,11 +1696,15 @@
           },
           "role": {
             "$ref": "#/components/schemas/TokenRole"
+          },
+          "projectAccess": {
+            "$ref": "#/components/schemas/ProjectAccess"
           }
         },
         "required": [
           "name",
-          "role"
+          "role",
+          "projectAccess"
         ],
         "additionalProperties": false
       },
@@ -1647,6 +1729,9 @@
             "nullable": true,
             "type": "string"
           },
+          "projectAccess": {
+            "$ref": "#/components/schemas/ProjectAccess"
+          },
           "secret": {
             "type": "string"
           }
@@ -1657,6 +1742,7 @@
           "role",
           "createdAt",
           "revokedAt",
+          "projectAccess",
           "secret"
         ],
         "additionalProperties": false
@@ -2094,6 +2180,166 @@
         ],
         "additionalProperties": false
       },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "color": {
+            "nullable": true,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectColor"
+              },
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              }
+            ]
+          },
+          "icon": {
+            "nullable": true,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectIcon"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "image"
+                ]
+              },
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^lucide:[a-z0-9]+(-[a-z0-9]+)*$"
+              }
+            ]
+          },
+          "iconImage": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "tinted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "url",
+              "tinted"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "archived",
+          "color",
+          "icon",
+          "iconImage"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectColor": {
+        "type": "string",
+        "enum": [
+          "red",
+          "orange",
+          "amber",
+          "green",
+          "teal",
+          "violet",
+          "pink",
+          "gray"
+        ]
+      },
+      "ProjectIcon": {
+        "type": "string",
+        "enum": [
+          "rocket",
+          "bug",
+          "code",
+          "globe",
+          "server",
+          "database",
+          "smartphone",
+          "book",
+          "wrench",
+          "flask",
+          "package",
+          "star"
+        ]
+      },
+      "CreateProject": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "keyPrefix": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "keyPrefix"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateProject": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "color": {
+            "nullable": true,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectColor"
+              },
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              }
+            ]
+          },
+          "icon": {
+            "nullable": true,
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectIcon"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "image"
+                ]
+              },
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^lucide:[a-z0-9]+(-[a-z0-9]+)*$"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateTicket": {
         "type": "object",
         "properties": {
@@ -2269,166 +2515,6 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
-          }
-        },
-        "additionalProperties": false
-      },
-      "Project": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "archived": {
-            "type": "boolean"
-          },
-          "color": {
-            "nullable": true,
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProjectColor"
-              },
-              {
-                "type": "string",
-                "pattern": "^#[0-9a-f]{6}$"
-              }
-            ]
-          },
-          "icon": {
-            "nullable": true,
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProjectIcon"
-              },
-              {
-                "type": "string",
-                "enum": [
-                  "image"
-                ]
-              },
-              {
-                "type": "string",
-                "maxLength": 64,
-                "pattern": "^lucide:[a-z0-9]+(-[a-z0-9]+)*$"
-              }
-            ]
-          },
-          "iconImage": {
-            "nullable": true,
-            "type": "object",
-            "properties": {
-              "url": {
-                "type": "string"
-              },
-              "tinted": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "url",
-              "tinted"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "key",
-          "name",
-          "archived",
-          "color",
-          "icon",
-          "iconImage"
-        ],
-        "additionalProperties": false
-      },
-      "ProjectColor": {
-        "type": "string",
-        "enum": [
-          "red",
-          "orange",
-          "amber",
-          "green",
-          "teal",
-          "violet",
-          "pink",
-          "gray"
-        ]
-      },
-      "ProjectIcon": {
-        "type": "string",
-        "enum": [
-          "rocket",
-          "bug",
-          "code",
-          "globe",
-          "server",
-          "database",
-          "smartphone",
-          "book",
-          "wrench",
-          "flask",
-          "package",
-          "star"
-        ]
-      },
-      "CreateProject": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "keyPrefix": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "keyPrefix"
-        ],
-        "additionalProperties": false
-      },
-      "UpdateProject": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "archived": {
-            "type": "boolean"
-          },
-          "color": {
-            "nullable": true,
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProjectColor"
-              },
-              {
-                "type": "string",
-                "pattern": "^#[0-9a-f]{6}$"
-              }
-            ]
-          },
-          "icon": {
-            "nullable": true,
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ProjectIcon"
-              },
-              {
-                "type": "string",
-                "enum": [
-                  "image"
-                ]
-              },
-              {
-                "type": "string",
-                "maxLength": 64,
-                "pattern": "^lucide:[a-z0-9]+(-[a-z0-9]+)*$"
-              }
-            ]
           }
         },
         "additionalProperties": false

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
 import { requireText } from '../common/validation.js';
@@ -22,14 +22,14 @@ const LOOK = 'color and icon';
 export class ProjectsService {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
-  /** All of the user's projects, archived ones included. */
+  /** All projects the actor has access to, archived ones included. */
   list(actor: Actor): ProjectDto[] {
     return this.listRecords(actor).map(toDto);
   }
 
   listRecords(actor: Actor): ProjectRecord[] {
     return this.selectProjects()
-      .where(eq(projects.userId, actor.userId))
+      .where(visibleTo(actor))
       .orderBy(asc(projects.keyPrefix))
       .all()
       .map(toRecord);
@@ -151,7 +151,7 @@ export class ProjectsService {
 
   findRecord(actor: Actor, key: string): ProjectRecord {
     const row = this.selectProjects()
-      .where(and(eq(projects.keyPrefix, key.toUpperCase()), eq(projects.userId, actor.userId)))
+      .where(and(eq(projects.keyPrefix, key.toUpperCase()), visibleTo(actor)))
       .get();
     if (!row) {
       throw new DomainError('not_found', `There is no project ${key}. See list_projects.`);
@@ -205,6 +205,17 @@ export class ProjectsService {
 interface ProjectRow {
   project: typeof projects.$inferSelect;
   image: { tinted: boolean; updatedAt: string } | null;
+}
+
+/**
+ * The security boundary between projects: every look-up of a project for an actor goes through it,
+ * and tickets and what hangs on them are reached through their project.
+ */
+function visibleTo({ userId, projectAccess }: Actor) {
+  return and(
+    eq(projects.userId, userId),
+    projectAccess === 'all' ? undefined : inArray(projects.id, [...projectAccess]),
+  );
 }
 
 /** Unlike other changes to projects, not even the orchestrator may do this. */

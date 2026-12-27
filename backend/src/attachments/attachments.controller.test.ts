@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { logInToApp, startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, logInToApp, startTestApp, type TestApp } from '../testApp.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { TicketViewsService } from '../ticket-views/ticket-views.service.js';
 import { TicketsService } from '../tickets/tickets.service.js';
@@ -27,7 +27,7 @@ async function start(allowImport = false) {
 function tokenHeader(role: 'orchestrator' | 'worker') {
   const tokens = test.app.get(TokensService);
 
-  return `Bearer ${tokens.create(test.user, { name: `${role} agent`, role }).secret}`;
+  return `Bearer ${tokens.create(test.user, { name: `${role} agent`, role, projectAccess: ALL_PROJECTS }).secret}`;
 }
 
 const http = () => request(test.app.getHttpServer());

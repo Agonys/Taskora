@@ -51,8 +51,11 @@ export class RelationsService {
     );
   }
 
-  /** The caller has checked that the actor may see the ticket. */
-  listForTicket(ticketId: number): RelationDto[] {
+  /**
+   * Leaves out links to tickets the actor has no access to. The caller has checked that the actor
+   * may see this one.
+   */
+  listForTicket(actor: Actor, ticketId: number): RelationDto[] {
     const rows = this.database
       .select()
       .from(relations)
@@ -61,7 +64,7 @@ export class RelationsService {
       .all();
     const otherId = (row: Link) =>
       row.fromTicketId === ticketId ? row.toTicketId : row.fromTicketId;
-    const others = this.ticketsService.findByIds(rows.map(otherId));
+    const others = this.ticketsService.findByIds(actor, rows.map(otherId));
     const byId = new Map(others.map((ticket) => [ticket.id, ticket]));
 
     return rows.flatMap((row) => {
@@ -79,16 +82,19 @@ export class RelationsService {
   }
 
   /**
-   * The parent of each of these tickets that has one outside the trash, by the child's id. The
-   * caller has checked that the actor may see the tickets.
+   * The parent of each of these tickets that has one outside the trash and within the actor's
+   * access, by the child's id. The caller has checked that the actor may see the tickets.
    */
-  findParents(ticketIds: number[]): Map<number, ParentDto> {
+  findParents(actor: Actor, ticketIds: number[]): Map<number, ParentDto> {
     const links = this.database
       .select()
       .from(relations)
       .where(and(eq(relations.type, 'parent'), inArray(relations.toTicketId, ticketIds)))
       .all();
-    const parents = this.ticketsService.findByIds(links.map((link) => link.fromTicketId));
+    const parents = this.ticketsService.findByIds(
+      actor,
+      links.map((link) => link.fromTicketId),
+    );
     const byId = new Map(parents.map((ticket) => [ticket.id, ticket]));
 
     return new Map(
@@ -103,17 +109,20 @@ export class RelationsService {
 
   /**
    * The keys of the unfinished tickets that block each of these, by the blocked ticket's id. Done,
-   * canceled and trashed tickets block nothing. The caller has checked that the actor may see the
-   * tickets.
+   * canceled and trashed tickets block nothing, and those outside the actor's access aren't named.
+   * The caller has checked that the actor may see the tickets.
    */
-  findOpenBlockers(ticketIds: number[]): Map<number, string[]> {
+  findOpenBlockers(actor: Actor, ticketIds: number[]): Map<number, string[]> {
     const links = this.database
       .select()
       .from(relations)
       .where(and(eq(relations.type, 'blocks'), inArray(relations.toTicketId, ticketIds)))
       .orderBy(asc(relations.id))
       .all();
-    const blockers = this.ticketsService.findByIds(links.map((link) => link.fromTicketId));
+    const blockers = this.ticketsService.findByIds(
+      actor,
+      links.map((link) => link.fromTicketId),
+    );
     const byId = new Map(blockers.map((ticket) => [ticket.id, ticket]));
     const found = new Map<number, string[]>();
 
@@ -137,7 +146,7 @@ export class RelationsService {
 
     const link = toLink(source, target, type);
     if (this.find(link)) return;
-    if (type === 'parent') this.checkHasNoParent(target);
+    if (type === 'parent') this.checkHasNoParent(actor, target);
     if (type !== 'related' && this.reaches(target.id, source.id, type)) {
       throw new DomainError(
         'conflict',
@@ -177,9 +186,19 @@ export class RelationsService {
       .get();
   }
 
-  private checkHasNoParent(ticket: TicketRecord): void {
-    const parent = this.listForTicket(ticket.id).find((relation) => relation.kind === 'parent');
-    if (!parent) return;
+  private checkHasNoParent(actor: Actor, ticket: TicketRecord): void {
+    const link = this.database
+      .select()
+      .from(relations)
+      .where(and(eq(relations.type, 'parent'), eq(relations.toTicketId, ticket.id)))
+      .get();
+    if (!link) return;
+
+    const [parent] = this.ticketsService.findByIds(actor, [link.fromTicketId]);
+    // Says nothing about a parent the actor has no access to.
+    if (!parent) {
+      throw new DomainError('conflict', `${ticket.key} can't be given a parent. Ask the user.`);
+    }
 
     throw new DomainError(
       'conflict',

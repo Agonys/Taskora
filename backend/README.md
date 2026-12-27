@@ -50,8 +50,9 @@ the API, run `pnpm generate` there.
 ## Connect an agent
 
 The MCP endpoint is `http://127.0.0.1:3000/mcp`, over Streamable HTTP. Every request needs a token,
-which sets the agent's role and signs what it writes. Create one per agent and role in the web page,
-and never hand a worker the orchestrator's.
+which sets the agent's role and projects and signs what it writes. Create one per agent and role in
+the web page, and never hand a worker the orchestrator's. See
+[project access](../docs/spec.md#project-access).
 
 For Claude Code, run this in the project the agent works in:
 
@@ -80,7 +81,7 @@ curl -sS --fail -H 'Authorization: Bearer <temporary token>' \
 ```
 
 The temporary token only uploads and downloads the files of that one ticket. It acts with the role
-and name of the agent that asked for it, lasts 10 minutes, and stops working when that agent's token
+name and project access of the agent that asked for it, lasts 10 minutes, and stops working when that agent's token
 is revoked or the server restarts. An agent's own token works on the attachment routes too, for
 scripts.
 
@@ -119,5 +120,9 @@ a folder's `*.module.ts`, `*.service.ts` and `*.dto.ts`, and rejects import cycl
 comments, history, waiting filter); it is what `get_ticket` and `list_tickets` should call. Changes go to
 `tickets`, `comments` and `relations`. `auth` holds the web page's login, and `http` what applies
 to every request.
+
+Project access is enforced in `ProjectsService`: its look-ups take the `Actor` and find only the
+projects in `actor.projectAccess`. Reach projects and tickets through them. What reads by ticket id,
+such as relations and history, has to leave out the other side of a link itself.
 
 Tests start the whole app on a temporary database with `src/testApp.ts`.

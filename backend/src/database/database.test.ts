@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDatabase } from './database.js';
-import { migrateDatabase } from './migrate.js';
+import { MIGRATIONS_FOLDER, migrateDatabase } from './migrate.js';
 
 let folder: string;
 
@@ -52,6 +52,30 @@ describe('migrateDatabase', () => {
     expect(() => {
       migrateDatabase(database);
     }).not.toThrow();
+    database.$client.close();
+  });
+
+  it('leaves tokens made before project access with all projects', () => {
+    const database = openDatabase(join(folder, 'taskora.db'));
+    const before = join(folder, 'before');
+    cpSync(MIGRATIONS_FOLDER, before, { recursive: true });
+    const journalPath = join(before, 'meta/_journal.json');
+    const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as { entries: { tag: string }[] };
+    const added = journal.entries.findIndex(({ tag }) => tag === '0006_token_project_access');
+    writeFileSync(
+      journalPath,
+      JSON.stringify({ ...journal, entries: journal.entries.slice(0, added) }),
+    );
+    migrateDatabase(database, before);
+    database.run(sql`insert into users (name, password_hash, created_at) values ('a', 'x', 'x')`);
+    database.run(
+      sql`insert into tokens (user_id, name, role, token_hash, created_at)
+          values (1, 'old', 'worker', 'x', 'x')`,
+    );
+
+    migrateDatabase(database);
+
+    expect(database.all(sql`select all_projects from tokens`)).toEqual([{ all_projects: 1 }]);
     database.$client.close();
   });
 

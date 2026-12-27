@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { ActivityDto } from '../activity/activity.dto.js';
 import { ActivityService } from '../activity/activity.service.js';
 import { AttachmentsService } from '../attachments/attachments.service.js';
 import { CommentsService } from '../comments/comments.service.js';
@@ -36,7 +37,9 @@ export class TicketViewsService {
   list(actor: Actor, input: ListTicketsDto): ListedTicketDto[] {
     const { limit = DEFAULT_TICKET_LIMIT } = input;
 
-    return this.withParents(this.find(actor, { ...input, limit })).map(({ ticket }) => ticket);
+    const found = this.find(actor, { ...input, limit });
+
+    return this.withParents(actor, found).map(({ ticket }) => ticket);
   }
 
   /** One page of the list, with what blocks each ticket and where the next page starts. */
@@ -46,10 +49,13 @@ export class TicketViewsService {
     // Whether a ticket follows the page tells whether there is a next one.
     const following = { ...input, limit: 1, offset: offset + limit };
     const more = page.length === limit && this.find(actor, following).length > 0;
-    const blockers = this.relationsService.findOpenBlockers(page.map((ticket) => ticket.id));
+    const blockers = this.relationsService.findOpenBlockers(
+      actor,
+      page.map((ticket) => ticket.id),
+    );
 
     return {
-      tickets: this.withParents(page).map(({ id, ticket }) => ({
+      tickets: this.withParents(actor, page).map(({ id, ticket }) => ({
         ...ticket,
         blockedBy: blockers.get(id) ?? [],
       })),
@@ -73,8 +79,14 @@ export class TicketViewsService {
     });
   }
 
-  private withParents(found: TicketRecord[]): { id: number; ticket: ListedTicketDto }[] {
-    const parents = this.relationsService.findParents(found.map((ticket) => ticket.id));
+  private withParents(
+    actor: Actor,
+    found: TicketRecord[],
+  ): { id: number; ticket: ListedTicketDto }[] {
+    const parents = this.relationsService.findParents(
+      actor,
+      found.map((ticket) => ticket.id),
+    );
 
     return found.map((ticket) => ({
       id: ticket.id,
@@ -95,15 +107,33 @@ export class TicketViewsService {
     const { id } = this.ticketsService.findRecord(actor, key);
     const detail: TicketDetailDto = {
       ...this.ticketsService.get(actor, key),
-      relations: this.relationsService.listForTicket(id),
+      relations: this.relationsService.listForTicket(actor, id),
       attachments: this.attachmentsService.listForTicket(id),
     };
     if (include.comments) {
       detail.comments = this.commentsService.listForTicket(id);
       detail.commentsInTotal = this.commentsService.countInTotal(id);
     }
-    if (include.history) detail.history = this.activityService.listForTicket(id);
+    if (include.history) detail.history = this.history(actor, id);
 
     return detail;
   }
+
+  /** Without the links to and from projects the actor has no access to, which name their keys. */
+  private history(actor: Actor, ticketId: number): ActivityDto[] {
+    const visible = new Set(this.projectsService.list(actor).map((project) => project.key));
+
+    return this.activityService.listForTicket(ticketId).filter((entry) => {
+      if (entry.field !== 'relation') return true;
+
+      return visible.has(linkedProjectKey(entry));
+    });
+  }
+}
+
+/** A link's history reads like `blocks BIL-2`, as its old or new value. */
+function linkedProjectKey({ oldValue, newValue }: ActivityDto): string {
+  const [, ticketKey = ''] = (newValue ?? oldValue ?? '').split(' ');
+
+  return ticketKey.slice(0, ticketKey.lastIndexOf('-'));
 }

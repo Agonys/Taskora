@@ -1,7 +1,7 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TokensService } from '../tokens/tokens.service.js';
-import { logInToApp, startTestApp, type TestApp } from '../testApp.js';
+import { ALL_PROJECTS, logInToApp, startTestApp, type TestApp } from '../testApp.js';
 
 const TOO_LARGE =
   'The request is too large: the limit is 100 KB for the whole request. ' +
@@ -33,7 +33,11 @@ describe('a request over the size limit', () => {
     await test.app.listen(0, '127.0.0.1');
     const url = new URL('/mcp', await test.app.getUrl());
     const tokens = test.app.get(TokensService);
-    const { secret } = tokens.create(test.user, { name: 'agent', role: 'worker' });
+    const { secret } = tokens.create(test.user, {
+      name: 'agent',
+      role: 'worker',
+      projectAccess: ALL_PROJECTS,
+    });
     const client = new Client({ name: 'test', version: '1.0.0' });
     await client.connect(
       new StreamableHTTPClientTransport(url, {
