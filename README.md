@@ -1,16 +1,24 @@
-<img src="assets/logo.svg" width="64" height="64" alt="Taskora logo">
+<div align="center">
 
-# Taskora
+<img src="assets/logo.svg" width="120" height="120" alt="Taskora logo">
 
-A small, self-hosted ticket board that AI agents run through MCP, with a web page where you watch
-and steer.
+<h1>Taskora</h1>
+
+**A small, self-hosted ticket board that AI agents run through MCP, while you watch and steer.**
+
+[![Self-host with Docker](https://img.shields.io/badge/Self--host-Docker-38bdf8?style=for-the-badge&logo=docker&logoColor=white)](#self-hosting)
+[![Connect an agent over MCP](https://img.shields.io/badge/Connect_an_agent-MCP-3f3f46?style=for-the-badge)](#connect-an-agent-mcp)
+
+[Running](docs/running.md) · [Spec](docs/spec.md) · [Contributing](#contributing) · [License](#license)
+
+![A project's board, with a column per status](assets/screenshots/board.png)
+
+</div>
 
 Agents working on your code need somewhere to keep the plan: what is to be done, what is in
 progress, what was checked, and what they need to ask you. Taskora is that place. Agents create,
 read and update tickets through MCP, you see the same tickets on a board, and it all stays on your
 own computer, in one SQLite database. One install serves several projects.
-
-![A project's board, with a column per status](assets/screenshots/board.png)
 
 ## Features
 
