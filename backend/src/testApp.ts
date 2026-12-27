@@ -24,8 +24,10 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-/** The whole app on its own migrated database file, with one actor per role. */
-export async function startTestApp({ allowImport = false } = {}): Promise<TestApp> {
+export type NewInstall = Pick<TestApp, 'app' | 'config' | 'close'>;
+
+/** The whole app on its own migrated database file, with no user yet. */
+export async function startNewInstall({ allowImport = false } = {}): Promise<NewInstall> {
   const folder = mkdtempSync(join(tmpdir(), 'taskora-test-'));
   const config: Config = {
     databasePath: join(folder, 'taskora.db'),
@@ -33,15 +35,28 @@ export async function startTestApp({ allowImport = false } = {}): Promise<TestAp
     port: 0,
     webRoot: join(folder, 'web'),
     allowImport,
-    defaultUser: { name: 'admin', password: TEST_PASSWORD },
+    defaultUserName: 'admin',
   };
   const database = openDatabase(config.databasePath);
   migrateDatabase(database);
   database.$client.close();
 
   const app = await startApp(config);
-  const user = await app.get(UsersService).logIn({ name: 'admin', password: TEST_PASSWORD });
-  if (!user) throw new Error('The default user was not created.');
+
+  return {
+    app,
+    config,
+    close: async () => {
+      await app.close();
+      rmSync(folder, { recursive: true, force: true });
+    },
+  };
+}
+
+/** A set up app, with one actor per role. */
+export async function startTestApp({ allowImport = false } = {}): Promise<TestApp> {
+  const { app, config, close } = await startNewInstall({ allowImport });
+  const user = await app.get(UsersService).setUp({ password: TEST_PASSWORD });
 
   const createActor = (role: TokenRole): Actor => {
     const tokens = app.get(TokensService);
@@ -57,10 +72,7 @@ export async function startTestApp({ allowImport = false } = {}): Promise<TestAp
     user,
     orchestrator: createActor('orchestrator'),
     worker: createActor('worker'),
-    close: async () => {
-      await app.close();
-      rmSync(folder, { recursive: true, force: true });
-    },
+    close,
   };
 }
 

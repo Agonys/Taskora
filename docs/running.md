@@ -20,16 +20,32 @@ Then:
 
 ```sh
 git clone <repository> taskora && cd taskora
-cp .env.example .env        # then set DEFAULT_USER_PASSWORD
 docker compose up -d --build
 ```
 
-Open <http://localhost:2137> and log in as `admin`. The container restarts with the computer, unless
-you stopped it yourself. `TASKORA_PORT` in `.env` changes the port; run `docker compose up -d`
-after changing `.env`.
+Open <http://localhost:2137> and choose a password: whoever opens the page first sets it. The login
+name is `admin`. The container restarts with the computer, unless you stopped it yourself.
+
+No settings are needed. To change some, copy `.env.example` to `.env`, edit it and run
+`docker compose up -d`: `TASKORA_PORT` changes the port, and `DEFAULT_USER_NAME` the login name,
+which only counts before the password is created.
 
 Agents connect to `http://127.0.0.1:2137/mcp`; see
 [Connect an agent](../backend/README.md#connect-an-agent).
+
+## Forgotten password
+
+With the container running, on the computer that hosts it:
+
+```sh
+docker compose exec taskora node dist/auth/resetPassword.cli.js
+```
+
+It asks for the new password twice, without showing it, and logs out all browsers. Projects, tickets
+and agent tokens stay. Anyone who can run commands in the container can do this, so there is no such
+link in the web page.
+
+In development, stop the dev server and run `pnpm --filter @taskora/backend reset-password`.
 
 ## Update
 
@@ -131,6 +147,6 @@ names the container, image and volume), port and backup folder, and repeat them 
 
 ```sh
 mkdir -p /tmp/taskora-try
-TASKORA_PORT=2222 TASKORA_BACKUP_DIR=/tmp/taskora-try DEFAULT_USER_PASSWORD=try \
+TASKORA_PORT=2222 TASKORA_BACKUP_DIR=/tmp/taskora-try \
   docker compose -p taskora-try up -d --build
 ```

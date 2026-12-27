@@ -1,6 +1,7 @@
 import { type DynamicModule, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { type Database, openDatabase } from './database.js';
 
+export { openDatabase };
 export type { Database };
 
 /** Injection token for the Drizzle database. */

@@ -1,5 +1,6 @@
 import LoginForm from './LoginForm.svelte';
+import SetupForm from './SetupForm.svelte';
 import UserMenu from './UserMenu.svelte';
 
-export { loadUser } from './session.ts';
-export { LoginForm, UserMenu };
+export { loadSetupState, loadUser } from './session.ts';
+export { LoginForm, SetupForm, UserMenu };

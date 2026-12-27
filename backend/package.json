@@ -9,6 +9,7 @@
     "start": "node --env-file-if-exists=.env dist/main.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "nest build && node --env-file-if-exists=.env dist/database/migrate.cli.js",
+    "reset-password": "nest build && node --env-file-if-exists=.env dist/auth/resetPassword.cli.js",
     "format": "prettier --write .",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",

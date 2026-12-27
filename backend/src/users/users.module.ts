@@ -1,13 +1,12 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import type { DefaultUser } from './users.dto.js';
-import { DEFAULT_USER, UsersService } from './users.service.js';
+import { DEFAULT_USER_NAME, UsersService } from './users.service.js';
 
 @Module({})
 export class UsersModule {
-  static register(defaultUser: DefaultUser): DynamicModule {
+  static register(defaultUserName: string): DynamicModule {
     return {
       module: UsersModule,
-      providers: [{ provide: DEFAULT_USER, useValue: defaultUser }, UsersService],
+      providers: [{ provide: DEFAULT_USER_NAME, useValue: defaultUserName }, UsersService],
       exports: [UsersService],
     };
   }

@@ -2,7 +2,10 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import { LoginForm } from '#lib/features/auth/index.ts';
+  import { LoginForm, SetupForm } from '#lib/features/auth/index.ts';
+  import type { PageProps } from './$types';
+
+  const { data }: PageProps = $props();
 
   // Back to where the visitor was headed, but never to another site.
   function continueToApp() {
@@ -14,4 +17,8 @@
   }
 </script>
 
-<LoginForm onLogin={continueToApp} />
+{#if data.setup.needed}
+  <SetupForm userName={data.setup.userName} onSetUp={continueToApp} />
+{:else}
+  <LoginForm onLogin={continueToApp} />
+{/if}

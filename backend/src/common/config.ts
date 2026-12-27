@@ -8,7 +8,8 @@ export interface Config {
   webRoot: string;
   /** Offers the orchestrator the MCP import tools, to port tickets from another tracker. */
   allowImport: boolean;
-  defaultUser: { name: string; password: string | undefined };
+  /** The login name the first visit creates. */
+  defaultUserName: string;
 }
 
 const DEFAULT_HOST = '127.0.0.1';
@@ -30,10 +31,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     webRoot: env['WEB_ROOT'] || DEFAULT_WEB_ROOT,
     // Only this exact value, so that a typo leaves it off.
     allowImport: env['ALLOW_IMPORT'] === 'true',
-    defaultUser: {
-      name: env['DEFAULT_USER_NAME'] || DEFAULT_USER_NAME,
-      password: env['DEFAULT_USER_PASSWORD'] || undefined,
-    },
+    defaultUserName: env['DEFAULT_USER_NAME'] || DEFAULT_USER_NAME,
   };
 }
 

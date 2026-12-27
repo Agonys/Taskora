@@ -1,4 +1,4 @@
-# The copy in daily use. See docs/running.md. Settings go in `.env` beside this file.
+# The copy in daily use. See docs/running.md. Optional settings go in `.env` beside this file.
 name: taskora
 
 services:
@@ -12,7 +12,6 @@ services:
       - '127.0.0.1:${TASKORA_PORT:-2137}:3000'
     environment:
       DEFAULT_USER_NAME: ${DEFAULT_USER_NAME:-admin}
-      DEFAULT_USER_PASSWORD: ${DEFAULT_USER_PASSWORD:-}
       ALLOW_IMPORT: ${ALLOW_IMPORT:-false}
     volumes:
       - data:/data

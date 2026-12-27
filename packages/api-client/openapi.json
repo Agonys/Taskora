@@ -143,6 +143,86 @@
         ]
       }
     },
+    "/api/auth/setup": {
+      "get": {
+        "operationId": "AuthController_setupState",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupState"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      },
+      "post": {
+        "operationId": "AuthController_setUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Setup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/auth/login": {
       "post": {
         "operationId": "AuthController_logIn",
@@ -1581,18 +1661,30 @@
         ],
         "additionalProperties": false
       },
-      "Login": {
+      "SetupState": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string"
+          "needed": {
+            "type": "boolean"
           },
+          "userName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "needed",
+          "userName"
+        ],
+        "additionalProperties": false
+      },
+      "Setup": {
+        "type": "object",
+        "properties": {
           "password": {
             "type": "string"
           }
         },
         "required": [
-          "name",
           "password"
         ],
         "additionalProperties": false
@@ -1612,6 +1704,22 @@
         "required": [
           "id",
           "name"
+        ],
+        "additionalProperties": false
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "password"
         ],
         "additionalProperties": false
       },

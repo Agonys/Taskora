@@ -3,9 +3,21 @@ import { ApiNoContentResponse, ApiOkResponse } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { Actor } from '../common/actor.js';
 import { ApiController, type ApiRequest, CurrentActor, Public } from '../common/apiController.js';
-import type { ChangePasswordDto, LoginDto, UserDto } from '../users/users.dto.js';
+import type {
+  ChangePasswordDto,
+  LoginDto,
+  SetupDto,
+  SetupStateDto,
+  UserDto,
+} from '../users/users.dto.js';
 import { UsersService } from '../users/users.service.js';
-import { changePasswordSchema, loginSchema, userSchema } from './auth.api.dto.js';
+import {
+  changePasswordSchema,
+  loginSchema,
+  setupSchema,
+  setupStateSchema,
+  userSchema,
+} from './auth.api.dto.js';
 import { AuthService } from './auth.service.js';
 import { clearSessionCookie, setSessionCookie } from './sessionCookie.js';
 
@@ -15,6 +27,28 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
   ) {}
+
+  @Public()
+  @Get('setup')
+  @ApiOkResponse({ standardSchema: setupStateSchema })
+  setupState(): SetupStateDto {
+    return this.usersService.getSetupState();
+  }
+
+  /** Open to anyone, but only until a password exists. */
+  @Public()
+  @Post('setup')
+  @HttpCode(200)
+  @ApiOkResponse({ standardSchema: userSchema })
+  async setUp(
+    @Body({ schema: setupSchema }) body: SetupDto,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<UserDto> {
+    const { secret, user } = await this.authService.setUp(body);
+    setSessionCookie(response, secret);
+
+    return user;
+  }
 
   @Public()
   @Post('login')

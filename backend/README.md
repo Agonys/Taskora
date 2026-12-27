@@ -13,7 +13,7 @@ In a fresh clone, and after switching branches, run this at the repository's roo
 pnpm setup-branch
 ```
 
-It installs the packages as locked, creates `backend/.env` with a random login password if there is
+It installs the packages as locked, creates `backend/.env` from the example if there is
 none, and applies pending migrations to the database named there (by default
 `backend/data/taskora.db`). It can be run again at any time. Stop the dev servers first.
 
@@ -35,12 +35,17 @@ can be queried. The web page is served from `frontend/build`, or the folder in `
 `packages/api-client` holds the OpenAPI document and the types generated from it. After changing
 the API, run `pnpm generate` there.
 
-- Everything under `/api` except login and health needs the session cookie from
+- Everything under `/api` except setup, login and health needs the session cookie from
   `POST /api/auth/login`, which lasts 30 days. The attachment routes also take an agent's token, or a [temporary one](#attached-files).
 - The server answers only when called as `localhost`, `127.0.0.1` or `[::1]`, and refuses a request
   whose `Origin` is another address. A dev server that proxies `/api` must keep the `Host` header:
   in Vite write `'/api': { target: 'http://127.0.0.1:3000' }`, not the string shorthand, which
   changes it.
+
+- While there is no user, `POST /api/auth/setup` creates it with the given password and logs in.
+  Afterwards it is refused.
+- For a forgotten password, stop the dev server and run `pnpm reset-password`. It asks for a new one
+  and logs out all browsers.
 
 ## Connect an agent
 

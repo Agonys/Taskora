@@ -1,9 +1,23 @@
 import { z } from 'zod';
-import type { ChangePasswordDto, LoginDto, UserDto } from '../users/users.dto.js';
+import type {
+  ChangePasswordDto,
+  LoginDto,
+  SetupDto,
+  SetupStateDto,
+  UserDto,
+} from '../users/users.dto.js';
 
 export const loginSchema = z
   .strictObject({ name: z.string(), password: z.string() })
   .meta({ id: 'Login' }) satisfies z.ZodType<LoginDto>;
+
+export const setupSchema = z
+  .strictObject({ password: z.string() })
+  .meta({ id: 'Setup' }) satisfies z.ZodType<SetupDto>;
+
+export const setupStateSchema = z
+  .strictObject({ needed: z.boolean(), userName: z.string() })
+  .meta({ id: 'SetupState' }) satisfies z.ZodType<SetupStateDto>;
 
 export const changePasswordSchema = z
   .strictObject({ currentPassword: z.string(), newPassword: z.string() })

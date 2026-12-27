@@ -76,15 +76,18 @@ You need Docker with Compose, and git.
 
 ```sh
 git clone https://github.com/Agonys/Taskora.git taskora && cd taskora
-cp .env.example .env        # then set DEFAULT_USER_PASSWORD
 docker compose up -d --build
 ```
 
-Open <http://localhost:2137> and log in as `admin`. You can change the password there.
+Open <http://localhost:2137> and choose a password. Do it right away: whoever opens the page first
+sets it. The login name is `admin`, and you can change the password later in the web page.
 
 - It listens on `localhost` only, and has no HTTPS or multi-user sign-up: don't expose it to a
   network as it is.
-- The port and the first user are set in `.env`.
+- Forgot the password? Run `docker compose exec taskora node dist/auth/resetPassword.cli.js`
+  (see [Running Taskora](docs/running.md#forgotten-password)).
+- No settings are needed. To change the port or the login name, copy `.env.example` to `.env`
+  before the first start.
 - Backups go to `backups/` in the clone. The app runs as user 1000, which must be able to write
   there.
 - The data is in a Docker volume. `docker compose down -v` deletes it.
@@ -103,7 +106,7 @@ pnpm --filter @taskora/backend dev     # in one terminal
 pnpm --filter @taskora/frontend dev    # in another
 ```
 
-The login is `admin`, with the password written to `backend/.env`.
+The first visit asks for a password; the login name is `admin`.
 
 - Read the [spec](docs/spec.md) (what to build) and the [conventions](CONVENTIONS.md) (how the
   code is written). The [backend README](backend/README.md) covers tests and migrations.

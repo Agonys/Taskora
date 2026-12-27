@@ -9,7 +9,7 @@ describe('loadConfig', () => {
       port: 3000,
       webRoot: expect.stringMatching(/frontend\/build$/) as string,
       allowImport: false,
-      defaultUser: { name: 'admin', password: undefined },
+      defaultUserName: 'admin',
     });
   });
 

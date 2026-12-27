@@ -3,7 +3,7 @@ import { and, eq, gt, lte, ne } from 'drizzle-orm';
 import type { Actor } from '../common/actor.js';
 import { createSecret, hashSecret } from '../common/secrets.js';
 import { DATABASE, type Database } from '../database/database.module.js';
-import type { ChangePasswordDto, LoginDto, UserDto } from '../users/users.dto.js';
+import type { ChangePasswordDto, LoginDto, SetupDto, UserDto } from '../users/users.dto.js';
 import { UsersService } from '../users/users.service.js';
 import { sessions } from './auth.schema.js';
 
@@ -38,6 +38,15 @@ export class AuthService {
     const actor = await this.usersService.logIn(input);
     if (!actor) throw new UnauthorizedException('The name or password is wrong.');
 
+    return this.startSession(actor);
+  }
+
+  /** Sets the first password and logs in with it. */
+  async setUp(input: SetupDto): Promise<NewSession> {
+    return this.startSession(await this.usersService.setUp(input));
+  }
+
+  private startSession(actor: Actor): NewSession {
     const now = Date.now();
     const secret = createSecret();
     this.database
@@ -80,6 +89,14 @@ export class AuthService {
     if (renewed) this.renew(session.id, now);
 
     return { actor, renewed };
+  }
+
+  /** Logs out everywhere. See `UsersService.resetPassword` for who may call it. */
+  async resetPassword(newPassword: string): Promise<UserDto> {
+    const user = await this.usersService.resetPassword(newPassword);
+    this.database.delete(sessions).where(eq(sessions.userId, user.id)).run();
+
+    return user;
   }
 
   private renew(sessionId: number, now: number): void {

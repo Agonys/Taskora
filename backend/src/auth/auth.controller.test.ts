@@ -2,9 +2,17 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { createOpenApiDocument } from '../openapi.js';
-import { logInToApp, startTestApp, TEST_PASSWORD, type TestApp } from '../testApp.js';
+import {
+  logInToApp,
+  type NewInstall,
+  startNewInstall,
+  startTestApp,
+  TEST_PASSWORD,
+  type TestApp,
+} from '../testApp.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { sessions } from './auth.schema.js';
+import { AuthService } from './auth.service.js';
 
 let test: TestApp;
 
@@ -56,10 +64,72 @@ describe('logging in', () => {
   });
 });
 
+describe('the first visit', () => {
+  let install: NewInstall;
+
+  beforeEach(async () => {
+    install = await startNewInstall();
+  });
+
+  afterEach(async () => {
+    await install.close();
+  });
+
+  const visit = () => request.agent(install.app.getHttpServer());
+  const setUp = (password: string) => visit().post('/api/auth/setup').send({ password });
+
+  it('sets the password and logs in', async () => {
+    const web = visit();
+    await web.get('/api/auth/setup').expect(200, { needed: true, userName: 'admin' });
+
+    await web.post('/api/auth/setup').send({ password: 'chosen' }).expect(200);
+
+    await web.get('/api/auth/me').expect(200);
+    await web.get('/api/auth/setup').expect(200, { needed: false, userName: 'admin' });
+    await visit().post('/api/auth/login').send({ name: 'admin', password: 'chosen' }).expect(200);
+  });
+
+  it('works only once', async () => {
+    await setUp('chosen').expect(200);
+
+    const response = await setUp('other').expect(409);
+
+    expect(response.get('Set-Cookie')).toBeUndefined();
+  });
+
+  it('logs in only one of two simultaneous requests', async () => {
+    const responses = await Promise.all([setUp('first'), setUp('second')]);
+
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect(responses.filter((response) => response.get('Set-Cookie'))).toHaveLength(1);
+  });
+
+  it('refuses an empty or missing password', async () => {
+    await setUp('').expect(400);
+    await visit().post('/api/auth/setup').send({}).expect(400);
+  });
+
+  it('refuses another website', async () => {
+    await setUp('chosen').set('Origin', 'https://example.com').expect(403);
+
+    await visit().get('/api/auth/setup').expect(200, { needed: true, userName: 'admin' });
+  });
+
+  it('gives agents no access before it', async () => {
+    await visit().get('/api/tickets/BIL-1/attachments').auth('any', { type: 'bearer' }).expect(401);
+    await visit().post('/mcp').auth('any', { type: 'bearer' }).send({}).expect(401);
+  });
+});
+
 describe('the session', () => {
   it('is needed for every route except login and health', async () => {
     const { paths } = createOpenApiDocument(test.app);
-    const open = ['post /api/auth/login', 'get /api/health'];
+    const open = [
+      'get /api/auth/setup',
+      'post /api/auth/setup',
+      'post /api/auth/login',
+      'get /api/health',
+    ];
     const methods = ['get', 'post', 'put', 'patch', 'delete'] as const;
     const routes = Object.entries(paths).flatMap(([path, operations]) =>
       methods.filter((method) => method in operations).map((method) => ({ method, path })),
@@ -208,6 +278,20 @@ describe('using the session', () => {
 
     // The browser keeps the last one.
     expect(response.get('Set-Cookie')?.at(-1)).toMatch(/^taskora_session=;/);
+  });
+});
+
+describe('a password reset', () => {
+  it('ends every web session and keeps the agent tokens', async () => {
+    const web = await logInToApp(test.app);
+    const tokens = test.app.get(TokensService);
+    const { secret } = tokens.create(test.user, { name: 'Claude', role: 'worker' });
+
+    await test.app.get(AuthService).resetPassword('new password');
+
+    await web.get('/api/auth/me').expect(401);
+    await logIn('new password').expect(200);
+    expect(tokens.authenticate(secret)).not.toBeNull();
   });
 });
 

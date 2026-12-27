@@ -9,6 +9,15 @@ export async function loadUser(): Promise<Schemas['User'] | null> {
   return data;
 }
 
+export async function loadSetupState(): Promise<Schemas['SetupState']> {
+  return unwrap(api.GET('/api/auth/setup'));
+}
+
+/** Sets the first password, which also logs in. */
+export async function setUp(setup: Schemas['Setup']): Promise<void> {
+  await unwrap(api.POST('/api/auth/setup', { body: setup }));
+}
+
 export async function logIn(credentials: Schemas['Login']): Promise<void> {
   await unwrap(api.POST('/api/auth/login', { body: credentials }));
 }

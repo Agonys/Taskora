@@ -9,7 +9,7 @@ const [file] = process.argv.slice(2);
 if (!file) throw new Error('Usage: node openapi.cli.js <file>');
 
 Logger.overrideLogger(['error']);
-// The app is created but not started, so no user is made and nothing listens.
+// The app is created but not started, so nothing listens.
 const app = await NestFactory.create(
   AppModule.register({
     databasePath: ':memory:',
@@ -17,7 +17,7 @@ const app = await NestFactory.create(
     port: 0,
     webRoot: '',
     allowImport: false,
-    defaultUser: { name: 'admin', password: undefined },
+    defaultUserName: 'admin',
   }),
 );
 writeFileSync(file, `${JSON.stringify(createOpenApiDocument(app), null, 2)}\n`);

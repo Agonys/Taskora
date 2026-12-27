@@ -1,39 +1,37 @@
-import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 import { type Actor, requireUser } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { hashPassword, verifyPassword } from './passwords.js';
-import type { ChangePasswordDto, DefaultUser, LoginDto, UserDto } from './users.dto.js';
+import type { ChangePasswordDto, LoginDto, SetupDto, SetupStateDto, UserDto } from './users.dto.js';
 import { users } from './users.schema.js';
 
-/** Injection token for the configured default user. */
-export const DEFAULT_USER = Symbol('DEFAULT_USER');
+/** Injection token for the configured login name of the default user. */
+export const DEFAULT_USER_NAME = Symbol('DEFAULT_USER_NAME');
 
 @Injectable()
-export class UsersService implements OnModuleInit {
+export class UsersService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
-    @Inject(DEFAULT_USER) private readonly defaultUser: DefaultUser,
+    @Inject(DEFAULT_USER_NAME) private readonly defaultUserName: string,
   ) {}
 
-  /** Creates the default user on the first start. Needs a migrated database. */
-  async onModuleInit(): Promise<void> {
-    if (this.database.select({ id: users.id }).from(users).get()) return;
+  getSetupState(): SetupStateDto {
+    return { needed: !this.hasUser(), userName: this.defaultUserName };
+  }
 
-    const { name, password } = this.defaultUser;
-    if (!password) {
-      throw new Error('Set DEFAULT_USER_PASSWORD to create the first user, e.g. in backend/.env.');
+  /** Creates the default user with the password chosen on the first visit. Works only once. */
+  async setUp({ password }: SetupDto): Promise<Actor> {
+    if (!password) throw new DomainError('invalid', 'Give a password.');
+
+    // Checked first, so that later calls don't cost a password hash.
+    const actor = this.hasUser() ? null : await this.insertFirstUser(password);
+    if (!actor) {
+      throw new DomainError('conflict', 'A password is already set. Reload the page to log in.');
     }
 
-    this.database
-      .insert(users)
-      .values({
-        name,
-        passwordHash: await hashPassword(password),
-        createdAt: new Date().toISOString(),
-      })
-      .run();
+    return actor;
   }
 
   /** The actor for a correct name and password, otherwise `null`. */
@@ -72,6 +70,56 @@ export class UsersService implements OnModuleInit {
       .set({ passwordHash: await hashPassword(input.newPassword) })
       .where(eq(users.id, user.id))
       .run();
+  }
+
+  /**
+   * For a forgotten password, so it asks for no old one and no actor. Only the command on the
+   * hosting machine may call it.
+   */
+  async resetPassword(newPassword: string): Promise<UserDto> {
+    const user = this.database.select().from(users).get();
+    if (!user) {
+      throw new DomainError('conflict', 'There is no user yet: open the web page to create one.');
+    }
+    if (!newPassword) throw new DomainError('invalid', 'Give a new password.');
+
+    this.database
+      .update(users)
+      .set({ passwordHash: await hashPassword(newPassword) })
+      .where(eq(users.id, user.id))
+      .run();
+
+    return { id: user.id, name: user.name };
+  }
+
+  private hasUser(): boolean {
+    return this.database.select({ id: users.id }).from(users).get() !== undefined;
+  }
+
+  /** `null` if there already is a user. */
+  private async insertFirstUser(password: string): Promise<Actor | null> {
+    const passwordHash = await hashPassword(password);
+
+    // Another request may have created the user during the hashing. A transaction is synchronous,
+    // so nothing comes between this check and the insert.
+    return this.database.transaction(
+      (transaction) => {
+        if (transaction.select({ id: users.id }).from(users).get()) return null;
+
+        const user = transaction
+          .insert(users)
+          .values({
+            name: this.defaultUserName,
+            passwordHash,
+            createdAt: new Date().toISOString(),
+          })
+          .returning()
+          .get();
+
+        return { userId: user.id, tokenId: null, role: 'user', name: user.name };
+      },
+      { behavior: 'immediate' },
+    );
   }
 
   private findRow(userId: number): typeof users.$inferSelect {

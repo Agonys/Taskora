@@ -16,18 +16,19 @@ function createFolder(context: TestContext) {
   writeFileSync(join(folder, 'backend/.env.example'), example);
 
   return {
+    example,
     create: () => execFileSync('node', [script], { cwd: folder, stdio: 'pipe' }),
     read: () => readFileSync(join(folder, 'backend/.env'), 'utf8'),
     write: (text: string) => writeFileSync(join(folder, 'backend/.env'), text),
   };
 }
 
-test('creates a missing .env with a password', (context) => {
-  const { create, read } = createFolder(context);
+test('creates a missing .env from the example', (context) => {
+  const { example, create, read } = createFolder(context);
 
   create();
 
-  assert.match(read(), /^DEFAULT_USER_PASSWORD=[\w-]{16}$/m);
+  assert.equal(read(), example);
 });
 
 test('never overwrites an existing .env', (context) => {

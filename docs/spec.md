@@ -82,8 +82,13 @@ Reading and unarchiving still work.
 - Deleting moves a ticket to a trash it can be restored from.
 - Passwords and tokens are managed only in the web page.
 
-One user is created on first start; its first password comes from the setup configuration. Every
-project and token belongs to a user, so adding users later needs no rework of the data.
+There is one user. A new install has none: the web page asks for a password on the first visit, and
+whoever opens it first sets it. That works only until the user exists, and before that no agent can
+have a token. Every project and token belongs to a user, so adding users later needs no rework of
+the data.
+
+A forgotten password is reset by a command on the hosting machine, which asks for the new one and
+ends all web sessions; projects, tickets and tokens stay. The web page offers no such reset.
 
 ## Attachments
 
@@ -205,5 +210,5 @@ volume and kept for 14 days; one is also made before each migration. The copy in
   included, except create a project.
 - A worker token can't change a status or delete.
 - The user can do the same work in the web page.
-- The default user exists after the first start.
+- A new install starts without settings, and the first visit creates the default user.
 - Data survives a restart, and a backup has been restored once.
