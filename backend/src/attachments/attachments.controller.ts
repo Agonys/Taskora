@@ -22,7 +22,12 @@ import {
 } from '@nestjs/swagger';
 import { z } from 'zod';
 import type { Actor } from '../common/actor.js';
-import { AcceptsToken, ApiController, CurrentActor } from '../common/apiController.js';
+import {
+  AcceptsFileToken,
+  AcceptsToken,
+  ApiController,
+  CurrentActor,
+} from '../common/apiController.js';
 import { DomainError } from '../common/errors.js';
 import {
   fileUpload,
@@ -52,6 +57,7 @@ export class AttachmentsController {
   }
 
   @Post()
+  @AcceptsFileToken()
   @UseInterceptors(fileUpload(MAX_ATTACHMENT_BYTES))
   @UseFilters(tooLargeFilter(TOO_LARGE_MESSAGE))
   @ApiConsumes('multipart/form-data')
@@ -79,6 +85,7 @@ export class AttachmentsController {
   }
 
   @Get(':id')
+  @AcceptsFileToken()
   @Header('X-Content-Type-Options', UNTRUSTED_HEADERS['X-Content-Type-Options'])
   @Header('Content-Security-Policy', UNTRUSTED_HEADERS['Content-Security-Policy'])
   @ApiProduces('application/octet-stream')

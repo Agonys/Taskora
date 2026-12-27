@@ -98,7 +98,8 @@ smaller or compressing fails; GIFs, animations and other files are never touched
 loses its metadata, such as EXIF (its orientation is applied first), and a PNG is reduced to at most
 256 colours, which can still shift colours in an image with very many of them.
 
-Files travel over HTTP, never through MCP, with the web page's session or an agent's bearer token:
+Files travel over HTTP, never through MCP, with the web page's session, an agent's bearer token or a
+temporary one:
 
 | Request | Does |
 | --- | --- |
@@ -106,6 +107,13 @@ Files travel over HTTP, never through MCP, with the web page's session or an age
 | `POST /api/tickets/{key}/attachments` | adds one, sent as the multipart field `file`; `?optimize=false` stores it exactly |
 | `GET /api/tickets/{key}/attachments/{id}` | downloads one |
 | `DELETE /api/tickets/{key}/attachments/{id}` | deletes one |
+
+`attachment_commands` puts a temporary token into its commands, so that agents need not hold their
+own token in a variable. It only uploads and downloads the files of that one ticket: it lists and
+deletes nothing, and works on no other route and not for MCP. It may do what the asking agent may
+at the moment of use, and signs uploads as that agent. It expires after 10 minutes, and ends early
+if the agent's token is revoked or the server restarts. It does show up in the agent's transcript,
+which its short life and narrow reach make acceptable.
 
 Uploads are untrusted: every download is sent with `nosniff`, and only PNG, JPEG, GIF and WebP,
 told by their content, are shown in the browser. Everything else, HTML and SVG included, is saved
@@ -140,7 +148,7 @@ HTTP transport; each agent's token sets its role and is the author of what it wr
 | `edit_comment` | key, comment id, body | comment id |
 | `delete_comment` | key, comment id | confirmation |
 | `link_tickets` | from, to, type, remove flag | confirmation |
-| `attachment_commands` | key | the curl commands to upload and download the ticket's files |
+| `attachment_commands` | key | the curl commands to upload and download the ticket's files, with a temporary token |
 | `delete_attachment` | key, attachment id | confirmation |
 
 With `ALLOW_IMPORT=true`, off by default, an orchestrator token is also offered:

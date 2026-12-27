@@ -10,13 +10,13 @@ import { toNodeHandler } from '@modelcontextprotocol/node';
 import { type AuthInfo, createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { AttachmentsService } from '../attachments/attachments.service.js';
 import { CommentsService } from '../comments/comments.service.js';
-import type { Actor } from '../common/actor.js';
 import { readBearerToken } from '../common/bearerToken.js';
 import { ALLOW_IMPORT } from '../common/importSwitch.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { RelationsService } from '../relations/relations.service.js';
 import { TicketViewsService } from '../ticket-views/ticket-views.service.js';
 import { TicketsService } from '../tickets/tickets.service.js';
+import { FileTokensService } from '../tokens/fileTokens.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { registerAttachmentTools } from './attachmentTools.js';
 import { registerCommentTools } from './commentTools.js';
@@ -32,7 +32,7 @@ export class McpService implements OnModuleDestroy {
 
   private readonly handler = createMcpHandler(
     ({ authInfo }) =>
-      this.createServer(this.requireActor(authInfo?.token), String(authInfo?.extra?.['baseUrl'])),
+      this.createServer(authInfo?.token ?? '', String(authInfo?.extra?.['baseUrl'])),
     {
       onerror: (error) => {
         this.logger.warn(error.message);
@@ -45,6 +45,7 @@ export class McpService implements OnModuleDestroy {
   constructor(
     @Inject(ALLOW_IMPORT) private readonly allowImport: boolean,
     private readonly tokensService: TokensService,
+    private readonly fileTokensService: FileTokensService,
     private readonly projectsService: ProjectsService,
     private readonly ticketViewsService: TicketViewsService,
     private readonly ticketsService: TicketsService,
@@ -72,16 +73,13 @@ export class McpService implements OnModuleDestroy {
     await this.handler.close();
   }
 
-  private requireActor(token: string | undefined): Actor {
-    const actor = this.tokensService.authenticate(token ?? '');
-    if (!actor) throw unauthorized();
-
-    return actor;
-  }
-
   // Every role is offered every tool; the services refuse what a worker may not do, and say why.
   // The import tools are the exception: they exist only for the orchestrator, while switched on.
-  private createServer(actor: Actor, baseUrl: string): McpServer {
+  private createServer(token: string, baseUrl: string): McpServer {
+    const authenticate = () => this.tokensService.authenticate(token);
+    const actor = authenticate();
+    if (!actor) throw unauthorized();
+
     const server = new McpServer({ name: 'taskora', version: '1.0.0' });
     registerProjectTools(server, actor, this.projectsService);
     registerTicketTools(server, actor, {
@@ -95,6 +93,7 @@ export class McpService implements OnModuleDestroy {
       attachmentsService: this.attachmentsService,
       baseUrl,
       allowImport: this.allowImport,
+      createFileToken: (ticketKey) => this.fileTokensService.create(ticketKey, authenticate),
     });
     if (this.allowImport && actor.role === 'orchestrator') {
       registerImportTools(server, actor, {

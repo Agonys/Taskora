@@ -67,8 +67,8 @@ looking for another token. Only you can create a project, in the web page.
 | `delete_attachment` | yes | no |
 
 Agents can edit and delete only their own comments. Files travel over HTTP with curl rather than
-through MCP: `attachment_commands` gives the commands, which read the token from `TASKORA_TOKEN`
-(see [Attached files](backend/README.md#attached-files)).
+through MCP: `attachment_commands` gives ready-to-run commands with a short-lived token for that
+ticket's files (see [Attached files](backend/README.md#attached-files)).
 
 ## Self-hosting
 

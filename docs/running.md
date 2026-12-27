@@ -112,7 +112,8 @@ is on, and only for an orchestrator token.
   `updatedAt` of now. Changing an imported ticket with another tool does the same, so give it its
   final fields on import. An imported comment or attachment moves `updatedAt` only up to its own
   date.
-- Attachments are uploaded over HTTP with the orchestrator token (see
+- Attachments are uploaded over HTTP with the command that `attachment_commands` gives the
+  orchestrator, or with the orchestrator's own token (see
   [Attached files](../backend/README.md#attached-files)), with `createdAt` and optionally `author`
   as query parameters. Add `optimize=false` to keep images exactly as they were.
 - A refused call changes nothing, so a script can be run again. A repeated `import_comment` or

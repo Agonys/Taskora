@@ -6,13 +6,16 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
+import type { Actor } from '../common/actor.js';
 import {
+  ACCEPTS_FILE_TOKEN,
   ACCEPTS_TOKEN,
   type ApiRequest,
   IS_PUBLIC,
   NEEDS_SESSION,
 } from '../common/apiController.js';
 import { readBearerToken } from '../common/bearerToken.js';
+import { FileTokensService } from '../tokens/fileTokens.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { AuthService } from './auth.service.js';
 import { readSessionCookie, setSessionCookie } from './sessionCookie.js';
@@ -24,6 +27,7 @@ export class SessionGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly authService: AuthService,
     private readonly tokensService: TokensService,
+    private readonly fileTokensService: FileTokensService,
   ) {}
 
   canActivate(context: ExecutionContext): boolean {
@@ -35,8 +39,14 @@ export class SessionGuard implements CanActivate {
     const acceptsToken = this.reflector.get<boolean>(ACCEPTS_TOKEN, context.getClass());
     const token = acceptsToken ? readBearerToken(request) : '';
     if (token) {
-      const agent = this.tokensService.authenticate(token);
-      if (!agent) throw new UnauthorizedException('The token is wrong or revoked.');
+      const agent =
+        this.tokensService.authenticate(token) ?? this.authenticateFileToken(context, token);
+      if (!agent) {
+        throw new UnauthorizedException(
+          'The token is wrong, expired or revoked. One from attachment_commands only uploads and ' +
+            "downloads that ticket's files; call it again for a new one.",
+        );
+      }
 
       request.actor = agent;
       return true;
@@ -52,5 +62,13 @@ export class SessionGuard implements CanActivate {
     request.actor = authentication.actor;
     request.sessionSecret = secret;
     return true;
+  }
+
+  private authenticateFileToken(context: ExecutionContext, token: string): Actor | null {
+    const accepted = this.reflector.get<boolean>(ACCEPTS_FILE_TOKEN, context.getHandler());
+    const { key } = context.switchToHttp().getRequest<ApiRequest>().params;
+    if (!accepted || typeof key !== 'string') return null;
+
+    return this.fileTokensService.authenticate(token, key);
   }
 }

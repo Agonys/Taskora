@@ -36,7 +36,7 @@ can be queried. The web page is served from `frontend/build`, or the folder in `
 the API, run `pnpm generate` there.
 
 - Everything under `/api` except login and health needs the session cookie from
-  `POST /api/auth/login`, which lasts 30 days. The attachment routes also take an agent's token.
+  `POST /api/auth/login`, which lasts 30 days. The attachment routes also take an agent's token, or a [temporary one](#attached-files).
 - The server answers only when called as `localhost`, `127.0.0.1` or `[::1]`, and refuses a request
   whose `Origin` is another address. A dev server that proxies `/api` must keep the `Host` header:
   in Vite write `'/api': { target: 'http://127.0.0.1:3000' }`, not the string shorthand, which
@@ -64,19 +64,20 @@ tools refuse them. No agent can create a project: only you do, in the web page.
 
 ### Attached files
 
-Agents move files with curl, not through MCP, and send their token along. Their shell needs it as
-`TASKORA_TOKEN`, so set that variable where each agent runs, to that agent's own token. Claude
-Code can then take the MCP header from it too: `Authorization: Bearer ${TASKORA_TOKEN}` in
-`.mcp.json`.
+Agents move files with curl, not through MCP. The `attachment_commands` tool gives them the commands
+ready to run, with the right address and a temporary token, so there is nothing to set up:
 
 ```sh
-curl -sS --fail-with-body -H "Authorization: Bearer $TASKORA_TOKEN" \
-  -F 'file=@screenshot.png' http://127.0.0.1:3000/api/tickets/BIL-1/attachments
-curl -sS --fail-with-body -H "Authorization: Bearer $TASKORA_TOKEN" \
-  -o screenshot.png http://127.0.0.1:3000/api/tickets/BIL-1/attachments/1
+curl -sS --fail-with-body -H 'Authorization: Bearer <temporary token>' \
+  -F 'file=@screenshot.png' 'http://127.0.0.1:3000/api/tickets/BIL-1/attachments'
+curl -sS --fail -H 'Authorization: Bearer <temporary token>' \
+  -o screenshot.png 'http://127.0.0.1:3000/api/tickets/BIL-1/attachments/1'
 ```
 
-The `attachment_commands` tool gives an agent these with the right address.
+The temporary token only uploads and downloads the files of that one ticket. It acts with the role
+and name of the agent that asked for it, lasts 10 minutes, and stops working when that agent's token
+is revoked or the server restarts. An agent's own token works on the attachment routes too, for
+scripts.
 
 ## Test
 
