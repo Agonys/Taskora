@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as AlertDialog from '#lib/shared/components/ui/alert-dialog/index.js';
+  import { Badge } from '#lib/shared/components/ui/badge/index.js';
   import { Button } from '#lib/shared/components/ui/button/index.js';
   import * as Table from '#lib/shared/components/ui/table/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
@@ -15,6 +16,11 @@
   };
 
   const { tokens, projects, onSetAccess, onRevoke }: Props = $props();
+
+  /** Only a connection does, when the agent didn't use it for long or never finished signing in. */
+  function hasExpired(token: Schemas['Token']): token is Schemas['Token'] & { expiresAt: string } {
+    return token.expiresAt !== null && Date.parse(token.expiresAt) <= Date.now();
+  }
 
   let toEdit = $state<Schemas['Token']>();
 
@@ -40,8 +46,11 @@
     </Table.Header>
     <Table.Body>
       {#each tokens as token (token.id)}
-        <Table.Row class={token.revokedAt ? 'text-muted-foreground' : ''}>
-          <Table.Cell>{token.name}</Table.Cell>
+        <Table.Row class={token.revokedAt || hasExpired(token) ? 'text-muted-foreground' : ''}>
+          <Table.Cell>
+            {token.name}
+            {#if token.kind === 'connection'}<Badge variant="secondary">Signed in</Badge>{/if}
+          </Table.Cell>
           <Table.Cell class="capitalize">{token.role}</Table.Cell>
           <Table.Cell class="min-w-40 whitespace-normal">
             {describeAccess(token.projectAccess)}
@@ -50,6 +59,8 @@
           <Table.Cell>
             {#if token.revokedAt}
               Revoked {formatDateTime(token.revokedAt)}
+            {:else if hasExpired(token)}
+              Expired {formatDateTime(token.expiresAt)}
             {:else}
               <Button variant="ghost" size="sm" onclick={() => (toEdit = token)}>
                 Edit access
@@ -90,7 +101,7 @@
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
-      <AlertDialog.Action onclick={confirm}>Revoke token</AlertDialog.Action>
+      <AlertDialog.Action onclick={confirm}>Revoke</AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

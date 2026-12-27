@@ -40,7 +40,7 @@ the API, run `pnpm generate` there.
 - The server answers only when called as `localhost`, `127.0.0.1` or `[::1]`, and refuses a request
   whose `Origin` is another address. A dev server that proxies `/api` must keep the `Host` header:
   in Vite write `'/api': { target: 'http://127.0.0.1:3000' }`, not the string shorthand, which
-  changes it.
+  changes it. The same goes for `/mcp`, `/oauth` and `/.well-known`.
 
 - While there is no user, `POST /api/auth/setup` creates it with the given password and logs in.
   Afterwards it is refused.
@@ -50,14 +50,26 @@ the API, run `pnpm generate` there.
 ## Connect an agent
 
 The MCP endpoint is `http://127.0.0.1:3000/mcp`, over Streamable HTTP. Every request needs a token,
-which sets the agent's role and projects and signs what it writes. Create one per agent and role in
-the web page, and never hand a worker the orchestrator's. See
+which sets the agent's role and projects and signs what it writes. The agent gets one by
+[signing in](../docs/spec.md#signing-in), or you create one in the web page. Use one per agent and
+role, and never hand a worker the orchestrator's. See
 [project access](../docs/spec.md#project-access).
 
-For Claude Code, run this in the project the agent works in:
+To sign in with Claude Code, run this in the project the agent works in, then choose
+**Authenticate** in `/mcp`. The name must differ per repository (see the
+[README](../README.md#connect-an-agent-mcp)):
 
 ```sh
-claude mcp add --transport http taskora http://127.0.0.1:3000/mcp \
+claude mcp add --transport http taskora-bil http://localhost:5173/mcp
+```
+
+That is the address of the frontend's dev server, which passes everything but the page on to the
+backend. On port 3000 the page to approve on is there only after `pnpm --filter @taskora/frontend build`.
+
+With a token, port 3000 is enough:
+
+```sh
+claude mcp add --transport http taskora-bil http://127.0.0.1:3000/mcp \
   --header "Authorization: Bearer <token>"
 ```
 
@@ -82,8 +94,22 @@ curl -sS --fail -H 'Authorization: Bearer <temporary token>' \
 
 The temporary token only uploads and downloads the files of that one ticket. It acts with the role
 name and project access of the agent that asked for it, lasts 10 minutes, and stops working when that agent's token
-is revoked or the server restarts. An agent's own token works on the attachment routes too, for
-scripts.
+is revoked or the server restarts. A token created by hand works on the attachment routes too, for
+scripts; the access token of an agent that signed in doesn't.
+
+### Signing in
+
+| Route                                                                                          | Does                                             |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `GET /.well-known/oauth-protected-resource/mcp`, `GET /.well-known/oauth-authorization-server` | tell a client where to go                        |
+| `/connect`                                                                                     | the page that asks the user, part of the web app |
+| `GET /api/connections/request`, `POST /api/connections`                                        | what that page asks and sends; web session only  |
+| `POST /oauth/register`, `/oauth/token`, `/oauth/revoke`                                        | for clients, without the user                    |
+
+All addresses follow the `Host` a client calls, because Docker publishes another port than the server
+listens on. The code is in `src/oauth`: `AuthorizationService` for the user's decision,
+`ClientsService` for who asks, `OAuthTokensService` for the tokens. The connection itself is a row
+in `tokens`.
 
 ## Test
 

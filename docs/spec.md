@@ -16,7 +16,9 @@ fields, public sign-up, expiring claims.
 | Record | Fields |
 | --- | --- |
 | User | name, password hash; one default user in version 1 |
-| Token | user, name, role (orchestrator, worker), project access (all, or a list), token hash |
+| Token | user, name, role (orchestrator, worker), project access (all, or a list), token hash; for an agent that [signed in](#signing-in), an expiry date instead of the hash |
+| OAuth token | token it belongs to, client, hashes of an access and a refresh token, expiry |
+| OAuth client | name, redirect addresses; only clients that registered themselves |
 | Project | user, name, key prefix (`BIL`), archived, color (optional), icon (optional) |
 | Ticket | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
 | Comment | ticket, author, body (Markdown), needs user, resolves, created_at |
@@ -77,11 +79,11 @@ Reading and unarchiving still work.
   user does, in the web page.
 - **Workers** can only use `list_projects`, `list_tickets`, `get_ticket`, `add_comment`,
   `edit_comment`, `delete_comment` and `attachment_commands`, and add and read attachments.
-- Each role has its own token, and a worker must never be handed the orchestrator's. Roles stop
+- Each role has its own token or sign-in, and a worker must never be handed the orchestrator's. Roles stop
   mistakes; they don't stop an agent that has a shell and goes looking for another token.
 - Deleting moves a ticket to a trash it can be restored from.
 - A token reaches only the projects of its [project access](#project-access).
-- Passwords and tokens are managed only in the web page.
+- Passwords, tokens and connections are managed only in the web page.
 
 There is one user. A new install has none: the web page asks for a password on the first visit, and
 whoever opens it first sets it. That works only until the user exists, and before that no agent can
@@ -94,7 +96,7 @@ ends all web sessions; projects, tickets and tokens stay. The web page offers no
 ## Project access
 
 Each token has either **All projects**, those created later included, or a list of projects. The
-user chooses when creating the token, where nothing is chosen beforehand, and can change it later
+user chooses when creating the token or letting an agent connect, where nothing is chosen beforehand, and can change it later
 in the web page. A change applies from the next request on, without a new token or connection.
 Tokens made before this existed have all projects.
 
@@ -105,6 +107,37 @@ of relations, parent, `blockedBy` and history. Two refusals still follow from su
 whose parent is hidden can't be given another, and a link that would close a cycle through hidden
 tickets is refused. Neither names them. Text that people or agents wrote, such as a key mentioned
 in a description, is shown as written.
+
+## Signing in
+
+An agent connects without a token to paste, by the
+[MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+(OAuth 2.1). Taskora is its own authorization server. The client finds the addresses from the MCP
+endpoint's refusal and opens `/connect` in the browser. The user logs in, or sets the password on a
+new install, sees which client asks and where the answer goes, chooses projects, role and name, and
+approves. Nothing is chosen beforehand, and Approve stays disabled until projects and a role are.
+
+What comes out is a **connection**: a token like the others, in the same list, with the same
+[project access](#project-access) and roles, whose access can be changed and which can be revoked
+without the agent connecting again. It has no secret of its own. The agent gets an access token for
+one hour and a refresh token that is replaced on every use. A connection unused for 90 days
+expires. Tokens created by hand stay, for unattended runs and clients that can't sign in.
+
+- Only the web page's session can approve, never a bearer token, and every sign-in asks again. The
+  page can't be shown inside another one.
+- A client is known by its metadata document (its id is an https address) or, failing that,
+  registers itself. A document is fetched only for a logged-in user, only from public addresses,
+  without following redirects, at most 16 KB.
+- The answer goes only to an address the client gave beforehand, over https or on this computer,
+  where any port is accepted. PKCE with S256 is required.
+- A code works once, for 5 minutes. If a code or a replaced refresh token is used again, someone
+  copied it, and the connection ends. For one minute a replaced refresh token still works, because
+  two sessions of an agent may refresh at once.
+- An access token works for MCP only, not on the attachment routes. `attachment_commands` works as
+  with other tokens.
+
+Claude Code keeps one sign-in per server name and address, so each repository needs its own name,
+`taskora-<key>`, or they would share one agent's rights. The web page gives the command per project.
 
 ## Attachments
 
@@ -153,7 +186,7 @@ habit, not enforced by the server.
 
 ## MCP
 
-HTTP transport; each agent's token sets its role and is the author of what it writes.
+HTTP transport; each agent's token, created by hand or by [signing in](#signing-in), sets its role and is the author of what it writes.
 
 | Tool | Input | Returns |
 | --- | --- | --- |
@@ -194,7 +227,7 @@ description and comments. It ignores the case of any letter, but not diacritics:
 The logo and favicon are `assets/logo.svg`.
 
 Board (drag between statuses), list (sort and search), waiting-on-you list, ticket page (edit,
-comments, relations, attachments, history), projects and tokens. Agents' changes appear without a reload;
+comments, relations, attachments, history), projects and tokens, connections included. Agents' changes appear without a reload;
 refreshing every few seconds is enough. Files are added with a picker, by dropping or by pasting,
 with a "Compress images" box that starts ticked; images are previewed and deleting asks first. A
 parent's page adds subtasks and shows how many are done, leaving out canceled and trashed ones, and a

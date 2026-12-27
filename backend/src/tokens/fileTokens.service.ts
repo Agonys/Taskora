@@ -19,8 +19,8 @@ export class FileTokensService {
   private readonly grants = new Map<string, Grant>();
 
   /**
-   * `authenticate` is how the asking connection was let in. It runs again on every use, so the token
-   * can never do more than that connection may at that moment.
+   * `authenticate` finds the asking agent. It runs again on every use, so the token can never do more
+   * than that agent may at that moment.
    */
   create(ticketKey: string, authenticate: Grant['authenticate']): string {
     this.dropExpired();

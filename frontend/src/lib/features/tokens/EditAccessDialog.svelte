@@ -34,7 +34,7 @@
     <Dialog.Header>
       <Dialog.Title>Projects of “{token.name}”</Dialog.Title>
       <Dialog.Description>
-        Applies from the agent's next request. The token stays the same.
+        Applies from the agent's next request, without connecting it again.
       </Dialog.Description>
     </Dialog.Header>
     <form onsubmit={save} class="space-y-4">

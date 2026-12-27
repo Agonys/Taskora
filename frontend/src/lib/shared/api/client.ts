@@ -24,7 +24,7 @@ api.use({
     if (wasSentToLogin) return;
 
     wasSentToLogin = true;
-    const next = encodeURIComponent(page.url.pathname);
+    const next = encodeURIComponent(page.url.pathname + page.url.search);
     void goto(resolve(`/login?next=${next}`));
   },
 });

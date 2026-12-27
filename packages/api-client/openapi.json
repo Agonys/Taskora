@@ -1575,6 +1575,97 @@
           "Waiting"
         ]
       }
+    },
+    "/api/connections/request": {
+      "get": {
+        "operationId": "ConnectionsController_describe",
+        "parameters": [
+          {
+            "name": "request",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionRequest"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Connections"
+        ]
+      }
+    },
+    "/api/connections": {
+      "post": {
+        "operationId": "ConnectionsController_approve",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveConnection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovedConnection"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Connections"
+        ]
+      }
     }
   },
   "info": {
@@ -1635,6 +1726,9 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "kind": {
+            "$ref": "#/components/schemas/TokenKind"
+          },
           "name": {
             "type": "string"
           },
@@ -1648,19 +1742,32 @@
             "nullable": true,
             "type": "string"
           },
+          "expiresAt": {
+            "nullable": true,
+            "type": "string"
+          },
           "projectAccess": {
             "$ref": "#/components/schemas/ProjectAccess"
           }
         },
         "required": [
           "id",
+          "kind",
           "name",
           "role",
           "createdAt",
           "revokedAt",
+          "expiresAt",
           "projectAccess"
         ],
         "additionalProperties": false
+      },
+      "TokenKind": {
+        "type": "string",
+        "enum": [
+          "token",
+          "connection"
+        ]
       },
       "TokenRole": {
         "type": "string",
@@ -1716,6 +1823,9 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "kind": {
+            "$ref": "#/components/schemas/TokenKind"
+          },
           "name": {
             "type": "string"
           },
@@ -1729,6 +1839,10 @@
             "nullable": true,
             "type": "string"
           },
+          "expiresAt": {
+            "nullable": true,
+            "type": "string"
+          },
           "projectAccess": {
             "$ref": "#/components/schemas/ProjectAccess"
           },
@@ -1738,10 +1852,12 @@
         },
         "required": [
           "id",
+          "kind",
           "name",
           "role",
           "createdAt",
           "revokedAt",
+          "expiresAt",
           "projectAccess",
           "secret"
         ],
@@ -2620,6 +2736,67 @@
           "dueDate",
           "updatedAt",
           "question"
+        ],
+        "additionalProperties": false
+      },
+      "ConnectionRequest": {
+        "type": "object",
+        "properties": {
+          "clientName": {
+            "type": "string"
+          },
+          "clientHost": {
+            "nullable": true,
+            "type": "string"
+          },
+          "redirectHost": {
+            "type": "string"
+          },
+          "refusalUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientName",
+          "clientHost",
+          "redirectHost",
+          "refusalUrl"
+        ],
+        "additionalProperties": false
+      },
+      "ApproveConnection": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/TokenRole"
+          },
+          "projectAccess": {
+            "$ref": "#/components/schemas/ProjectAccess"
+          },
+          "request": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "projectAccess",
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "ApprovedConnection": {
+        "type": "object",
+        "properties": {
+          "redirectUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirectUrl"
         ],
         "additionalProperties": false
       }

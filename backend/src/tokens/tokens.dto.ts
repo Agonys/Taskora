@@ -8,6 +8,10 @@ export interface ProjectAccessDto {
   projects: string[];
 }
 
+/** `connection` is an agent that signed in; `token` has a secret that the user copied. */
+export const TOKEN_KINDS = ['token', 'connection'] as const;
+export type TokenKind = (typeof TOKEN_KINDS)[number];
+
 export interface CreateTokenDto {
   name: string;
   role: TokenRole;
@@ -16,10 +20,13 @@ export interface CreateTokenDto {
 
 export interface TokenDto {
   id: number;
+  kind: TokenKind;
   name: string;
   role: TokenRole;
   createdAt: string;
   revokedAt: string | null;
+  /** When the agent has to sign in again, unless it uses the connection before. */
+  expiresAt: string | null;
   projectAccess: ProjectAccessDto;
 }
 

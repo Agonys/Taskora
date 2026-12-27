@@ -36,6 +36,14 @@ describe('the web page', () => {
     },
   );
 
+  it('refuses to be shown inside another page', async () => {
+    build();
+
+    await load('/connect')
+      .expect('X-Frame-Options', 'DENY')
+      .expect('Content-Security-Policy', "frame-ancestors 'none'");
+  });
+
   it('serves its files', async () => {
     build();
 
@@ -56,6 +64,8 @@ describe('the web page', () => {
     await load('/api/unknown').expect(404);
     // The MCP endpoint's own refusal: it wants a token.
     await load('/mcp').expect(401);
+    await load('/oauth/token').expect(404);
+    await load('/.well-known/openid-configuration').expect(404);
     await load('/health').expect(200, { status: 'ok' });
   });
 

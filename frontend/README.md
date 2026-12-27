@@ -1,6 +1,7 @@
 # frontend: SvelteKit single-page app
 
-- `pnpm dev`: dev server. `/api` is proxied to `BACKEND_URL` (see `.env.example`).
+- `pnpm dev`: dev server. `/api`, `/mcp`, `/oauth` and `/.well-known` are proxied to `BACKEND_URL` (see
+  `.env.example`), so an agent can sign in through it.
 - `pnpm build`: static site in `build/`; `index.html` is served for every unknown path.
 - `pnpm check`: types, lint and formatting.
 
@@ -8,6 +9,7 @@ The logo is imported from `../assets/`, so a build needs that folder too.
 
 ## Layout
 
+- `routes/connect/` is where an agent that signs in sends the user. It needs a login too.
 - `routes/(app)/` needs a login. `(app)/(tickets)/` keeps the board, list or waiting list behind
   the ticket popup, which has its own address, `/tickets/<key>`.
 - The board holds its own columns while a card is dragged or a move is unanswered

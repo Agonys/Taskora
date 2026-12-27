@@ -4,6 +4,7 @@
   import { Input } from '#lib/shared/components/ui/input/index.js';
   import * as Table from '#lib/shared/components/ui/table/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
+  import ConnectAgentDialog from './ConnectAgentDialog.svelte';
   import ProjectLookDialog from './ProjectLookDialog.svelte';
   import { projectStore } from './projectStore.svelte.ts';
 
@@ -44,6 +45,7 @@
     {/if}
   </Table.Cell>
   <Table.Cell class="text-right">
+    <ConnectAgentDialog {project} />
     <Button
       variant="ghost"
       size="sm"

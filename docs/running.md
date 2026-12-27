@@ -30,8 +30,9 @@ No settings are needed. To change some, copy `.env.example` to `.env`, edit it a
 `docker compose up -d`: `TASKORA_PORT` changes the port, and `DEFAULT_USER_NAME` the login name,
 which only counts before the password is created.
 
-Agents connect to `http://127.0.0.1:2137/mcp`; see
-[Connect an agent](../backend/README.md#connect-an-agent).
+Agents connect to `http://127.0.0.1:2137/mcp` and sign in through the web page; see
+[Connect an agent](../README.md#connect-an-agent-mcp). When a client signs in, the container loads
+that client's details from its website, so it needs the internet then.
 
 ## Forgotten password
 
@@ -41,8 +42,8 @@ With the container running, on the computer that hosts it:
 docker compose exec taskora node dist/auth/resetPassword.cli.js
 ```
 
-It asks for the new password twice, without showing it, and logs out all browsers. Projects, tickets
-and agent tokens stay. Anyone who can run commands in the container can do this, so there is no such
+It asks for the new password twice, without showing it, and logs out all browsers. Projects, tickets,
+agent tokens and connected agents stay. Anyone who can run commands in the container can do this, so there is no such
 link in the web page.
 
 In development, stop the dev server and run `pnpm --filter @taskora/backend reset-password`.
@@ -129,7 +130,7 @@ is on, and only for an orchestrator token.
   final fields on import. An imported comment or attachment moves `updatedAt` only up to its own
   date.
 - Attachments are uploaded over HTTP with the command that `attachment_commands` gives the
-  orchestrator, or with the orchestrator's own token (see
+  orchestrator, or with an orchestrator token created by hand (see
   [Attached files](../backend/README.md#attached-files)), with `createdAt` and optionally `author`
   as query parameters. Add `optimize=false` to keep images exactly as they were.
 - A refused call changes nothing, so a script can be run again. A repeated `import_comment` or

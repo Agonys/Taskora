@@ -1,8 +1,14 @@
 import { z } from 'zod';
 import { TOKEN_ROLES } from '../common/actor.js';
-import type { CreatedTokenDto, CreateTokenDto, ProjectAccessDto, TokenDto } from './tokens.dto.js';
+import {
+  type CreatedTokenDto,
+  type CreateTokenDto,
+  type ProjectAccessDto,
+  TOKEN_KINDS,
+  type TokenDto,
+} from './tokens.dto.js';
 
-const roleSchema = z.enum(TOKEN_ROLES).meta({ id: 'TokenRole' });
+export const roleSchema = z.enum(TOKEN_ROLES).meta({ id: 'TokenRole' });
 
 export const projectAccessSchema = z
   .strictObject({ allProjects: z.boolean(), projects: z.array(z.string()) })
@@ -14,10 +20,12 @@ export const createTokenSchema = z
 
 const tokenShape = {
   id: z.int(),
+  kind: z.enum(TOKEN_KINDS).meta({ id: 'TokenKind' }),
   name: z.string(),
   role: roleSchema,
   createdAt: z.string(),
   revokedAt: z.string().nullable(),
+  expiresAt: z.string().nullable(),
   projectAccess: projectAccessSchema,
 };
 

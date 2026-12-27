@@ -1,3 +1,4 @@
+import ConnectPage from './ConnectPage.svelte';
 import TokensPage from './TokensPage.svelte';
 
-export { TokensPage };
+export { ConnectPage, TokensPage };

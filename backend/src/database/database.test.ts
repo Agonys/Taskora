@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { openDatabase } from './database.js';
+import { type Database, openDatabase } from './database.js';
 import { MIGRATIONS_FOLDER, migrateDatabase } from './migrate.js';
 
 let folder: string;
@@ -34,6 +34,25 @@ function writeMigrations(...migrations: string[][]): string {
   return migrationsFolder;
 }
 
+/** A copy of the committed migrations that ends before the given one. */
+function migrationsBefore(tag: string): string {
+  const migrationsFolder = join(folder, 'before');
+  cpSync(MIGRATIONS_FOLDER, migrationsFolder, { recursive: true });
+  const journalPath = join(migrationsFolder, 'meta/_journal.json');
+  const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as { entries: { tag: string }[] };
+  const entries = journal.entries.slice(
+    0,
+    journal.entries.findIndex((entry) => entry.tag === tag),
+  );
+  writeFileSync(journalPath, JSON.stringify({ ...journal, entries }));
+
+  return migrationsFolder;
+}
+
+function addUser(database: Database): void {
+  database.run(sql`insert into users (name, password_hash, created_at) values ('a', 'x', 'x')`);
+}
+
 describe('openDatabase', () => {
   it('creates the folder of a new database', () => {
     const database = openDatabase(join(folder, 'nested/data/taskora.db'));
@@ -57,17 +76,8 @@ describe('migrateDatabase', () => {
 
   it('leaves tokens made before project access with all projects', () => {
     const database = openDatabase(join(folder, 'taskora.db'));
-    const before = join(folder, 'before');
-    cpSync(MIGRATIONS_FOLDER, before, { recursive: true });
-    const journalPath = join(before, 'meta/_journal.json');
-    const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as { entries: { tag: string }[] };
-    const added = journal.entries.findIndex(({ tag }) => tag === '0006_token_project_access');
-    writeFileSync(
-      journalPath,
-      JSON.stringify({ ...journal, entries: journal.entries.slice(0, added) }),
-    );
-    migrateDatabase(database, before);
-    database.run(sql`insert into users (name, password_hash, created_at) values ('a', 'x', 'x')`);
+    migrateDatabase(database, migrationsBefore('0006_token_project_access'));
+    addUser(database);
     database.run(
       sql`insert into tokens (user_id, name, role, token_hash, created_at)
           values (1, 'old', 'worker', 'x', 'x')`,
@@ -76,6 +86,39 @@ describe('migrateDatabase', () => {
     migrateDatabase(database);
 
     expect(database.all(sql`select all_projects from tokens`)).toEqual([{ all_projects: 1 }]);
+    database.$client.close();
+  });
+
+  it('keeps tokens made before signing in, with their projects', () => {
+    const database = openDatabase(join(folder, 'taskora.db'));
+    migrateDatabase(database, migrationsBefore('0007_oauth_sign_in'));
+    addUser(database);
+    database.run(
+      sql`insert into projects (user_id, name, key_prefix, created_at)
+          values (1, 'Billing', 'BIL', 'x')`,
+    );
+    database.run(
+      sql`insert into tokens (user_id, name, role, token_hash, created_at, revoked_at)
+          values (1, 'old', 'worker', 'hash', 'x', 'y')`,
+    );
+    database.run(sql`insert into token_projects (token_id, project_id) values (1, 1)`);
+
+    migrateDatabase(database);
+
+    expect(database.all(sql`select * from tokens`)).toEqual([
+      {
+        id: 1,
+        user_id: 1,
+        name: 'old',
+        role: 'worker',
+        token_hash: 'hash',
+        created_at: 'x',
+        all_projects: 0,
+        revoked_at: 'y',
+        expires_at: null,
+      },
+    ]);
+    expect(database.all(sql`select * from token_projects`)).toHaveLength(1);
     database.$client.close();
   });
 

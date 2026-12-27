@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { api, unwrap, type Schemas } from '#lib/shared/api/client.ts';
   import { attempt } from '#lib/shared/api/errors.ts';
   import { createResource, keepFresh } from '#lib/shared/api/resource.svelte.ts';
@@ -52,9 +53,13 @@
 <div class="mx-auto max-w-4xl space-y-4">
   <h1 class="text-2xl font-bold">Tokens</h1>
   <p class="text-sm text-muted-foreground">
-    Agents reach Taskora with a token. An orchestrator may change everything; a worker may only read
-    and comment. Never give a worker the orchestrator's token. A token sees only the projects you
-    choose for it.
+    An orchestrator may change everything; a worker may only read and comment. An agent sees only
+    the projects you choose for it.
+  </p>
+  <p class="text-sm text-muted-foreground">
+    Agents that can open a browser connect by signing in: see “Connect an agent” in
+    <a href={resolve('/(app)/projects')} class="text-primary hover:underline">Projects</a>. Create a
+    token by hand for unattended runs and other clients, and never give a worker the orchestrator's.
   </p>
 
   <form onsubmit={create} class="space-y-4 rounded-lg border bg-card p-4">
@@ -93,6 +98,6 @@
       onRevoke={revoke}
     />
   {:else if tokens.data}
-    <p class="text-sm text-muted-foreground">No tokens yet.</p>
+    <p class="text-sm text-muted-foreground">No tokens or connected agents yet.</p>
   {/if}
 </div>

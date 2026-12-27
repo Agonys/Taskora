@@ -13,7 +13,7 @@
     const target = URL.parse(next, page.url.origin);
     const isOwnPage = next.startsWith('/') && target?.origin === page.url.origin;
     // eslint-disable-next-line svelte/no-navigation-without-resolve -- `next` is a resolved path
-    void goto(isOwnPage ? target.pathname : resolve('/(app)/(tickets)/board'));
+    void goto(isOwnPage ? target.pathname + target.search : resolve('/(app)/(tickets)/board'));
   }
 </script>
 

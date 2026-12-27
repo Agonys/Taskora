@@ -28,9 +28,9 @@ own computer, in one SQLite database. One install serves several projects.
   link, subtasks, `blocks` and `related` links, and a history of who changed what.
 - **Waiting on you:** tickets to review and questions agents have asked, in one list.
 - **Attachments:** files up to 10 MB each, with images compressed unless you turn that off.
-- **Roles:** an orchestrator token manages tickets, a worker token only reads, comments and adds
-  files.
-- **Project access:** each token reaches all projects or only those you choose.
+- **Sign-in for agents:** connect Claude Code by approving it in the browser, with no token to paste.
+- **Roles:** an orchestrator manages tickets, a worker only reads, comments and adds files.
+- **Project access:** each agent reaches all projects or only those you choose.
 - **Safe to leave running:** deleted tickets go to a trash, projects can be archived, and the
   database is backed up daily and before migrations.
 - **Import:** move tickets from another tracker with their old numbers and dates.
@@ -43,23 +43,44 @@ own computer, in one SQLite database. One install serves several projects.
 
 The MCP endpoint of the Docker copy is `http://127.0.0.1:2137/mcp`, over Streamable HTTP.
 
-1. In the web page, open **Tokens** and create a token for each agent, with the role
-   **Orchestrator** or **Worker** and its projects: **All projects** (later ones included) or a
-   list. It is shown only once; you can change its projects or revoke it there later.
-2. Add the server to the agent. For Claude Code, run this in the project the agent works in:
+1. In the repository the agent works in, add the server under a name of its own. **Projects** →
+   **Connect an agent** in the web page has the command ready to copy:
 
    ```sh
-   claude mcp add --transport http taskora http://127.0.0.1:2137/mcp \
-     --header "Authorization: Bearer <token>"
+   claude mcp add --transport http taskora-bil http://127.0.0.1:2137/mcp
    ```
 
-   Other clients need the same address and header.
+2. Start Claude Code there, open `/mcp`, select the server and choose **Authenticate**. Or run
+   `claude mcp login taskora-bil`.
+3. Taskora opens in the browser. Choose the projects, **All projects** (later ones included) or a
+   list, and the role, **Orchestrator** or **Worker**, and approve.
 
-The token sets what the agent may do and signs what it writes. Never give a worker the
+**Use a different name in each repository**, such as `taskora-<key>`. Claude Code stores a sign-in by
+server name and address, and the address is always the same: two repositories that both call it
+`taskora` would share one sign-in, and with it the projects and the role.
+
+Under **Tokens** you see every connected agent, change its projects or revoke it. An agent that
+hasn't connected for 90 days has to sign in again.
+
+### With a token instead
+
+For unattended runs, and clients that can't sign in, create a token under **Tokens**. It is shown
+only once.
+
+```sh
+claude mcp add --transport http taskora-bil http://127.0.0.1:2137/mcp \
+  --header "Authorization: Bearer <token>"
+```
+
+Other clients need the same address and header.
+
+### What an agent may do
+
+The role sets what the agent may do, and its name signs what it writes. Never give a worker the
 orchestrator's token. Roles guard against mistakes, not against an agent that has a shell and goes
 looking for another token. Only you can create a project, in the web page.
 
-To an agent, a project outside its token's list doesn't exist. Changing the list applies from the
+To an agent, a project outside its list doesn't exist. Changing the list applies from the
 agent's next request.
 
 | Tools | Orchestrator | Worker |

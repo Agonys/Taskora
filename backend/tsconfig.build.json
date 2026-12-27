@@ -4,5 +4,10 @@
     "rootDir": "src"
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/testApp.ts", "src/mcp/testClient.ts"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/testApp.ts",
+    "src/mcp/testClient.ts",
+    "src/oauth/testSignIn.ts"
+  ]
 }

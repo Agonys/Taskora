@@ -10,12 +10,15 @@ export const tokens = sqliteTable('tokens', {
     .references(() => users.id),
   name: text('name').notNull(),
   role: text('role').$type<TokenRole>().notNull(),
-  tokenHash: text('token_hash').notNull().unique(),
+  // Null for an agent that signed in: the `oauth` feature keeps its short-lived tokens.
+  tokenHash: text('token_hash').unique(),
   createdAt: text('created_at').notNull(),
   // Includes projects created later. Without it, only those in `tokenProjects`.
   allProjects: integer('all_projects', { mode: 'boolean' }).notNull().default(false),
   // Revoked tokens stay, because comments and history refer to them.
   revokedAt: text('revoked_at'),
+  // Only for an agent that signed in; every use of its refresh token moves it on.
+  expiresAt: text('expires_at'),
 });
 
 export const tokenProjects = sqliteTable(

@@ -1,12 +1,22 @@
+import { redirect } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { api, unwrap, type Schemas } from '#lib/shared/api/client.ts';
 
 /** The logged-in user, or `null`. */
-export async function loadUser(): Promise<Schemas['User'] | null> {
+async function loadUser(): Promise<Schemas['User'] | null> {
   const { data, response } = await api.GET('/api/auth/me');
   if (response.status === 401) return null;
   if (!data) throw new Error(`The server answered ${response.status}.`);
 
   return data;
+}
+
+/** The logged-in user. Others are sent to the login, which leads back to `url`. */
+export async function requireLogin(url: URL): Promise<Schemas['User']> {
+  const user = await loadUser();
+  if (user) return user;
+
+  redirect(307, `${resolve('/login')}?next=${encodeURIComponent(url.pathname + url.search)}`);
 }
 
 export async function loadSetupState(): Promise<Schemas['SetupState']> {

@@ -8,7 +8,7 @@ import express, {
 } from 'express';
 
 /** Paths that belong to the server, so the web page never answers them. */
-const SERVER_PATHS = /^\/(api|mcp|health)(\/|$)/i;
+const SERVER_PATHS = /^\/(api|mcp|oauth|\.well-known|health)(\/|$)/i;
 
 /**
  * Serves the built single-page app. A page load of any other address gets `index.html`, so the
@@ -25,6 +25,11 @@ export function serveWebPage(webRoot: string): RequestHandler {
       next();
       return;
     }
+
+    // Another page must not be able to show this one inside itself and trick the user into a click,
+    // such as on the button that lets an agent connect.
+    response.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
+    response.setHeader('X-Frame-Options', 'DENY');
 
     void serveFile(request, response, () => {
       // Only page loads ask for HTML; a missing script or image stays missing.

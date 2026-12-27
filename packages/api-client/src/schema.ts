@@ -335,6 +335,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/connections/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ConnectionsController_describe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ConnectionsController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -349,12 +381,16 @@ export interface components {
         };
         Token: {
             id: number;
+            kind: components["schemas"]["TokenKind"];
             name: string;
             role: components["schemas"]["TokenRole"];
             createdAt: string;
             revokedAt: string | null;
+            expiresAt: string | null;
             projectAccess: components["schemas"]["ProjectAccess"];
         };
+        /** @enum {string} */
+        TokenKind: "token" | "connection";
         /** @enum {string} */
         TokenRole: "orchestrator" | "worker";
         ProjectAccess: {
@@ -368,10 +404,12 @@ export interface components {
         };
         CreatedToken: {
             id: number;
+            kind: components["schemas"]["TokenKind"];
             name: string;
             role: components["schemas"]["TokenRole"];
             createdAt: string;
             revokedAt: string | null;
+            expiresAt: string | null;
             projectAccess: components["schemas"]["ProjectAccess"];
             secret: string;
         };
@@ -557,6 +595,21 @@ export interface components {
             dueDate: string | null;
             updatedAt: string;
             question: components["schemas"]["Comment"] | null;
+        };
+        ConnectionRequest: {
+            clientName: string;
+            clientHost: string | null;
+            redirectHost: string;
+            refusalUrl: string;
+        };
+        ApproveConnection: {
+            name: string;
+            role: components["schemas"]["TokenRole"];
+            projectAccess: components["schemas"]["ProjectAccess"];
+            request: string;
+        };
+        ApprovedConnection: {
+            redirectUrl: string;
         };
     };
     responses: never;
@@ -1543,6 +1596,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WaitingTicket"][];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConnectionsController_describe: {
+        parameters: {
+            query: {
+                request: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionRequest"];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ConnectionsController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveConnection"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApprovedConnection"];
                 };
             };
             /** @description Refused */

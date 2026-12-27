@@ -33,10 +33,13 @@ afterAll(async () => {
 
 // The backend refuses a request whose `Origin` differs from its `Host`, as the browser's login
 // through the dev server would if the proxy rewrote the latter.
-it('keeps the Host header when proxying /api', async () => {
-  const address = addressOf(devServer.httpServer as Server);
+it.each(['/api/health', '/mcp', '/oauth/token', '/.well-known/oauth-protected-resource/mcp'])(
+  'keeps the Host header when proxying %s',
+  async (path) => {
+    const address = addressOf(devServer.httpServer as Server);
 
-  const response = await fetch(`http://${address}/api/health`);
+    const response = await fetch(`http://${address}${path}`);
 
-  expect(await response.text()).toBe(address);
-});
+    expect(await response.text()).toBe(address);
+  },
+);

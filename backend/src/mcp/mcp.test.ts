@@ -66,7 +66,7 @@ describe('the endpoint', () => {
     const response = await fetch(url, { method: 'POST', headers });
 
     expect(response.status).toBe(401);
-    expect(response.headers.get('www-authenticate')).toBe('Bearer');
+    expect(response.headers.get('www-authenticate')).toMatch(/^Bearer /);
   });
 
   it('refuses a token as soon as it is revoked', async () => {

@@ -3,7 +3,7 @@
   import { toast } from 'svelte-sonner';
   import { Button } from '#lib/shared/components/ui/button/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
-  import { copyText } from './copyText.ts';
+  import { copyText } from '#lib/shared/copyText.ts';
 
   type Props = { token: Schemas['CreatedToken']; onDone: () => void };
 

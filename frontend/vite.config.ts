@@ -23,7 +23,14 @@ export default defineConfig(({ mode }) => {
       fs: { allow: ['../assets'] },
       // The object form keeps the `Host` header, which the backend compares with `Origin`. The
       // string shorthand rewrites it to the target, so that logging in is refused.
-      proxy: { '/api': { target: env['BACKEND_URL'] ?? 'http://127.0.0.1:3000' } },
+      proxy: Object.fromEntries(
+        ['/api', '/mcp', '/oauth', '/.well-known'].map((path) => [
+          path,
+          { target: env['BACKEND_URL'] ?? 'http://127.0.0.1:3000' },
+        ]),
+      ),
+      // As the backend does for the built page: no other page may show this one inside itself.
+      headers: { 'X-Frame-Options': 'DENY' },
     },
   };
 });

@@ -17,30 +17,15 @@ export class TokensService {
   ) {}
 
   create(actor: Actor, input: CreateTokenDto): CreatedTokenDto {
-    requireUser(actor);
-
-    const name = requireText(input.name, 'name');
-    const role = requireOneOf(input.role, TOKEN_ROLES, 'role');
     const secret = createSecret('tsk_');
+    const token = this.insert(actor, input, { tokenHash: hashSecret(secret) });
 
-    return this.database.transaction(() => {
-      const projectIds = this.requireProjectIds(actor, input.projectAccess);
-      const row = this.database
-        .insert(tokens)
-        .values({
-          userId: actor.userId,
-          name,
-          role,
-          tokenHash: hashSecret(secret),
-          allProjects: input.projectAccess.allProjects,
-          createdAt: new Date().toISOString(),
-        })
-        .returning()
-        .get();
-      this.storeProjects(row.id, projectIds);
+    return { ...token, secret };
+  }
 
-      return { ...this.toDto(actor, row), secret };
-    });
+  /** For an agent that signs in. It has no secret of its own; see `OAuthTokensService`. */
+  createConnection(actor: Actor, input: CreateTokenDto, expiresAt: Date): TokenDto {
+    return this.insert(actor, input, { expiresAt: expiresAt.toISOString() });
   }
 
   list(actor: Actor): TokenDto[] {
@@ -88,14 +73,25 @@ export class TokensService {
     if (!result.changes) throw noActiveToken();
   }
 
-  /** The actor for a valid token, otherwise `null`. */
+  /** The actor for the secret of a valid token, otherwise `null`. */
   authenticate(secret: string): Actor | null {
+    const row = this.database
+      .select({ id: tokens.id })
+      .from(tokens)
+      .where(eq(tokens.tokenHash, hashSecret(secret)))
+      .get();
+
+    return row ? this.findActor(row.id) : null;
+  }
+
+  /** The actor for a token or connection that is still valid, otherwise `null`. */
+  findActor(tokenId: number): Actor | null {
     const row = this.database
       .select()
       .from(tokens)
-      .where(and(eq(tokens.tokenHash, hashSecret(secret)), isNull(tokens.revokedAt)))
+      .where(and(eq(tokens.id, tokenId), isNull(tokens.revokedAt)))
       .get();
-    if (!row) return null;
+    if (!row || hasExpired(row)) return null;
 
     return {
       userId: row.userId,
@@ -104,6 +100,54 @@ export class TokensService {
       name: row.name,
       projectAccess: row.allProjects ? 'all' : this.findProjectIds(row.id),
     };
+  }
+
+  /** Keeps a connection that is in use from expiring. */
+  extendConnection(tokenId: number, expiresAt: Date): void {
+    this.database
+      .update(tokens)
+      .set({ expiresAt: expiresAt.toISOString() })
+      .where(eq(tokens.id, tokenId))
+      .run();
+  }
+
+  /** When the agent itself signs out, or its connection may have been stolen. */
+  endConnection(tokenId: number): void {
+    this.database
+      .update(tokens)
+      .set({ revokedAt: new Date().toISOString() })
+      .where(and(eq(tokens.id, tokenId), isNull(tokens.revokedAt)))
+      .run();
+  }
+
+  private insert(
+    actor: Actor,
+    input: CreateTokenDto,
+    credentials: Pick<typeof tokens.$inferInsert, 'tokenHash' | 'expiresAt'>,
+  ): TokenDto {
+    requireUser(actor);
+
+    const name = requireText(input.name, 'name');
+    const role = requireOneOf(input.role, TOKEN_ROLES, 'role');
+
+    return this.database.transaction(() => {
+      const projectIds = this.requireProjectIds(actor, input.projectAccess);
+      const row = this.database
+        .insert(tokens)
+        .values({
+          userId: actor.userId,
+          name,
+          role,
+          allProjects: input.projectAccess.allProjects,
+          createdAt: new Date().toISOString(),
+          ...credentials,
+        })
+        .returning()
+        .get();
+      this.storeProjects(row.id, projectIds);
+
+      return this.toDto(actor, row);
+    });
   }
 
   /** The ids of the chosen projects, after checking that the choice says something. */
@@ -144,13 +188,19 @@ export class TokensService {
 
     return {
       id: row.id,
+      kind: row.tokenHash === null ? 'connection' : 'token',
       name: row.name,
       role: row.role,
       createdAt: row.createdAt,
       revokedAt: row.revokedAt,
+      expiresAt: row.expiresAt,
       projectAccess: { allProjects: row.allProjects, projects: keys },
     };
   }
+}
+
+function hasExpired({ expiresAt }: typeof tokens.$inferSelect): boolean {
+  return expiresAt !== null && Date.parse(expiresAt) <= Date.now();
 }
 
 /** The user's own token with this id, unless it is revoked. */
