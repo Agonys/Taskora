@@ -95,7 +95,8 @@ is on, and only for an orchestrator token.
 
 1. Set `ALLOW_IMPORT=true` in `.env`, then run `docker compose up -d`.
 2. Reconnect the orchestrator, so that it sees the new tools.
-3. Import. For one more backup first, see [Back up](#back-up).
+3. Create the projects to import into in the web page, then import. For one more backup first, see
+   [Back up](#back-up).
 4. Set `ALLOW_IMPORT=false` again and run `docker compose up -d`.
 
 | Tool | Input |

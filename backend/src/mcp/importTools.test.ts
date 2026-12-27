@@ -2,6 +2,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CommentsService } from '../comments/comments.service.js';
 import type { TokenRole } from '../common/actor.js';
+import { ProjectsService } from '../projects/projects.service.js';
 import { startTestApp, type TestApp } from '../testApp.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
@@ -22,7 +23,7 @@ async function start(allowImport: boolean) {
   clients = [];
   await test.app.listen(0, '127.0.0.1');
   const orchestrator = await connect('orchestrator');
-  await call(orchestrator, 'create_project', { name: 'Billing', keyPrefix: 'BIL' });
+  test.app.get(ProjectsService).create(test.user, { name: 'Billing', keyPrefix: 'BIL' });
 
   return orchestrator;
 }

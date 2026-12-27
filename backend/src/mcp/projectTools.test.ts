@@ -1,6 +1,7 @@
 import type { Client } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { TokenRole } from '../common/actor.js';
+import { ProjectsService } from '../projects/projects.service.js';
 import { startTestApp, type TestApp } from '../testApp.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { answer, connect, json, refusal } from './testClient.js';
@@ -20,7 +21,7 @@ beforeEach(async () => {
   };
   orchestrator = await client('orchestrator');
   worker = await client('worker');
-  await answer(orchestrator, 'create_project', { name: 'Billing', keyPrefix: 'BIL' });
+  test.app.get(ProjectsService).create(test.user, { name: 'Billing', keyPrefix: 'BIL' });
 });
 
 afterEach(async () => {
@@ -33,12 +34,6 @@ const listed = () => json(orchestrator, 'list_projects');
 const billing = { key: 'BIL', name: 'Billing' };
 
 describe('a project color', () => {
-  it('is set on creation', async () => {
-    await answer(orchestrator, 'create_project', { name: 'Web', keyPrefix: 'WEB', color: 'red' });
-
-    expect(await listed()).toEqual([billing, { key: 'WEB', name: 'Web', color: 'red' }]);
-  });
-
   it('is changed, kept by other changes and cleared with null', async () => {
     await answer(orchestrator, 'update_project', { key: 'BIL', color: '#FF6B6B' });
     await answer(orchestrator, 'update_project', { key: 'BIL', name: 'Invoices' });
@@ -52,10 +47,7 @@ describe('a project color', () => {
   it.each([
     ['an unknown name', 'crimson', 'Use one of red, orange'],
     ['a color too dark to see', '#000080', 'too dark'],
-  ])('refuses %s, creating nothing', async (_case, color, message) => {
-    const create = { name: 'Web', keyPrefix: 'WEB', color };
-
-    expect(await refusal(orchestrator, 'create_project', create)).toContain(message);
+  ])('refuses %s', async (_case, color, message) => {
     expect(await refusal(orchestrator, 'update_project', { key: 'BIL', color })).toContain(message);
     expect(await listed()).toEqual([billing]);
   });
@@ -72,24 +64,17 @@ describe('a project color', () => {
   });
 
   it('cannot be set by a worker', async () => {
-    const create = { name: 'Web', keyPrefix: 'WEB', color: 'red' };
+    const change = { key: 'BIL', color: 'red' };
 
-    for (const [tool, input] of [
-      ['create_project', create],
-      ['update_project', { key: 'BIL', color: 'red' }],
-    ] as const) {
-      expect(await refusal(worker, tool, input)).toContain('Ask the orchestrator');
-    }
+    expect(await refusal(worker, 'update_project', change)).toContain('Ask the orchestrator');
     expect(await listed()).toEqual([billing]);
   });
 
-  it('has its valid values in the tool descriptions', async () => {
+  it('has its valid values in the tool description', async () => {
     const { tools } = await orchestrator.listTools();
 
-    for (const name of ['create_project', 'update_project']) {
-      const schema = tools.find((tool) => tool.name === name)?.inputSchema;
-      expect(JSON.stringify(schema)).toContain('violet');
-      expect(JSON.stringify(schema)).toContain('#38bdf8');
-    }
+    const schema = tools.find((tool) => tool.name === 'update_project')?.inputSchema;
+    expect(JSON.stringify(schema)).toContain('violet');
+    expect(JSON.stringify(schema)).toContain('#38bdf8');
   });
 });

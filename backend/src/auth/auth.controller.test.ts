@@ -85,6 +85,22 @@ describe('the session', () => {
       .expect(401);
   });
 
+  it.each(['orchestrator', 'worker'] as const)(
+    'is needed to create a project, which a %s token cannot',
+    async (role) => {
+      const { secret } = test.app.get(TokensService).create(test.user, { name: 'Claude', role });
+
+      await request(server())
+        .post('/api/projects')
+        .set('Authorization', `Bearer ${secret}`)
+        .send({ name: 'Billing', keyPrefix: 'BIL' })
+        .expect(401);
+
+      const web = await logInToApp(test.app);
+      await web.get('/api/projects').expect(200, []);
+    },
+  );
+
   it('is refused when unknown', async () => {
     await request(server()).get('/api/auth/me').set('Cookie', 'taskora_session=x').expect(401);
   });

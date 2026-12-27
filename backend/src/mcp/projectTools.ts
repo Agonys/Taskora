@@ -17,7 +17,11 @@ export function registerProjectTools(
 ): void {
   server.registerTool(
     'list_projects',
-    { description: 'Lists the projects with their keys and any color set.' },
+    {
+      description:
+        'Lists the projects with their keys and any color set. Only the user creates projects, ' +
+        'in the web page.',
+    },
     () =>
       toolResult(() =>
         projectsService
@@ -30,19 +34,6 @@ export function registerProjectTools(
             ...(color && { color }),
           })),
       ),
-  );
-
-  server.registerTool(
-    'create_project',
-    {
-      description: 'Creates a project. Its key prefix never changes.',
-      inputSchema: z.strictObject({
-        name: z.string(),
-        keyPrefix: z.string().describe('1 to 10 letters or digits, such as BIL'),
-        color: z.string().optional().describe(COLOR),
-      }),
-    },
-    (input) => toolResult(() => ({ key: projectsService.create(actor, input).key })),
   );
 
   server.registerTool(

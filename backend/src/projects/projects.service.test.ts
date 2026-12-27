@@ -19,10 +19,25 @@ const noLook = { color: null, icon: null, iconImage: null };
 
 describe('ProjectsService', () => {
   it('creates a project with an upper-case prefix', () => {
-    const created = service.create(test.orchestrator, { ...billing, keyPrefix: 'bil' });
+    const created = service.create(test.user, { ...billing, keyPrefix: 'bil' });
 
     expect(created).toEqual({ key: 'BIL', name: 'Billing', archived: false, ...noLook });
     expect(service.list(test.worker)).toEqual([created]);
+  });
+
+  it('creates for the user only, not for an agent', () => {
+    for (const agent of [test.orchestrator, test.worker]) {
+      expect(() => service.create(agent, billing)).toThrow('Only the user');
+    }
+    expect(service.list(test.user)).toEqual([]);
+  });
+
+  it('sets the color on creation, refusing one too dark to see', () => {
+    expect(service.create(test.user, { ...billing, color: 'red' }).color).toBe('red');
+    const dark = { name: 'Web', keyPrefix: 'WEB', color: '#000080' };
+
+    expect(() => service.create(test.user, dark)).toThrow('too dark');
+    expect(service.list(test.user)).toHaveLength(1);
   });
 
   it('keeps the prefix unique', () => {
@@ -135,7 +150,6 @@ describe('ProjectsService', () => {
   it('refuses changes from a worker', () => {
     service.create(test.user, billing);
 
-    expect(() => service.create(test.worker, { name: 'x', keyPrefix: 'X' })).toThrow('Workers');
     expect(() => service.update(test.worker, 'BIL', { archived: true })).toThrow('Workers');
   });
 

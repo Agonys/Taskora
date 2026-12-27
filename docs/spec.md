@@ -73,7 +73,8 @@ Reading and unarchiving still work.
 
 - The **orchestrator** acts as the user: same rights over projects and tickets, including every
   status and delete, but not over the user's [comments](#records), or another agent's. History shows
-  which of the two made a change.
+  which of the two made a change. The one thing it can't do with projects is create one: only the
+  user does, in the web page.
 - **Workers** can only use `list_projects`, `list_tickets`, `get_ticket`, `add_comment`,
   `edit_comment`, `delete_comment` and `attachment_commands`, and add and read attachments.
 - Each role has its own token, and a worker must never be handed the orchestrator's. Roles stop
@@ -128,7 +129,6 @@ HTTP transport; each agent's token sets its role and is the author of what it wr
 | Tool | Input | Returns |
 | --- | --- | --- |
 | `list_projects` | none | keys, names and any color set |
-| `create_project` | name, key prefix; optional color | key |
 | `update_project` | key; new name, color, archived flag | key |
 | `list_tickets` | project; optional statuses, label, text, waiting, trash, changed since, sort, order, limit, offset | tickets with key, title, status, priority, labels, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
 | `get_ticket` | key; optional comments and history | ticket with relations and attachments' id, name and size; with comments, their number in total if some were deleted |
@@ -194,7 +194,7 @@ volume and kept for 14 days; one is also made before each migration. The copy in
 ## Done when
 
 - An orchestrator can do everything with projects and tickets through MCP alone, delete and restore
-  included.
+  included, except create a project.
 - A worker token can't change a status or delete.
 - The user can do the same work in the web page.
 - The default user exists after the first start.

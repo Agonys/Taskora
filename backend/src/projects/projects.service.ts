@@ -36,7 +36,7 @@ export class ProjectsService {
   }
 
   create(actor: Actor, input: CreateProjectDto): ProjectDto {
-    requireManager(actor);
+    requireProjectCreator(actor);
 
     const name = requireText(input.name, 'name');
     const keyPrefix = input.keyPrefix.trim().toUpperCase();
@@ -205,6 +205,16 @@ export class ProjectsService {
 interface ProjectRow {
   project: typeof projects.$inferSelect;
   image: { tinted: boolean; updatedAt: string } | null;
+}
+
+/** Unlike other changes to projects, not even the orchestrator may do this. */
+function requireProjectCreator({ role }: Actor): void {
+  if (role === 'user') return;
+
+  throw new DomainError(
+    'forbidden',
+    'Only the user creates projects, in the web page. Ask the user.',
+  );
 }
 
 function requireUnlocked({ key, archived }: ProjectRecord, what: 'name' | typeof LOOK): void {

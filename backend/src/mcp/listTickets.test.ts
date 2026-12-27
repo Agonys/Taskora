@@ -1,6 +1,7 @@
 import type { Client } from '@modelcontextprotocol/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { TokenRole } from '../common/actor.js';
+import { ProjectsService } from '../projects/projects.service.js';
 import { startTestApp, type TestApp } from '../testApp.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { answer, connect, json } from './testClient.js';
@@ -20,7 +21,7 @@ beforeEach(async () => {
   };
   orchestrator = await connectAs('orchestrator');
   worker = await connectAs('worker');
-  await answer(orchestrator, 'create_project', { name: 'Billing', keyPrefix: 'BIL' });
+  test.app.get(ProjectsService).create(test.user, { name: 'Billing', keyPrefix: 'BIL' });
   await answer(orchestrator, 'create_ticket', { project: 'BIL', title: 'First' });
 });
 

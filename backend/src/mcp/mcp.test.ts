@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AttachmentsService } from '../attachments/attachments.service.js';
 import type { TokenRole } from '../common/actor.js';
 import { DATABASE, type Database } from '../database/database.module.js';
+import { ProjectsService } from '../projects/projects.service.js';
 import { startTestApp, type TestApp } from '../testApp.js';
 import { TokensService } from '../tokens/tokens.service.js';
 import { answer, call, connect, json, refusal } from './testClient.js';
@@ -18,7 +19,7 @@ beforeEach(async () => {
   url = new URL('/mcp', await test.app.getUrl());
   orchestrator = await connect(url, createToken('orchestrator').secret);
   worker = await connect(url, createToken('worker').secret);
-  await call(orchestrator, 'create_project', { name: 'Billing', keyPrefix: 'BIL' });
+  test.app.get(ProjectsService).create(test.user, { name: 'Billing', keyPrefix: 'BIL' });
   await call(orchestrator, 'create_ticket', { project: 'BIL', title: 'First' });
 });
 
@@ -39,7 +40,6 @@ describe('the endpoint', () => {
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       'add_comment',
       'attachment_commands',
-      'create_project',
       'create_ticket',
       'delete_attachment',
       'delete_comment',
@@ -89,10 +89,8 @@ describe('the endpoint', () => {
 });
 
 describe('projects', () => {
-  it('creates, lists, renames and archives them', async () => {
-    expect(await json(orchestrator, 'create_project', { name: 'Web', keyPrefix: 'web' })).toEqual({
-      key: 'WEB',
-    });
+  it('lists, renames and archives them', async () => {
+    test.app.get(ProjectsService).create(test.user, { name: 'Web', keyPrefix: 'WEB' });
     await answer(orchestrator, 'update_project', { key: 'WEB', name: 'Site', archived: true });
 
     expect(await json(orchestrator, 'list_projects')).toEqual([
@@ -114,10 +112,14 @@ describe('projects', () => {
     expect(await json(orchestrator, 'list_projects')).toEqual([{ key: 'BIL', name: 'Invoices' }]);
   });
 
-  it('says what to do about a taken prefix', async () => {
-    const input = { name: 'Again', keyPrefix: 'BIL' };
+  it.each(['orchestrator', 'worker'] as const)('cannot be created by a %s', async (role) => {
+    const client = role === 'orchestrator' ? orchestrator : worker;
+    const input = { name: 'Web', keyPrefix: 'WEB' };
 
-    expect(await refusal(orchestrator, 'create_project', input)).toContain('Choose another');
+    await expect(client.callTool({ name: 'create_project', arguments: input })).rejects.toThrow(
+      'create_project',
+    );
+    expect(await json(orchestrator, 'list_projects')).toEqual([{ key: 'BIL', name: 'Billing' }]);
   });
 });
 
@@ -288,7 +290,6 @@ describe('a worker', () => {
   });
 
   it.each([
-    ['create_project', { name: 'Web', keyPrefix: 'WEB' }],
     ['update_project', { key: 'BIL', archived: true }],
     ['create_ticket', { project: 'BIL', title: 'Mine' }],
     ['update_ticket', { key: 'BIL-1', status: 'Done' }],

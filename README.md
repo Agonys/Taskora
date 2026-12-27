@@ -55,14 +55,14 @@ The MCP endpoint of the Docker copy is `http://127.0.0.1:2137/mcp`, over Streama
 
 The token sets what the agent may do and signs what it writes. Never give a worker the
 orchestrator's token. Roles guard against mistakes, not against an agent that has a shell and goes
-looking for another token.
+looking for another token. Only you can create a project, in the web page.
 
 | Tools | Orchestrator | Worker |
 | --- | :---: | :---: |
 | `list_projects`, `list_tickets`, `get_ticket` | yes | yes |
 | `add_comment`, `edit_comment`, `delete_comment` | yes | yes |
 | `attachment_commands` | yes | yes |
-| `create_project`, `update_project` | yes | no |
+| `update_project` | yes | no |
 | `create_ticket`, `update_ticket`, `trash_ticket`, `restore_ticket`, `link_tickets` | yes | no |
 | `delete_attachment` | yes | no |
 

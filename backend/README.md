@@ -57,7 +57,7 @@ claude mcp add --transport http taskora http://127.0.0.1:3000/mcp \
 
 Other clients need the same address and header. Workers can use `list_projects`, `list_tickets`,
 `get_ticket`, `add_comment`, `edit_comment`, `delete_comment` and `attachment_commands`; the other
-tools refuse them.
+tools refuse them. No agent can create a project: only you do, in the web page.
 
 `ALLOW_IMPORT=true` adds two tools for the orchestrator, to
 [import from another tracker](../docs/running.md#import-from-another-tracker).
