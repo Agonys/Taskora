@@ -1,6 +1,7 @@
 <script lang="ts">
   import Plus from '@lucide/svelte/icons/plus';
   import { Combobox } from 'bits-ui';
+  import { tick } from 'svelte';
   import { Input } from '#lib/shared/components/ui/input/index.js';
   import LabelChip from '#lib/shared/labels/LabelChip.svelte';
   import { labelStore } from '#lib/shared/labels/labelStore.svelte.ts';
@@ -35,13 +36,21 @@
     ...free.filter((name) => name !== exact && name.toUpperCase().includes(text.toUpperCase())),
   ]);
 
-  function add(values: string[]) {
+  async function add(values: string[]) {
     const picked = values.filter((value) => !chosen.includes(value));
     if (!picked.length) return;
     // Only new text is split: an existing name may hold a comma.
     onAdd(picked.flatMap((value) => (known.includes(value) ? [value] : parseLabels(value))));
     typed = '';
-    isOpen = false;
+    // The list stays open for the next pick. With nothing left to suggest it would only be
+    // hidden, and come back once a label is removed.
+    isOpen = free.some((name) => !picked.includes(name));
+    if (!isOpen) return;
+
+    // Bits goes on highlighting the picked item, which is gone, and the arrow keys stop working.
+    // Telling it about the emptied field makes it highlight the first one again.
+    await tick();
+    document.getElementById(id)?.dispatchEvent(new Event('input', { bubbles: true }));
   }
 </script>
 
@@ -59,7 +68,8 @@
       <Input {...props} value={typed} placeholder="Add a label" autocomplete="off" />
     {/snippet}
   </Combobox.Input>
-  {#if isNew || matches.length}
+  <!-- `isOpen` too: Bits would show a list again that was emptied while it was closing. -->
+  {#if isOpen && (isNew || matches.length)}
     <Combobox.Portal>
       <Combobox.Content
         sideOffset={4}

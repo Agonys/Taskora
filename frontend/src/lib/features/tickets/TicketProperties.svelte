@@ -33,6 +33,9 @@
   const save = (changes: Schemas['UpdateTicket']) =>
     change(() => updateTicket(ticket.key, changes));
 
+  const saveLabelsOf = (key: string) => (labels: string[]) =>
+    change(() => updateTicket(key, { labels }));
+
   type SelectEvent = Event & { currentTarget: HTMLSelectElement };
 
   // A refused choice must not stay in the field as if it had been saved.
@@ -111,13 +114,16 @@
     </NativeSelect.Root>
   </div>
 
-  <TicketLabels
-    ticketKey={ticket.key}
-    labels={ticket.labels}
-    {isTrashed}
-    {isLocked}
-    onSave={(labels: string[]) => save({ labels })}
-  />
+  <!-- A save can wait for the one before, so it is tied to its ticket, not to the one shown. -->
+  {#key ticket.key}
+    <TicketLabels
+      ticketKey={ticket.key}
+      labels={ticket.labels}
+      {isTrashed}
+      {isLocked}
+      onSave={saveLabelsOf(ticket.key)}
+    />
+  {/key}
 
   <div class="space-y-1.5">
     <Label for="ticket-due">Due date</Label>

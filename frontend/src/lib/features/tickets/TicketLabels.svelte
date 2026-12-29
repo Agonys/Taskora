@@ -1,9 +1,9 @@
 <script lang="ts">
-  import X from '@lucide/svelte/icons/x';
   import LabelChip from '#lib/shared/labels/LabelChip.svelte';
   import { labelStore } from '#lib/shared/labels/labelStore.svelte.ts';
   import { Label } from '#lib/shared/components/ui/label/index.js';
   import LabelInput from './LabelInput.svelte';
+  import { createSaveQueue } from './saveQueue.ts';
 
   type Props = {
     ticketKey: string;
@@ -19,35 +19,38 @@
 
   let typed = $state('');
 
+  // What was chosen and is still being saved. A save sends the whole list, so the next one must
+  // start from this and not from the ticket's, which is behind.
+  let unsaved = $state.raw<string[]>();
+  const shown = $derived(unsaved ?? labels);
+  const queue = createSaveQueue(() => (unsaved = undefined));
+
   async function save(changed: string[]) {
-    await onSave(changed);
-    // A new label gets its color.
-    await labelStore.refresh();
+    unsaved = changed;
+    await queue(async () => {
+      await onSave(changed);
+      // A new label gets its color.
+      await labelStore.refresh();
+    });
   }
 
   async function add(added: string[]) {
-    await save([...labels, ...added]);
+    await save([...shown, ...added]);
   }
 </script>
 
 <div class="space-y-1.5">
   <Label for="ticket-label">Labels</Label>
-  {#if labels.length > 0}
+  {#if shown.length > 0}
     <ul class="flex flex-wrap gap-1.5">
-      {#each labels as label (label)}
-        <li class="flex items-center gap-0.5">
-          <LabelChip {label} of={ticketKey} />
-          {#if !isTrashed}
-            <button
-              type="button"
-              class="text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:hover:text-muted-foreground"
-              disabled={isLocked}
-              aria-label="Remove label {label}"
-              onclick={() => save(labels.filter((other) => other !== label))}
-            >
-              <X class="size-3" aria-hidden="true" />
-            </button>
-          {/if}
+      {#each shown as label (label)}
+        <li class="flex">
+          <LabelChip
+            {label}
+            of={ticketKey}
+            onRemove={isTrashed ? undefined : () => save(shown.filter((other) => other !== label))}
+            isRemoveDisabled={isLocked}
+          />
         </li>
       {/each}
     </ul>
@@ -55,7 +58,7 @@
   <LabelInput
     id="ticket-label"
     {projectKey}
-    chosen={labels}
+    chosen={shown}
     bind:typed
     disabled={isTrashed || isLocked}
     onAdd={add}

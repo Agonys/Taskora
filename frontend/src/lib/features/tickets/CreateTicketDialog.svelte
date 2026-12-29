@@ -1,5 +1,4 @@
 <script lang="ts">
-  import X from '@lucide/svelte/icons/x';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { attempt } from '#lib/shared/api/errors.ts';
@@ -106,16 +105,12 @@
       {#if labels.length}
         <ul class="flex flex-wrap gap-1.5" aria-label="Chosen labels">
           {#each labels as label (label)}
-            <li class="flex items-center gap-0.5">
-              <LabelChip {label} of={projectKey} />
-              <button
-                type="button"
-                class="text-muted-foreground hover:text-foreground"
-                aria-label="Remove label {label}"
-                onclick={() => (labels = labels.filter((other) => other !== label))}
-              >
-                <X class="size-3" aria-hidden="true" />
-              </button>
+            <li class="flex">
+              <LabelChip
+                {label}
+                of={projectKey}
+                onRemove={() => (labels = labels.filter((other) => other !== label))}
+              />
             </li>
           {/each}
         </ul>
