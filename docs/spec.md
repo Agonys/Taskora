@@ -13,20 +13,20 @@ fields, public sign-up, expiring claims.
 
 ## Records
 
-| Record | Fields |
-| --- | --- |
-| User | name, password hash; one default user in version 1 |
-| Token | user, name, role (orchestrator, worker), project access (all, or a list), token hash; for an agent that [signed in](#signing-in), an expiry date instead of the hash |
-| OAuth token | token it belongs to, client, hashes of an access and a refresh token, expiry |
-| OAuth client | name, redirect addresses; only clients that registered themselves |
-| Project | user, name, key prefix (`BIL`), archived, color (optional), icon (optional) |
-| Ticket | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
-| Comment | ticket, author, body (Markdown), needs user, resolves, created_at |
-| Relation | from ticket, to ticket, type |
-| Attachment | ticket, author, file name, content type, size, file, created_at |
-| Label | project, name, color; a ticket has any number of its project's labels |
-| Upload limits | project, largest file, uploads per 10 minutes, files per ticket, total storage; only for a project whose limits were changed |
-| Activity | ticket, user or token, field, old value, new value, created_at |
+| Record        | Fields                                                                                                                                                                                   |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User          | name, password hash; one default user in version 1                                                                                                                                       |
+| Token         | user, name, role (orchestrator, worker), project access (all, or a list), token hash; for an agent that [signed in](#signing-in), an expiry date instead of the hash                     |
+| OAuth token   | token it belongs to, client, hashes of an access and a refresh token, expiry                                                                                                             |
+| OAuth client  | name, redirect addresses; only clients that registered themselves                                                                                                                        |
+| Project       | user, name, key prefix (`BIL`), archived, color (optional), icon (optional)                                                                                                              |
+| Ticket        | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
+| Comment       | ticket, author, body (Markdown), needs user, resolves, created_at                                                                                                                        |
+| Relation      | from ticket, to ticket, type                                                                                                                                                             |
+| Attachment    | ticket, author, file name, content type, size, file, created_at                                                                                                                          |
+| Label         | project, name, color; a ticket has any number of its project's labels                                                                                                                    |
+| Upload limits | project, largest file, uploads per 10 minutes, files per ticket, total storage; only for a project whose limits were changed                                                             |
+| Activity      | ticket, user or token, field, old value, new value, created_at                                                                                                                           |
 
 Ticket keys count up per project and are never reused. Relation types: `parent` (one per ticket),
 `blocks`, `related`. Cycles in `parent` and `blocks` are rejected.
@@ -95,13 +95,13 @@ labels can't be changed.
 
 For the web page only:
 
-| Request | Does |
-| --- | --- |
-| `GET /api/labels` | the labels and their ticket counts; `?project=BIL` for one project's |
-| `POST /api/labels` | defines one |
-| `PATCH /api/labels/{id}` | renames or recolors one |
-| `POST /api/labels/{id}/merge` | merges it into the label given as `into` |
-| `DELETE /api/labels/{id}` | deletes one |
+| Request                       | Does                                                                 |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `GET /api/labels`             | the labels and their ticket counts; `?project=BIL` for one project's |
+| `POST /api/labels`            | defines one                                                          |
+| `PATCH /api/labels/{id}`      | renames or recolors one                                              |
+| `POST /api/labels/{id}/merge` | merges it into the label given as `into`                             |
+| `DELETE /api/labels/{id}`     | deletes one                                                          |
 
 ## Statuses and roles
 
@@ -189,12 +189,12 @@ loses its metadata, such as EXIF (its orientation is applied first), and a PNG i
 Files travel over HTTP, never through MCP, with the web page's session, an agent's bearer token or a
 temporary one:
 
-| Request | Does |
-| --- | --- |
-| `GET /api/tickets/{key}/attachments` | lists them |
-| `POST /api/tickets/{key}/attachments` | adds one, sent as the multipart field `file`; `?optimize=false` stores it exactly |
-| `GET /api/tickets/{key}/attachments/{id}` | downloads one |
-| `DELETE /api/tickets/{key}/attachments/{id}` | deletes one |
+| Request                                      | Does                                                                              |
+| -------------------------------------------- | --------------------------------------------------------------------------------- |
+| `GET /api/tickets/{key}/attachments`         | lists them                                                                        |
+| `POST /api/tickets/{key}/attachments`        | adds one, sent as the multipart field `file`; `?optimize=false` stores it exactly |
+| `GET /api/tickets/{key}/attachments/{id}`    | downloads one                                                                     |
+| `DELETE /api/tickets/{key}/attachments/{id}` | deletes one                                                                       |
 
 `attachment_commands` puts a temporary token into its commands, so that agents need not hold their
 own token in a variable. It only uploads and downloads the files of that one ticket: it lists and
@@ -211,12 +211,12 @@ as a file.
 
 A safety net against accidents, such as an upload loop. Each project has these, with a default:
 
-| Limit | Default | Counted | Refused with |
-| --- | --- | --- | --- |
-| Largest file size | 10 MB, at most 100 MB | on the uploaded file, before compressing | 413 |
-| Uploads per 10 minutes | 50 | uploads to the project, also of files deleted since | 429 |
-| Files per ticket | 50 | files now on the ticket | 409 |
-| Total storage | 1 GB | files now in the project as stored, trashed tickets' included | 413 |
+| Limit                  | Default               | Counted                                                       | Refused with |
+| ---------------------- | --------------------- | ------------------------------------------------------------- | ------------ |
+| Largest file size      | 10 MB, at most 100 MB | on the uploaded file, before compressing                      | 413          |
+| Uploads per 10 minutes | 50                    | uploads to the project, also of files deleted since           | 429          |
+| Files per ticket       | 50                    | files now on the ticket                                       | 409          |
+| Total storage          | 1 GB                  | files now in the project as stored, trashed tickets' included | 413          |
 
 MB and GB are 1024-based. The limits apply to everyone, the user included, and to every way of
 uploading. Only the user changes them, on the Projects page, and not while the project is archived;
@@ -237,10 +237,10 @@ against the files per ticket, such as (39/50), with a notice from 80%.
 
 For the web page only:
 
-| Request | Does |
-| --- | --- |
+| Request                                 | Does                                                                                |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
 | `GET /api/projects/{key}/upload-limits` | the limits, their defaults, the storage used and the uploads in the last 10 minutes |
-| `PUT /api/projects/{key}/upload-limits` | sets all four limits, sizes in bytes |
+| `PUT /api/projects/{key}/upload-limits` | sets all four limits, sizes in bytes                                                |
 
 ## Waiting on you
 
@@ -257,30 +257,30 @@ habit, not enforced by the server.
 
 HTTP transport; each agent's token, created by hand or by [signing in](#signing-in), sets its role and is the author of what it writes.
 
-| Tool | Input | Returns |
-| --- | --- | --- |
-| `list_projects` | none | keys, names and any color set |
-| `update_project` | key; new name, color, archived flag | key |
-| `list_labels` | project | names with how many tickets use each |
-| `list_tickets` | project; optional statuses, label, text, waiting, trash, changed since, sort, order, limit, offset | tickets with key, title, status, priority, labels, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
-| `get_ticket` | key; optional comments and history | ticket with relations and attachments' id, name and size; with comments, their number in total if some were deleted |
-| `create_ticket` | project, title; optional fields | key |
-| `update_ticket` | key and only the changed fields; labels to add or remove, text to append to the description; version to replace title or description | key, status, version |
-| `trash_ticket` | key | confirmation |
-| `restore_ticket` | key | confirmation |
-| `add_comment` | key, body, needs user or resolves flag | comment id |
-| `edit_comment` | key, comment id, body | comment id |
-| `delete_comment` | key, comment id | confirmation |
-| `link_tickets` | from, to, type, remove flag | confirmation |
-| `attachment_commands` | key | the curl commands to upload and download the ticket's files, with a temporary token |
-| `delete_attachment` | key, attachment id | confirmation |
+| Tool                  | Input                                                                                                                                | Returns                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_projects`       | none                                                                                                                                 | keys, names and any color set                                                                                                                  |
+| `update_project`      | key; new name, color, archived flag                                                                                                  | key                                                                                                                                            |
+| `list_labels`         | project                                                                                                                              | names with how many tickets use each                                                                                                           |
+| `list_tickets`        | project; optional statuses, label, text, waiting, trash, changed since, sort, order, limit, offset                                   | tickets with key, title, status, priority, labels, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
+| `get_ticket`          | key; optional comments and history                                                                                                   | ticket with relations and attachments' id, name and size; with comments, their number in total if some were deleted                            |
+| `create_ticket`       | project, title; optional fields                                                                                                      | key                                                                                                                                            |
+| `update_ticket`       | key and only the changed fields; labels to add or remove, text to append to the description; version to replace title or description | key, status, version                                                                                                                           |
+| `trash_ticket`        | key                                                                                                                                  | confirmation                                                                                                                                   |
+| `restore_ticket`      | key                                                                                                                                  | confirmation                                                                                                                                   |
+| `add_comment`         | key, body, needs user or resolves flag                                                                                               | comment id                                                                                                                                     |
+| `edit_comment`        | key, comment id, body                                                                                                                | comment id                                                                                                                                     |
+| `delete_comment`      | key, comment id                                                                                                                      | confirmation                                                                                                                                   |
+| `link_tickets`        | from, to, type, remove flag                                                                                                          | confirmation                                                                                                                                   |
+| `attachment_commands` | key                                                                                                                                  | the curl commands to upload and download the ticket's files, with a temporary token                                                            |
+| `delete_attachment`   | key, attachment id                                                                                                                   | confirmation                                                                                                                                   |
 
 With `ALLOW_IMPORT=true`, off by default, an orchestrator token is also offered:
 
-| Tool | Input | Returns |
-| --- | --- | --- |
-| `import_ticket` | as `create_ticket`, created at; optional number, updated, started and completed at | key |
-| `import_comment` | key, body, created at; optional author name | comment id |
+| Tool             | Input                                                                              | Returns    |
+| ---------------- | ---------------------------------------------------------------------------------- | ---------- |
+| `import_ticket`  | as `create_ticket`, created at; optional number, updated, started and completed at | key        |
+| `import_comment` | key, body, created at; optional author name                                        | comment id |
 
 An old attachment is uploaded over HTTP with `?createdAt=` and optionally `&author=`, which only
 work while `ALLOW_IMPORT=true`, for the orchestrator.
@@ -296,13 +296,17 @@ description and comments. It ignores the case of any letter, but not diacritics:
 
 The logo and favicon are `assets/logo.svg`.
 
-Board (drag between statuses), list (sort and search), waiting-on-you list, ticket page (edit,
-comments, relations, attachments, history), [labels](#labels), projects and tokens, connections included. Agents' changes appear without a reload;
-refreshing every few seconds is enough. Files are added with a picker, by dropping or by pasting,
-with a "Compress images" box that starts ticked; images are previewed and deleting asks first. A
-parent's page adds subtasks and shows how many are done, leaving out canceled and trashed ones, and a
-subtask's board card names its parent. Rendered Markdown is sanitised, because agents write it, and
-shows no images but attached ones.
+Board (drag between statuses), list (sort, search and filter), waiting-on-you list, ticket page
+(edit, comments, relations, attachments, history), [labels](#labels), projects and tokens,
+connections included. Agents' changes appear without a reload; refreshing every few seconds is
+enough. Files are added with a picker, by dropping or by pasting, with a "Compress images" box that
+starts ticked; images are previewed and deleting asks first. A parent's page adds subtasks and shows
+how many are done, leaving out canceled and trashed ones, and a subtask's board card names its parent.
+Rendered Markdown is sanitised, because agents write it, and shows no images but attached ones.
+
+The list filters by status and by label, with any number of each ticked: a ticket is shown if it has
+one of the ticked statuses and one of the ticked labels, and matches the search. Nothing ticked
+filters nothing.
 
 In descriptions and comments, a link to a ticket on this server, or its key standing alone between
 spaces, shows as a badge with status, key and title that opens the ticket. Keys in code and keys of

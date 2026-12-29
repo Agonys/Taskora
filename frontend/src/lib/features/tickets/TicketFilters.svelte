@@ -2,24 +2,29 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import { Button } from '#lib/shared/components/ui/button/index.js';
   import { Input } from '#lib/shared/components/ui/input/index.js';
-  import * as NativeSelect from '#lib/shared/components/ui/native-select/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
+  import LabelChip from '#lib/shared/labels/LabelChip.svelte';
   import { STATUSES } from './fields.ts';
+  import FilterMenu from './FilterMenu.svelte';
+  import StatusText from './StatusText.svelte';
 
   type Props = {
     text: string;
-    status: Schemas['TicketStatus'] | '';
-    label: string;
+    statuses: Schemas['TicketStatus'][];
+    selectedLabels: string[];
     trash: boolean;
+    /** The project's labels, which can be ticked. */
     labels: string[];
+    projectKey: string;
   };
 
   let {
     text = $bindable(),
-    status = $bindable(),
-    label = $bindable(),
+    statuses = $bindable(),
+    selectedLabels = $bindable(),
     trash = $bindable(),
     labels,
+    projectKey,
   }: Props = $props();
 </script>
 
@@ -31,18 +36,21 @@
     aria-label="Search tickets"
     class="w-full sm:w-56"
   />
-  <NativeSelect.Root bind:value={status} aria-label="Status filter">
-    <NativeSelect.Option value="">Any status</NativeSelect.Option>
-    {#each STATUSES as option (option)}
-      <NativeSelect.Option value={option}>{option}</NativeSelect.Option>
-    {/each}
-  </NativeSelect.Root>
-  <NativeSelect.Root bind:value={label} aria-label="Label filter">
-    <NativeSelect.Option value="">Any label</NativeSelect.Option>
-    {#each labels as option (option)}
-      <NativeSelect.Option value={option}>{option}</NativeSelect.Option>
-    {/each}
-  </NativeSelect.Root>
+  <FilterMenu name="Status" options={STATUSES} bind:selected={statuses}>
+    {#snippet option(status)}
+      <StatusText {status} />
+    {/snippet}
+  </FilterMenu>
+  <FilterMenu
+    name="Label"
+    options={labels}
+    bind:selected={selectedLabels}
+    emptyText="No labels in this project"
+  >
+    {#snippet option(label)}
+      <LabelChip {label} of={projectKey} />
+    {/snippet}
+  </FilterMenu>
   <Button
     variant={trash ? 'default' : 'outline'}
     aria-pressed={trash}

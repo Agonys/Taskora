@@ -7,6 +7,7 @@
   import { labelStore } from '#lib/shared/labels/labelStore.svelte.ts';
   import CreateTicketDialog from './CreateTicketDialog.svelte';
   import { listTickets, restoreTicket, type ListQuery, type SortField } from './ticketApi.ts';
+  import { filterTickets } from './ticketFilter.ts';
   import TicketFilters from './TicketFilters.svelte';
   import TicketTable from './TicketTable.svelte';
 
@@ -15,8 +16,8 @@
   const { projectKey, projectName }: Props = $props();
 
   let text = $state('');
-  let status = $state<Schemas['TicketStatus'] | ''>('');
-  let label = $state('');
+  let statuses = $state<Schemas['TicketStatus'][]>([]);
+  let selectedLabels = $state<string[]>([]);
   let trash = $state(false);
   let sort = $state<SortField>('updatedAt');
   let order = $state<NonNullable<ListQuery['order']>>('desc');
@@ -28,8 +29,6 @@
       sort,
       order,
       trash: trash ? 'true' : 'false',
-      ...(status && { status }),
-      ...(label && { label }),
       ...(text && { text }),
     }),
   );
@@ -38,10 +37,14 @@
   const labels = $derived(labelStore.inProject(projectKey).map((entry) => entry.name));
   // A renamed or deleted label would leave the filter on a name that isn't offered.
   $effect(() => {
-    if (labelStore.isLoaded && label && !labels.includes(label)) label = '';
+    if (!labelStore.isLoaded || selectedLabels.every((label) => labels.includes(label))) return;
+    selectedLabels = selectedLabels.filter((label) => labels.includes(label));
   });
 
-  const isFiltered = $derived(Boolean(text || status || label));
+  const shown = $derived(
+    tickets.data && filterTickets(tickets.data, { statuses, labels: selectedLabels }),
+  );
+  const isFiltered = $derived(Boolean(text || statuses.length || selectedLabels.length));
 
   function sortBy(field: SortField) {
     if (field === sort) {
@@ -67,21 +70,21 @@
     </Button>
   </div>
 
-  <TicketFilters bind:text bind:status bind:label bind:trash {labels} />
+  <TicketFilters bind:text bind:statuses bind:selectedLabels bind:trash {labels} {projectKey} />
 
   {#if tickets.error}
     <p role="alert" class="text-sm text-destructive">{tickets.error}</p>
   {/if}
 
-  {#if tickets.data?.length}
+  {#if shown?.length}
     <TicketTable
-      tickets={tickets.data}
+      tickets={shown}
       {sort}
       {order}
       onSort={sortBy}
       onRestore={trash ? restore : undefined}
     />
-  {:else if tickets.data}
+  {:else if shown}
     <p class="rounded-lg border bg-card p-6 text-center text-sm text-muted-foreground">
       {#if isFiltered}
         No tickets match.
