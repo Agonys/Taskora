@@ -7,6 +7,8 @@ const STATUS_CODES = {
   forbidden: HttpStatus.FORBIDDEN,
   not_found: HttpStatus.NOT_FOUND,
   conflict: HttpStatus.CONFLICT,
+  too_large: HttpStatus.PAYLOAD_TOO_LARGE,
+  too_many: HttpStatus.TOO_MANY_REQUESTS,
 } as const satisfies Record<ErrorCode, HttpStatus>;
 
 @Catch(DomainError)

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, count, eq, gte, inArray, isNotNull, type SQLWrapper } from 'drizzle-orm';
 import type { Actor } from '../common/actor.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import type { ActivityChange, ActivityDto } from './activity.dto.js';
@@ -28,6 +28,27 @@ export class ActivityService {
         createdAt,
       })
       .run();
+  }
+
+  /**
+   * How many files were added to these tickets since then. Counted here, because a deleted file
+   * leaves its entry behind. An imported one is dated when it was first added, not when imported.
+   */
+  countUploads(ticketIds: SQLWrapper, since: string): number {
+    const row = this.database
+      .select({ uploads: count() })
+      .from(activity)
+      .where(
+        and(
+          inArray(activity.ticketId, ticketIds),
+          eq(activity.field, 'attachment'),
+          isNotNull(activity.newValue),
+          gte(activity.createdAt, since),
+        ),
+      )
+      .get();
+
+    return row?.uploads ?? 0;
   }
 
   /** Oldest first. The caller has checked that the actor may see the ticket. */

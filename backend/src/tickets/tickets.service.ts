@@ -136,6 +136,17 @@ export class TicketsService {
     return toDto(this.findRecord(actor, key));
   }
 
+  /**
+   * The ids of a project's tickets, trashed ones included, as a subquery for another feature's
+   * query. The caller has checked that the actor may see the project.
+   */
+  idsInProject(projectId: number) {
+    return this.database
+      .select({ id: tickets.id })
+      .from(tickets)
+      .where(eq(tickets.projectId, projectId));
+  }
+
   /** Also finds trashed tickets. */
   findRecord(actor: Actor, key: string): TicketRecord {
     const row = this.database

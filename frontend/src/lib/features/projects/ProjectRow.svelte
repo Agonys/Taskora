@@ -7,6 +7,7 @@
   import ConnectAgentDialog from './ConnectAgentDialog.svelte';
   import ProjectLookDialog from './ProjectLookDialog.svelte';
   import { projectStore } from './projectStore.svelte.ts';
+  import UploadLimitsDialog from './UploadLimitsDialog.svelte';
 
   type Props = { project: Schemas['Project'] };
 
@@ -46,6 +47,7 @@
   </Table.Cell>
   <Table.Cell class="text-right">
     <ConnectAgentDialog {project} />
+    <UploadLimitsDialog {project} />
     <Button
       variant="ghost"
       size="sm"

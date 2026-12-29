@@ -12,12 +12,11 @@ import {
   type AttachmentDto,
   type AttachmentFileDto,
   type CreateAttachmentDto,
-  MAX_ATTACHMENT_BYTES,
-  TOO_LARGE_MESSAGE,
 } from './attachments.dto.js';
 import { attachments } from './attachments.schema.js';
 import { detectContentType } from './contentType.js';
 import { ImageOptimizerService } from './imageOptimizer.service.js';
+import { UploadLimitsService } from './uploadLimits.service.js';
 
 const LONGEST_FILE_NAME = 200;
 
@@ -44,15 +43,16 @@ export class AttachmentsService {
     private readonly ticketsService: TicketsService,
     private readonly activityService: ActivityService,
     private readonly imageOptimizerService: ImageOptimizerService,
+    private readonly uploadLimitsService: UploadLimitsService,
   ) {}
 
   /** Open to every role, except with an old date or author, which is importing. */
   async add(actor: Actor, key: string, input: CreateAttachmentDto): Promise<AttachmentDto> {
     const origin = this.originOf(actor, input);
     const fileName = cleanFileName(input.fileName);
-    if (input.data.length > MAX_ATTACHMENT_BYTES) {
-      throw new DomainError('invalid', TOO_LARGE_MESSAGE);
-    }
+    // Before the work on the image.
+    const target = this.ticketsService.findLiveRecord(actor, key);
+    this.uploadLimitsService.requireFileSize(target, input.data.length);
     // Before the transaction, which can't wait for anything.
     const data =
       input.optimize === false ? input.data : await this.imageOptimizerService.optimize(input.data);
@@ -60,6 +60,11 @@ export class AttachmentsService {
     return this.database.transaction(
       () => {
         const ticket = this.ticketsService.findLiveRecord(actor, key);
+        this.uploadLimitsService.requireRoom({
+          ticket,
+          storedBytes: data.length,
+          isImport: input.createdAt !== undefined,
+        });
         const row = this.database
           .insert(attachments)
           .values({
@@ -86,6 +91,11 @@ export class AttachmentsService {
       },
       { behavior: 'immediate' },
     );
+  }
+
+  /** The largest file the ticket's project takes, for those about to upload one. */
+  maxFileBytes(actor: Actor, key: string): number {
+    return this.uploadLimitsService.maxFileBytes(this.ticketsService.findRecord(actor, key));
   }
 
   list(actor: Actor, key: string): AttachmentDto[] {

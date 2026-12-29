@@ -97,6 +97,9 @@ name and project access of the agent that asked for it, lasts 10 minutes, and st
 is revoked or the server restarts. A token created by hand works on the attachment routes too, for
 scripts; the access token of an agent that signed in doesn't.
 
+Each project has [upload limits](../docs/spec.md#upload-limits), which these commands keep to as
+well. With `--fail-with-body`, curl prints the refusal, which names the limit and its value.
+
 ### Signing in
 
 | Route                                                                                          | Does                                             |

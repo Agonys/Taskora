@@ -36,14 +36,16 @@ import {
   type UploadedFileDto,
 } from '../common/upload.js';
 import { attachmentSchema, uploadQuerySchema } from './attachments.api.dto.js';
-import {
-  type AttachmentDto,
-  MAX_ATTACHMENT_BYTES,
-  TOO_LARGE_MESSAGE,
-  type UploadOptions,
-} from './attachments.dto.js';
+import type { AttachmentDto, UploadOptions } from './attachments.dto.js';
 import { AttachmentsService } from './attachments.service.js';
 import { toDownload } from './download.js';
+import { formatBytes, LARGEST_MAX_FILE_BYTES } from './uploadLimits.dto.js';
+
+// The project's own limit, usually lower, is checked by the service. This one stops a file from
+// filling the memory while it is read.
+const TOO_LARGE_MESSAGE =
+  `The file is over the largest file size any project can be given, ` +
+  `${formatBytes(LARGEST_MAX_FILE_BYTES)}.`;
 
 @ApiController('tickets/:key/attachments')
 @AcceptsToken()
@@ -58,7 +60,7 @@ export class AttachmentsController {
 
   @Post()
   @AcceptsFileToken()
-  @UseInterceptors(fileUpload(MAX_ATTACHMENT_BYTES))
+  @UseInterceptors(fileUpload(LARGEST_MAX_FILE_BYTES))
   @UseFilters(tooLargeFilter(TOO_LARGE_MESSAGE))
   @ApiConsumes('multipart/form-data')
   @ApiBody({

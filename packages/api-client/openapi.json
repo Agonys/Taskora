@@ -1234,6 +1234,104 @@
         ]
       }
     },
+    "/api/projects/{key}/upload-limits": {
+      "get": {
+        "operationId": "UploadLimitsController_get",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectUploadLimits"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "UploadLimits"
+        ]
+      },
+      "put": {
+        "operationId": "UploadLimitsController_set",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadLimits"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectUploadLimits"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "UploadLimits"
+        ]
+      }
+    },
     "/api/tickets/{key}/restore": {
       "post": {
         "operationId": "TicketsController_restore",
@@ -2454,6 +2552,81 @@
             ]
           }
         },
+        "additionalProperties": false
+      },
+      "ProjectUploadLimits": {
+        "type": "object",
+        "properties": {
+          "limits": {
+            "$ref": "#/components/schemas/UploadLimits"
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "storageBytes": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "recentUploads": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "storageBytes",
+              "recentUploads"
+            ],
+            "additionalProperties": false
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/UploadLimits"
+          },
+          "largestMaxFileBytes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "limits",
+          "usage",
+          "defaults",
+          "largestMaxFileBytes"
+        ],
+        "additionalProperties": false
+      },
+      "UploadLimits": {
+        "type": "object",
+        "properties": {
+          "maxFileBytes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "uploadsPerWindow": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "maxFilesPerTicket": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "maxStorageBytes": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "maxFileBytes",
+          "uploadsPerWindow",
+          "maxFilesPerTicket",
+          "maxStorageBytes"
+        ],
         "additionalProperties": false
       },
       "CreateTicket": {

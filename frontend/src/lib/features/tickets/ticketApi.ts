@@ -64,6 +64,12 @@ export function unlinkTickets(link: Schemas['Link']) {
   return unwrap(api.DELETE('/api/relations', { params: { query: link } }));
 }
 
+export function loadUploadLimits(projectKey: string): Promise<Schemas['ProjectUploadLimits']> {
+  return unwrap(
+    api.GET('/api/projects/{key}/upload-limits', { params: { path: { key: projectKey } } }),
+  );
+}
+
 /** Where a file is opened or saved from. The session cookie goes along by itself. */
 export function attachmentUrl(key: string, id: number): string {
   return `/api/tickets/${encodeURIComponent(key)}/attachments/${id}`;

@@ -24,6 +24,7 @@ fields, public sign-up, expiring claims.
 | Comment | ticket, author, body (Markdown), needs user, resolves, created_at |
 | Relation | from ticket, to ticket, type |
 | Attachment | ticket, author, file name, content type, size, file, created_at |
+| Upload limits | project, largest file, uploads per 10 minutes, files per ticket, total storage; only for a project whose limits were changed |
 | Activity | ticket, user or token, field, old value, new value, created_at |
 
 Ticket keys count up per project and are never reused. Relation types: `parent` (one per ticket),
@@ -141,8 +142,8 @@ Claude Code keeps one sign-in per server name and address, so each repository ne
 
 ## Attachments
 
-Files on a ticket, stored in the database, so that backups and restores include them. At most
-10 MB each, counted on the uploaded file. Every role adds and reads them; the user and the
+Files on a ticket, stored in the database, so that backups and restores include them. Every role
+adds and reads them, within the project's [upload limits](#upload-limits); the user and the
 orchestrator delete them, for good. Adding and deleting show in the history. A trashed ticket's
 files can be read, not changed.
 
@@ -172,6 +173,37 @@ which its short life and narrow reach make acceptable.
 Uploads are untrusted: every download is sent with `nosniff`, and only PNG, JPEG, GIF and WebP,
 told by their content, are shown in the browser. Everything else, HTML and SVG included, is saved
 as a file.
+
+### Upload limits
+
+A safety net against accidents, such as an upload loop. Each project has these, with a default:
+
+| Limit | Default | Counted | Refused with |
+| --- | --- | --- | --- |
+| Largest file size | 10 MB, at most 100 MB | on the uploaded file, before compressing | 413 |
+| Uploads per 10 minutes | 50 | uploads to the project, also of files deleted since | 429 |
+| Files per ticket | 50 | files now on the ticket | 409 |
+| Total storage | 1 GB | files now in the project as stored, trashed tickets' included | 413 |
+
+MB and GB are 1024-based. The limits apply to everyone, the user included, and to every way of
+uploading. Only the user changes them, on the Projects page, and not while the project is archived;
+no agent can, through MCP or the API. A refusal says which limit and its value. Lowering a limit
+deletes nothing: only new uploads are refused.
+
+An imported file (with `createdAt`) is not held up by the uploads per 10 minutes, and doesn't count
+towards them unless its date falls in them. The other limits apply, so raise them before an import
+that needs it.
+
+100 MB is the highest largest file size because a file is held in memory while it is uploaded and
+downloaded, and every backup copies it. Taskora needs no other setting for it; a proxy put in front
+of it has to allow bodies that large too.
+
+For the web page only:
+
+| Request | Does |
+| --- | --- |
+| `GET /api/projects/{key}/upload-limits` | the limits, their defaults, the storage used and the uploads in the last 10 minutes |
+| `PUT /api/projects/{key}/upload-limits` | sets all four limits, sizes in bytes |
 
 ## Waiting on you
 

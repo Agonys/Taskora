@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { AttachmentsService } from '../attachments/attachments.service.js';
+import { formatBytes } from '../attachments/uploadLimits.dto.js';
 import type { Actor } from '../common/actor.js';
 import { FILE_TOKEN_MINUTES } from '../tokens/fileTokens.service.js';
 import { attachmentSchema, ticketKeySchema } from './ticketSchemas.js';
@@ -32,8 +33,9 @@ export function registerAttachmentTools(
         const count = attachmentsService.list(actor, key).length;
         const address = `${baseUrl}/api/tickets/${key.toUpperCase()}/attachments`;
         const authorization = `-H 'Authorization: Bearer ${createFileToken(key)}'`;
+        const largest = formatBytes(attachmentsService.maxFileBytes(actor, key));
         const lines = [
-          `Upload (max 10 MB): curl -sS --fail-with-body ${authorization} -F 'file=@PATH' '${address}'`,
+          `Upload (max ${largest}): curl -sS --fail-with-body ${authorization} -F 'file=@PATH' '${address}'`,
           // Not --fail-with-body, which would write the error into the file.
           ...(count ? [`Download: curl -sS --fail ${authorization} -o PATH '${address}/ID'`] : []),
           'JPEG, PNG and WebP are compressed. To store the exact file, add the query parameter optimize=false.',

@@ -27,7 +27,9 @@ own computer, in one SQLite database. One install serves several projects.
 - **Tickets:** Markdown descriptions and comments, priority, labels, due date, branch and thread
   link, subtasks, `blocks` and `related` links, and a history of who changed what.
 - **Waiting on you:** tickets to review and questions agents have asked, in one list.
-- **Attachments:** files up to 10 MB each, with images compressed unless you turn that off.
+- **Attachments:** files on tickets, with images compressed unless you turn that off.
+- **Upload limits:** file size (10 MB unless changed), upload rate, files per ticket and storage, set
+  per project, so that a runaway agent can't fill the disk.
 - **Sign-in for agents:** connect Claude Code by approving it in the browser, with no token to paste.
 - **Roles:** an orchestrator manages tickets, a worker only reads, comments and adds files.
 - **Project access:** each agent reaches all projects or only those you choose.

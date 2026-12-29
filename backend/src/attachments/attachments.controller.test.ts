@@ -6,7 +6,8 @@ import { ProjectsService } from '../projects/projects.service.js';
 import { TicketViewsService } from '../ticket-views/ticket-views.service.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import { TokensService } from '../tokens/tokens.service.js';
-import { type AttachmentDto, MAX_ATTACHMENT_BYTES } from './attachments.dto.js';
+import type { AttachmentDto } from './attachments.dto.js';
+import { DEFAULT_UPLOAD_LIMITS } from './uploadLimits.dto.js';
 
 const PATH = '/api/tickets/BIL-1/attachments';
 const PNG = Buffer.from('\x89PNG\r\n\x1a\nrest', 'latin1');
@@ -139,11 +140,14 @@ describe('attachments', () => {
 
   it('can be at most 10 MB, while other requests keep the small limit', async () => {
     const worker = tokenHeader('worker');
+    const { maxFileBytes } = DEFAULT_UPLOAD_LIMITS;
 
-    await upload(worker, Buffer.alloc(MAX_ATTACHMENT_BYTES), 'full.bin').expect(201);
-    const refused = await upload(worker, Buffer.alloc(MAX_ATTACHMENT_BYTES + 1), 'over.bin');
+    await upload(worker, Buffer.alloc(maxFileBytes), 'full.bin').expect(201);
+    const refused = await upload(worker, Buffer.alloc(maxFileBytes + 1), 'over.bin');
     expect(refused.status).toBe(413);
-    expect(refused.body).toMatchObject({ message: 'A file can be at most 10 MB.' });
+    expect(refused.body).toMatchObject({
+      message: expect.stringContaining('largest file size of BIL, 10 MB') as string,
+    });
 
     const page = await logInToApp(test.app);
     await page

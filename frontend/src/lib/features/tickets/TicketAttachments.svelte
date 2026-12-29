@@ -2,6 +2,7 @@
   import Paperclip from '@lucide/svelte/icons/paperclip';
   import Trash from '@lucide/svelte/icons/trash-2';
   import { attempt } from '#lib/shared/api/errors.ts';
+  import { createResource } from '#lib/shared/api/resource.svelte.ts';
   import type { Schemas } from '#lib/shared/api/client.ts';
   import * as AlertDialog from '#lib/shared/components/ui/alert-dialog/index.js';
   import { Button } from '#lib/shared/components/ui/button/index.js';
@@ -9,7 +10,7 @@
   import { formatDateTime, formatSize } from '#lib/shared/format.ts';
   import AttachmentGallery from './AttachmentGallery.svelte';
   import { uploadFile } from './attachmentUpload.ts';
-  import { attachmentUrl, deleteAttachment } from './ticketApi.ts';
+  import { attachmentUrl, deleteAttachment, loadUploadLimits } from './ticketApi.ts';
   import type { LoadedTicket } from './ticketApi.ts';
 
   type Props = {
@@ -28,6 +29,18 @@
   let shownId = $state<number>();
   // While the gallery is open, nothing is pasted or dropped onto the ticket behind it.
   const isViewing = $derived(ticket.attachments.some((attachment) => attachment.id === shownId));
+
+  // A ticket's key starts with its project's.
+  const projectKey = $derived(ticket.key.slice(0, ticket.key.lastIndexOf('-')));
+  const uploadLimits = createResource(() => loadUploadLimits(projectKey));
+  const largestMegabytes = $derived.by(() => {
+    const bytes = uploadLimits.data?.limits.maxFileBytes;
+    return bytes && Math.round((bytes / 1024 / 1024) * 10) / 10;
+  });
+
+  $effect(() => {
+    void uploadLimits.refresh();
+  });
 
   async function upload(files: Iterable<File>) {
     const key = ticket.key;
@@ -154,7 +167,11 @@
         <Checkbox bind:checked={compress} disabled={isLocked} /> Compress images
       </label>
       <span class="text-xs text-muted-foreground">
-        {isLocked ? 'The project is archived.' : 'Or drop or paste them. Up to 10 MB each.'}
+        {#if isLocked}
+          The project is archived.
+        {:else}
+          Or drop or paste them.{largestMegabytes ? ` Up to ${largestMegabytes} MB each.` : ''}
+        {/if}
       </span>
     </div>
   {/if}

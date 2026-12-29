@@ -133,6 +133,9 @@ is on, and only for an orchestrator token.
   orchestrator, or with an orchestrator token created by hand (see
   [Attached files](../backend/README.md#attached-files)), with `createdAt` and optionally `author`
   as query parameters. Add `optimize=false` to keep images exactly as they were.
+- Attachments keep to the project's [upload limits](spec.md#upload-limits), except the number of
+  uploads per 10 minutes. Raise the others on the Projects page first if the old tracker has larger or
+  more files.
 - A refused call changes nothing, so a script can be run again. A repeated `import_comment` or
   upload that had succeeded adds it twice.
 

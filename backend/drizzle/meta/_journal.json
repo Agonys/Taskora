@@ -57,6 +57,13 @@
       "when": 1798339539991,
       "tag": "0007_oauth_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798383018742,
+      "tag": "0008_upload_limits",
+      "breakpoints": true
     }
   ]
 }

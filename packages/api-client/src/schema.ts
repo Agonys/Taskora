@@ -255,6 +255,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{key}/upload-limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["UploadLimitsController_get"];
+        put: operations["UploadLimitsController_set"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tickets/{key}/restore": {
         parameters: {
             query?: never;
@@ -532,6 +548,21 @@ export interface components {
             archived?: boolean;
             color?: (components["schemas"]["ProjectColor"] | string) | null;
             icon?: (components["schemas"]["ProjectIcon"] | "image" | string) | null;
+        };
+        ProjectUploadLimits: {
+            limits: components["schemas"]["UploadLimits"];
+            usage: {
+                storageBytes: number;
+                recentUploads: number;
+            };
+            defaults: components["schemas"]["UploadLimits"];
+            largestMaxFileBytes: number;
+        };
+        UploadLimits: {
+            maxFileBytes: number;
+            uploadsPerWindow: number;
+            maxFilesPerTicket: number;
+            maxStorageBytes: number;
         };
         CreateTicket: {
             title: string;
@@ -1381,6 +1412,70 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    UploadLimitsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectUploadLimits"];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    UploadLimitsController_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadLimits"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectUploadLimits"];
+                };
             };
             /** @description Refused */
             default: {
