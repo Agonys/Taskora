@@ -62,6 +62,7 @@ describe('shownColumns', () => {
       'Todo',
       'In Progress',
       'To Review',
+      'Ready to Deploy',
       'Done',
       'Canceled',
     ]);

@@ -87,7 +87,7 @@ describe('create', () => {
 });
 
 describe('timestamps', () => {
-  const move = (status: 'Todo' | 'In Progress' | 'Done') =>
+  const move = (status: 'Todo' | 'In Progress' | 'Ready to Deploy' | 'Done') =>
     service.update(test.orchestrator, 'BIL-1', { status });
 
   it('follow the status', () => {
@@ -109,6 +109,15 @@ describe('timestamps', () => {
       startedAt: '2026-01-02T10:00:00.000Z',
       updatedAt: '2026-01-05T10:00:00.000Z',
     });
+  });
+
+  it('leave completedAt empty until Done, also when a done ticket goes back', () => {
+    setTime('2026-01-01T10:00:00.000Z');
+    create();
+
+    expect(move('Ready to Deploy').completedAt).toBeNull();
+    expect(move('Done').completedAt).toBe('2026-01-01T10:00:00.000Z');
+    expect(move('Ready to Deploy').completedAt).toBeNull();
   });
 
   it('are set for a ticket created as done', () => {

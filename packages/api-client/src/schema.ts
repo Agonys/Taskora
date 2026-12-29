@@ -497,7 +497,7 @@ export interface components {
             newPassword: string;
         };
         /** @enum {string} */
-        TicketStatus: "Backlog" | "Todo" | "In Progress" | "To Review" | "Done" | "Canceled";
+        TicketStatus: "Backlog" | "Todo" | "In Progress" | "To Review" | "Ready to Deploy" | "Done" | "Canceled";
         ListedTicket: {
             key: string;
             title: string;

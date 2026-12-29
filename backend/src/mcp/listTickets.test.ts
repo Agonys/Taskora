@@ -55,6 +55,29 @@ describe('list_tickets', () => {
     expect(await second()).not.toHaveProperty('tickets.0.blockedBy');
   });
 
+  it('treats Ready to Deploy as unfinished, sorted between To Review and Done', async () => {
+    for (const [title, status] of [
+      ['Second', 'Done'],
+      ['Third', 'Ready to Deploy'],
+      ['Fourth', 'To Review'],
+    ]) {
+      await answer(orchestrator, 'create_ticket', { project: 'BIL', title, status });
+    }
+    await answer(orchestrator, 'link_tickets', { from: 'BIL-1', to: 'BIL-2', type: 'blocks' });
+    await answer(orchestrator, 'update_ticket', { key: 'BIL-1', status: 'Ready to Deploy' });
+
+    expect(await json(worker, 'list_tickets', { project: 'BIL', sort: 'status' })).toMatchObject({
+      tickets: [{ key: 'BIL-4' }, {}, {}, { key: 'BIL-2', blockedBy: ['BIL-1'] }],
+    });
+    const ready = await json(worker, 'list_tickets', {
+      project: 'BIL',
+      status: ['Ready to Deploy'],
+      sort: 'key',
+      order: 'asc',
+    });
+    expect(ready).toMatchObject({ tickets: [{ key: 'BIL-1' }, { key: 'BIL-3' }] });
+  });
+
   it('pages through several statuses in the asked order', async () => {
     for (const [title, status] of [
       ['Second', 'Todo'],

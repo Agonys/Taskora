@@ -22,7 +22,7 @@ own computer, in one SQLite database. One install serves several projects.
 
 ## Features
 
-- **Board and list:** drag cards between Backlog, Todo, In Progress, To Review, Done and Canceled,
+- **Board and list:** drag cards between Backlog, Todo, In Progress, To Review, Ready to Deploy, Done and Canceled,
   or sort, filter and search them in a list.
 - **Tickets:** Markdown descriptions and comments, priority, labels, due date, branch and thread
   link, subtasks, `blocks` and `related` links, and a history of who changed what.

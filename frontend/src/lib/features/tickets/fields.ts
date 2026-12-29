@@ -9,6 +9,7 @@ export const STATUS_DOTS: Record<Status, string> = {
   Todo: 'bg-zinc-300',
   'In Progress': 'bg-sky-400',
   'To Review': 'bg-amber-400',
+  'Ready to Deploy': 'bg-violet-400',
   Done: 'bg-emerald-400',
   Canceled: 'bg-red-400',
 };

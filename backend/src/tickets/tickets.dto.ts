@@ -3,6 +3,7 @@ export const TICKET_STATUSES = [
   'Todo',
   'In Progress',
   'To Review',
+  'Ready to Deploy',
   'Done',
   'Canceled',
 ] as const;

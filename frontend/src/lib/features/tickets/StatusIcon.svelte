@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CircleArrowUp from '@lucide/svelte/icons/circle-arrow-up';
   import CircleCheck from '@lucide/svelte/icons/circle-check';
   import CircleDashed from '@lucide/svelte/icons/circle-dashed';
   import CircleDot from '@lucide/svelte/icons/circle-dot';
@@ -17,6 +18,7 @@
     Todo: { icon: Circle, color: 'text-zinc-300' },
     'In Progress': { icon: CircleDotDashed, color: 'text-sky-400' },
     'To Review': { icon: CircleDot, color: 'text-amber-400' },
+    'Ready to Deploy': { icon: CircleArrowUp, color: 'text-violet-400' },
     Done: { icon: CircleCheck, color: 'text-emerald-400' },
     Canceled: { icon: CircleX, color: 'text-red-400' },
   };

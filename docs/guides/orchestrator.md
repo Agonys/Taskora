@@ -54,7 +54,8 @@ Taskora's tickets are in the user's daily copy (project `TA`), used through the 
 If its tools are missing, ask the user to connect it with an orchestrator token; don't fall back to a
 file. Only the orchestrator and the user change tickets.
 
-Statuses: Backlog → Todo → In Progress → To Review → Done, or Canceled. The orchestrator
+Statuses: Backlog → Todo → In Progress → To Review → Ready to Deploy → Done, or
+Canceled. The orchestrator
 moves a ticket to In Progress when its worker starts, to To Review when the worker reports, and to
 Done with the merge once the user confirms. Set the ticket's branch and thread link.
 

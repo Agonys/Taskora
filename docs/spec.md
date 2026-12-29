@@ -105,7 +105,11 @@ For the web page only:
 
 ## Statuses and roles
 
-`Backlog` → `Todo` → `In Progress` → `To Review` → `Done`, or `Canceled`.
+`Backlog` → `Todo` → `In Progress` → `To Review` → `Ready to Deploy` → `Done`, or `Canceled`.
+
+`Ready to Deploy` means the work is approved and waiting to be released. It isn't finished: the
+ticket still blocks others and doesn't count as a done subtask, and `completed_at` stays empty until
+`Done`. It isn't [waiting on you](#waiting-on-you) either, unless it has an open question.
 
 - The **orchestrator** acts as the user: same rights over projects and tickets, including every
   status and delete, but not over the user's [comments](#records), or another agent's. History shows
