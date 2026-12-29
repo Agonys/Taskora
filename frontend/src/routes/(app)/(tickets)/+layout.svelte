@@ -2,7 +2,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import { projectStore } from '#lib/features/projects/index.ts';
+  import { projectStore, StorageBanner } from '#lib/features/projects/index.ts';
   import { TicketBoard, TicketList, WaitingList } from '#lib/features/tickets/index.ts';
   import { ticketView } from '#lib/shared/navigation/ticketView.svelte.ts';
   import type { LayoutProps } from './$types';
@@ -23,7 +23,16 @@
 
 {#if projectStore.current}
   {#key projectStore.current.key}
-    <View projectKey={projectStore.current.key} projectName={projectStore.current.name} />
+    <!-- A column, so that a view as tall as the page leaves room for the banner. -->
+    <div class="flex h-full flex-col">
+      <StorageBanner
+        projectKey={projectStore.current.key}
+        projectName={projectStore.current.name}
+      />
+      <div class="min-h-0 flex-1">
+        <View projectKey={projectStore.current.key} projectName={projectStore.current.name} />
+      </div>
+    </div>
   {/key}
 {:else if projectStore.isLoaded}
   <h1 class="text-2xl font-bold">No project yet</h1>

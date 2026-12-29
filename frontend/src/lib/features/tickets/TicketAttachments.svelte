@@ -2,12 +2,14 @@
   import Paperclip from '@lucide/svelte/icons/paperclip';
   import Trash from '@lucide/svelte/icons/trash-2';
   import { attempt } from '#lib/shared/api/errors.ts';
-  import { createResource } from '#lib/shared/api/resource.svelte.ts';
+  import { createResource, keepFresh } from '#lib/shared/api/resource.svelte.ts';
   import type { Schemas } from '#lib/shared/api/client.ts';
   import * as AlertDialog from '#lib/shared/components/ui/alert-dialog/index.js';
   import { Button } from '#lib/shared/components/ui/button/index.js';
   import { Checkbox } from '#lib/shared/components/ui/checkbox/index.js';
+  import LimitNotice from '#lib/shared/components/LimitNotice.svelte';
   import { formatDateTime, formatSize } from '#lib/shared/format.ts';
+  import { limitState } from '#lib/shared/limitState.ts';
   import AttachmentGallery from './AttachmentGallery.svelte';
   import { uploadFile } from './attachmentUpload.ts';
   import { attachmentUrl, deleteAttachment, loadUploadLimits } from './ticketApi.ts';
@@ -38,9 +40,11 @@
     return bytes && Math.round((bytes / 1024 / 1024) * 10) / 10;
   });
 
-  $effect(() => {
-    void uploadLimits.refresh();
-  });
+  keepFresh(uploadLimits.refresh);
+
+  const fileCount = $derived(ticket.attachments.length);
+  const maxFiles = $derived(uploadLimits.data?.limits.maxFilesPerTicket);
+  const filesState = $derived(maxFiles ? limitState(fileCount, maxFiles) : 'below');
 
   async function upload(files: Iterable<File>) {
     const key = ticket.key;
@@ -112,7 +116,23 @@
 />
 
 <section class="relative space-y-2">
-  <h3 class="font-semibold">Attachments</h3>
+  <h3 class="font-semibold">
+    Attachments
+    {#if maxFiles}
+      <span class="font-normal text-muted-foreground">({fileCount}/{maxFiles})</span>
+    {/if}
+  </h3>
+
+  <!-- Not where nothing can be added or deleted anyway. -->
+  {#if maxFiles && filesState !== 'below' && !ticket.deletedAt && !isLocked}
+    <LimitNotice isFull={filesState === 'full'}>
+      {#if filesState === 'full'}
+        This ticket is at its limit of files. Delete one to add another.
+      {:else}
+        This ticket is near its limit of files: room for {maxFiles - fileCount} more.
+      {/if}
+    </LimitNotice>
+  {/if}
 
   <ul class="space-y-1">
     {#each ticket.attachments as attachment (attachment.id)}

@@ -198,6 +198,10 @@ that needs it.
 downloaded, and every backup copies it. Taskora needs no other setting for it; a proxy put in front
 of it has to allow bodies that large too.
 
+The web page warns from 80% of a limit, and says when it is reached. A project's total storage is a
+banner at the top of its board, list and waiting views. A ticket's attachments show their count
+against the files per ticket, such as (39/50), with a notice from 80%.
+
 For the web page only:
 
 | Request | Does |
