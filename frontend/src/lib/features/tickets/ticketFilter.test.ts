@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Schemas } from '#lib/shared/api/client.ts';
-import { filterTickets, type TicketFilter } from './ticketFilter.ts';
+import { filterTickets, shownColumns, type TicketFilter } from './ticketFilter.ts';
 
 function ticket(
   key: string,
@@ -52,5 +52,22 @@ describe('filterTickets', () => {
       'TA-1',
       'TA-2',
     ]);
+  });
+});
+
+describe('shownColumns', () => {
+  it('shows every column when no status is ticked', () => {
+    expect(shownColumns([])).toEqual([
+      'Backlog',
+      'Todo',
+      'In Progress',
+      'To Review',
+      'Done',
+      'Canceled',
+    ]);
+  });
+
+  it('shows the ticked columns in board order, not in the order ticked', () => {
+    expect(shownColumns(['Done', 'Todo'])).toEqual(['Todo', 'Done']);
   });
 });

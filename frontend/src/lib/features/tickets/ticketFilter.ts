@@ -1,4 +1,5 @@
 import type { Schemas } from '#lib/shared/api/client.ts';
+import { STATUSES } from './fields.ts';
 
 export type TicketFilter = {
   statuses: readonly Schemas['TicketStatus'][];
@@ -18,4 +19,9 @@ export function filterTickets(
       (!statuses.length || statuses.includes(ticket.status)) &&
       (!labels.length || ticket.labels.some((label) => labels.includes(label))),
   );
+}
+
+/** The board's columns: those of the ticked statuses, in the order of the workflow, or all. */
+export function shownColumns(statuses: TicketFilter['statuses']): Schemas['TicketStatus'][] {
+  return STATUSES.filter((status) => !statuses.length || statuses.includes(status));
 }

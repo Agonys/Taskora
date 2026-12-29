@@ -1,19 +1,23 @@
 <script lang="ts">
   import Plus from '@lucide/svelte/icons/plus';
+  import type { Schemas } from '#lib/shared/api/client.ts';
   import { createResource, keepFresh } from '#lib/shared/api/resource.svelte.ts';
   import { Button } from '#lib/shared/components/ui/button/index.js';
   import { Input } from '#lib/shared/components/ui/input/index.js';
   import BoardColumn from './BoardColumn.svelte';
   import { createBoardMoves } from './boardMoves.svelte.ts';
   import CreateTicketDialog from './CreateTicketDialog.svelte';
-  import { STATUSES } from './fields.ts';
+  import StatusLabelFilters from './StatusLabelFilters.svelte';
   import { listTickets } from './ticketApi.ts';
+  import { filterTickets, shownColumns } from './ticketFilter.ts';
 
   type Props = { projectKey: string; projectName: string };
 
   const { projectKey, projectName }: Props = $props();
 
   let text = $state('');
+  let statuses = $state<Schemas['TicketStatus'][]>([]);
+  let selectedLabels = $state<string[]>([]);
   let isCreating = $state(false);
 
   const tickets = createResource(() =>
@@ -21,7 +25,11 @@
   );
   keepFresh(tickets.refresh);
 
-  const board = createBoardMoves(() => tickets.data ?? [], tickets.refresh);
+  // Ticked statuses leave out columns, not cards: a dragged card stays on the board while it moves.
+  const board = createBoardMoves(
+    () => filterTickets(tickets.data ?? [], { statuses: [], labels: selectedLabels }),
+    tickets.refresh,
+  );
 </script>
 
 <div class="flex h-full flex-col gap-3">
@@ -33,13 +41,16 @@
     </Button>
   </div>
 
-  <Input
-    type="search"
-    bind:value={text}
-    placeholder="Search this board"
-    aria-label="Search this board"
-    class="w-full sm:w-56"
-  />
+  <div class="flex flex-wrap items-center gap-2">
+    <Input
+      type="search"
+      bind:value={text}
+      placeholder="Search this board"
+      aria-label="Search this board"
+      class="w-full sm:w-56"
+    />
+    <StatusLabelFilters bind:statuses bind:selectedLabels {projectKey} />
+  </div>
 
   {#if tickets.error}
     <p role="alert" class="text-sm text-destructive">{tickets.error}</p>
@@ -51,7 +62,7 @@
     <div
       class="grid min-h-60 flex-1 scroll-pt-12 auto-cols-[350px] grid-flow-col gap-3 overflow-auto"
     >
-      {#each STATUSES as status (status)}
+      {#each shownColumns(statuses) as status (status)}
         <BoardColumn {status} {board} />
       {/each}
     </div>

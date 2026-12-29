@@ -296,17 +296,18 @@ description and comments. It ignores the case of any letter, but not diacritics:
 
 The logo and favicon are `assets/logo.svg`.
 
-Board (drag between statuses), list (sort, search and filter), waiting-on-you list, ticket page
-(edit, comments, relations, attachments, history), [labels](#labels), projects and tokens,
-connections included. Agents' changes appear without a reload; refreshing every few seconds is
-enough. Files are added with a picker, by dropping or by pasting, with a "Compress images" box that
-starts ticked; images are previewed and deleting asks first. A parent's page adds subtasks and shows
-how many are done, leaving out canceled and trashed ones, and a subtask's board card names its parent.
-Rendered Markdown is sanitised, because agents write it, and shows no images but attached ones.
+Board (drag between statuses, search and filter), list (sort, search and filter), waiting-on-you
+list, ticket page (edit, comments, relations, attachments, history), [labels](#labels), projects and
+tokens, connections included. Agents' changes appear without a reload; refreshing every few seconds
+is enough. Files are added with a picker, by dropping or by pasting, with a "Compress images" box
+that starts ticked; images are previewed and deleting asks first. A parent's page adds subtasks and
+shows how many are done, leaving out canceled and trashed ones, and a subtask's board card names its
+parent. Rendered Markdown is sanitised, because agents write it, and shows no images but attached
+ones.
 
-The list filters by status and by label, with any number of each ticked: a ticket is shown if it has
-one of the ticked statuses and one of the ticked labels, and matches the search. Nothing ticked
-filters nothing.
+The board and the list filter by status and by label, with any number of each ticked: a ticket is
+shown if it has one of the ticked statuses and one of the ticked labels, and matches the search.
+Nothing ticked filters nothing. On the board, ticked statuses also leave only their columns.
 
 In descriptions and comments, a link to a ticket on this server, or its key standing alone between
 spaces, shows as a badge with status, key and title that opens the ticket. Keys in code and keys of
