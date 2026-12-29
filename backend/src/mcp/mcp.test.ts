@@ -48,6 +48,7 @@ describe('the endpoint', () => {
       'edit_comment',
       'get_ticket',
       'link_tickets',
+      'list_labels',
       'list_projects',
       'list_tickets',
       'restore_ticket',

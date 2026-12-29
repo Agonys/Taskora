@@ -64,6 +64,13 @@
       "when": 1798383018742,
       "tag": "0008_upload_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798511369440,
+      "tag": "0009_labels",
+      "breakpoints": true
     }
   ]
 }

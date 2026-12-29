@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AttachmentsModule } from '../attachments/attachments.module.js';
 import { CommentsModule } from '../comments/comments.module.js';
+import { LabelManagementModule } from '../label-management/labelManagement.module.js';
 import { OAuthModule } from '../oauth/oauth.module.js';
 import { ProjectsModule } from '../projects/projects.module.js';
 import { RelationsModule } from '../relations/relations.module.js';
@@ -15,6 +16,7 @@ import { McpService } from './mcp.service.js';
   imports: [
     AttachmentsModule,
     CommentsModule,
+    LabelManagementModule,
     OAuthModule,
     ProjectsModule,
     RelationsModule,

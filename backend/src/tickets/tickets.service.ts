@@ -1,14 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, type SQL, sql } from 'drizzle-orm';
 import { ActivityService } from '../activity/activity.service.js';
 import { type Actor, requireManager } from '../common/actor.js';
 import { DomainError } from '../common/errors.js';
 import { DATABASE, type Database } from '../database/database.module.js';
+import { LabelsService } from '../labels/labels.service.js';
 import type { ProjectRecord } from '../projects/projects.dto.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { withPartialChanges } from './partialChanges.js';
 import { datesForStatus, listChanges } from './ticketChanges.js';
-import { cleanFields } from './ticketFields.js';
+import { cleanFields, cleanNewTicket } from './ticketFields.js';
 import { importedDates, requireTicketNumber } from './ticketImport.js';
 import { checkLimit, checkOffset, searchCondition, searchOrder } from './ticketSearch.js';
 import type {
@@ -20,6 +21,7 @@ import type {
   UpdateTicketDto,
 } from './tickets.dto.js';
 import { tickets } from './tickets.schema.js';
+import { toDto } from './toTicketDto.js';
 
 @Injectable()
 export class TicketsService {
@@ -27,6 +29,7 @@ export class TicketsService {
     @Inject(DATABASE) private readonly database: Database,
     private readonly projectsService: ProjectsService,
     private readonly activityService: ActivityService,
+    private readonly labelsService: LabelsService,
   ) {}
 
   create(actor: Actor, input: CreateTicketDto): TicketDto {
@@ -72,7 +75,10 @@ export class TicketsService {
 
     return this.write(() => {
       const ticket = this.findLiveRecord(actor, key);
-      const fields = cleanFields(withPartialChanges(ticket, input));
+      const cleaned = cleanFields(withPartialChanges(ticket, input));
+      const fields = cleaned.labels
+        ? { ...cleaned, labels: this.labelsService.resolve(ticket.projectId, cleaned.labels) }
+        : cleaned;
       const changes = listChanges(ticket, fields);
       if (!changes.length) return toDto(ticket);
 
@@ -91,10 +97,12 @@ export class TicketsService {
       }
 
       const now = new Date().toISOString();
+      const { labels, ...columns } = fields;
+      if (labels) this.labelsService.setForTicket(ticket.projectId, ticket.id, labels);
       const row = this.database
         .update(tickets)
         .set({
-          ...fields,
+          ...columns,
           ...(fields.status && datesForStatus(fields.status, ticket, now)),
           version: changesText ? ticket.version + 1 : ticket.version,
           updatedAt: now,
@@ -104,7 +112,7 @@ export class TicketsService {
         .get();
       for (const change of changes) this.activityService.record(actor, ticket.id, change);
 
-      return toDto(row);
+      return toDto(this.withLabels(row));
     });
   }
 
@@ -147,6 +155,14 @@ export class TicketsService {
       .where(eq(tickets.projectId, projectId));
   }
 
+  /** As `idsInProject`, for several projects and without the trashed ones. */
+  liveIdsInProjects(projectIds: number[]): SQL {
+    return sql`${this.database
+      .select({ id: tickets.id })
+      .from(tickets)
+      .where(and(inArray(tickets.projectId, projectIds), isNull(tickets.deletedAt)))}`;
+  }
+
   /** Also finds trashed tickets. */
   findRecord(actor: Actor, key: string): TicketRecord {
     const row = this.database
@@ -159,7 +175,7 @@ export class TicketsService {
       throw new DomainError('not_found', `There is no ticket ${key}. See list_tickets.`);
     }
 
-    return row;
+    return this.withLabels(row);
   }
 
   /**
@@ -199,28 +215,33 @@ export class TicketsService {
 
   /** Last changed first unless sorted otherwise. The caller passes only projects the actor has access to. */
   search(search: TicketSearch): TicketRecord[] {
+    const labelled = search.label
+      ? inArray(tickets.id, this.labelsService.ticketIdsNamed(search.projectIds, search.label))
+      : undefined;
     const query = this.database
       .select()
       .from(tickets)
-      .where(searchCondition(search))
+      .where(searchCondition(search, labelled))
       .orderBy(...searchOrder(search))
       .$dynamic();
     if (search.limit != null) {
       query.limit(checkLimit(search.limit)).offset(checkOffset(search.offset ?? 0));
     }
 
-    return query.all();
+    return this.allWithLabels(query.all());
   }
 
   /** Those of these tickets that are in a project the actor has access to. */
   findByIds(actor: Actor, ids: number[]): TicketRecord[] {
     const projectIds = this.projectsService.listRecords(actor).map((project) => project.id);
 
-    return this.database
+    const rows = this.database
       .select()
       .from(tickets)
       .where(and(inArray(tickets.id, ids), inArray(tickets.projectId, projectIds)))
       .all();
+
+    return this.allWithLabels(rows);
   }
 
   private setDeletedAt(actor: Actor, ticket: TicketRecord, deletedAt: string | null): TicketDto {
@@ -236,7 +257,19 @@ export class TicketsService {
       newValue: deletedAt,
     });
 
-    return toDto(row);
+    return toDto(this.withLabels(row));
+  }
+
+  private allWithLabels(rows: TicketRow[]): TicketRecord[] {
+    const names = this.labelsService.namesByTicket(rows.map((row) => row.id));
+
+    return rows.map((row) => ({ ...row, labels: names.get(row.id) ?? [] }));
+  }
+
+  private withLabels(row: TicketRow): TicketRecord {
+    const names = this.labelsService.namesByTicket([row.id]);
+
+    return { ...row, labels: names.get(row.id) ?? [] };
   }
 
   private claimNumber(project: ProjectRecord, number: number): number {
@@ -259,11 +292,17 @@ export class TicketsService {
     number: number,
     values: NewTicket,
   ): TicketDto {
+    const { labels, ...columns } = values;
     const row = this.database
       .insert(tickets)
-      .values({ ...values, projectId: project.id, number, key: `${project.key}-${number}` })
+      .values({ ...columns, projectId: project.id, number, key: `${project.key}-${number}` })
       .returning()
       .get();
+    this.labelsService.setForTicket(
+      project.id,
+      row.id,
+      this.labelsService.resolve(project.id, labels),
+    );
     this.activityService.record(
       actor,
       row.id,
@@ -271,7 +310,7 @@ export class TicketsService {
       row.createdAt,
     );
 
-    return toDto(row);
+    return toDto(this.withLabels(row));
   }
 
   // There is one connection, so other services' queries made meanwhile are part of the
@@ -281,41 +320,8 @@ export class TicketsService {
   }
 }
 
-type NewTicket = Omit<typeof tickets.$inferInsert, 'projectId' | 'number' | 'key'>;
+type TicketRow = typeof tickets.$inferSelect;
 
-/** The checked fields of a new ticket, with what is left out filled in. */
-function cleanNewTicket(input: CreateTicketDto) {
-  const fields = cleanFields(input);
-  // `cleanFields` refuses an empty title; this also refuses a missing one.
-  if (!fields.title) throw new DomainError('invalid', 'Give a title.');
-
-  return {
-    description: '',
-    priority: 'none' as const,
-    labels: [],
-    ...fields,
-    title: fields.title,
-    status: fields.status ?? 'Backlog',
-  };
-}
-
-/** Picks the public fields, so ids never reach a caller. */
-function toDto(row: typeof tickets.$inferSelect | TicketRecord): TicketDto {
-  return {
-    key: row.key,
-    title: row.title,
-    description: row.description,
-    status: row.status,
-    priority: row.priority,
-    labels: row.labels,
-    dueDate: row.dueDate,
-    branch: row.branch,
-    threadLink: row.threadLink,
-    version: row.version,
-    createdAt: row.createdAt,
-    updatedAt: row.updatedAt,
-    startedAt: row.startedAt,
-    completedAt: row.completedAt,
-    deletedAt: row.deletedAt,
-  };
-}
+type NewTicket = Omit<typeof tickets.$inferInsert, 'projectId' | 'number' | 'key'> & {
+  labels: string[];
+};

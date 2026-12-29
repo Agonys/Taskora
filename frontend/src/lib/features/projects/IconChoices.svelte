@@ -1,7 +1,7 @@
 <script lang="ts">
   import Ban from '@lucide/svelte/icons/ban';
   import type { Schemas } from '#lib/shared/api/client.ts';
-  import { CHOICE } from './choice.ts';
+  import { CHOICE } from '#lib/shared/colors/choice.ts';
   import { ICONS, isPresetIcon, LUCIDE_PREFIX } from './look.ts';
   import LucideNameForm from './LucideNameForm.svelte';
   import ProjectMark from './ProjectMark.svelte';

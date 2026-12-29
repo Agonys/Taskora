@@ -1,6 +1,11 @@
 import { DomainError } from '../common/errors.js';
 import { requireOneOf, requireText } from '../common/validation.js';
-import { TICKET_PRIORITIES, TICKET_STATUSES, type TicketFieldsDto } from './tickets.dto.js';
+import {
+  type CreateTicketDto,
+  TICKET_PRIORITIES,
+  TICKET_STATUSES,
+  type TicketFieldsDto,
+} from './tickets.dto.js';
 
 /** Checks and tidies the given fields; the ones left out stay left out. */
 export function cleanFields(input: TicketFieldsDto): TicketFieldsDto {
@@ -20,6 +25,22 @@ export function cleanFields(input: TicketFieldsDto): TicketFieldsDto {
   if (input.threadLink !== undefined) fields.threadLink = input.threadLink?.trim() || null;
 
   return fields;
+}
+
+/** The checked fields of a new ticket, with what is left out filled in. */
+export function cleanNewTicket(input: CreateTicketDto) {
+  const fields = cleanFields(input);
+  // `cleanFields` refuses an empty title; this also refuses a missing one.
+  if (!fields.title) throw new DomainError('invalid', 'Give a title.');
+
+  return {
+    description: '',
+    priority: 'none' as const,
+    labels: [],
+    ...fields,
+    title: fields.title,
+    status: fields.status ?? 'Backlog',
+  };
 }
 
 function cleanLabels(labels: string[]): string[] {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LabelChip from '#lib/shared/labels/LabelChip.svelte';
   import ArrowDown from '@lucide/svelte/icons/arrow-down';
   import ArrowUp from '@lucide/svelte/icons/arrow-up';
   import { goto } from '$app/navigation';
@@ -8,7 +9,6 @@
   import type { Schemas } from '#lib/shared/api/client.ts';
   import { formatDate, formatDateTime } from '#lib/shared/format.ts';
   import { PRIORITIES_SHOWN } from './fields.ts';
-  import LabelChip from './LabelChip.svelte';
   import StatusText from './StatusText.svelte';
   import type { ListQuery, SortField } from './ticketApi.ts';
 
@@ -102,7 +102,7 @@
           <Table.Cell>
             <span class="flex gap-1">
               {#each ticket.labels as label (label)}
-                <LabelChip {label} />
+                <LabelChip {label} of={ticket.key} />
               {/each}
             </span>
           </Table.Cell>

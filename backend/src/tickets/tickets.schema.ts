@@ -15,7 +15,6 @@ export const tickets = sqliteTable(
     description: text('description').notNull(),
     status: text('status').$type<TicketStatus>().notNull(),
     priority: text('priority').$type<TicketPriority>().notNull(),
-    labels: text('labels', { mode: 'json' }).$type<string[]>().notNull(),
     dueDate: text('due_date'),
     branch: text('branch'),
     threadLink: text('thread_link'),

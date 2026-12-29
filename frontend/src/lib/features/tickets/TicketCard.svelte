@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LabelChip from '#lib/shared/labels/LabelChip.svelte';
   import Calendar from '@lucide/svelte/icons/calendar';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import MessageCircleQuestionMark from '@lucide/svelte/icons/message-circle-question-mark';
@@ -7,7 +8,6 @@
   import { resolve } from '$app/paths';
   import type { Schemas } from '#lib/shared/api/client.ts';
   import { formatDate, formatDay, isPastDate } from '#lib/shared/format.ts';
-  import LabelChip from './LabelChip.svelte';
   import PriorityBadge from './PriorityBadge.svelte';
   import StatusIcon from './StatusIcon.svelte';
   import { waitingStore } from './waitingStore.svelte.ts';
@@ -81,7 +81,7 @@
   {#if ticket.labels.length}
     <div class="flex flex-wrap gap-1.5">
       {#each ticket.labels as label (label)}
-        <LabelChip {label} outlined />
+        <LabelChip {label} of={ticket.key} outlined />
       {/each}
     </div>
   {/if}

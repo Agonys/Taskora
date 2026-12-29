@@ -1,8 +1,8 @@
 <script lang="ts">
+  import LabelChip from '#lib/shared/labels/LabelChip.svelte';
   import { resolve } from '$app/paths';
   import { Badge } from '#lib/shared/components/ui/badge/index.js';
   import { formatDateTime } from '#lib/shared/format.ts';
-  import LabelChip from './LabelChip.svelte';
   import Markdown from './Markdown.svelte';
   import PriorityText from './PriorityText.svelte';
   import { provideTicketReferences } from './ticketReferences.svelte.ts';
@@ -40,7 +40,7 @@
             {/if}
             <PriorityText priority={ticket.priority} />
             {#each ticket.labels as label (label)}
-              <LabelChip {label} />
+              <LabelChip {label} of={ticket.key} />
             {/each}
           </div>
           <h2 class="font-semibold">

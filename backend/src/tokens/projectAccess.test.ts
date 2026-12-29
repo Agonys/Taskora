@@ -98,6 +98,7 @@ function callsOn(project: string): Record<string, Input[]> {
 
   return {
     update_project: [{ key: project, name: 'Taken over' }],
+    list_labels: [{ project }],
     list_tickets: [{ project }, { project, text: 'zebra' }, { project, waiting: true }],
     get_ticket: [{ key, comments: true, history: true }],
     create_ticket: [{ project, title: 'x' }],

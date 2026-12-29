@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { type Actor, requireManager } from '../common/actor.js';
+import { requireColor } from '../common/colors.js';
 import { DomainError } from '../common/errors.js';
 import { requireText } from '../common/validation.js';
 import { DATABASE, type Database } from '../database/database.module.js';
@@ -12,7 +13,7 @@ import {
   type UpdateProjectDto,
 } from './projects.dto.js';
 import { toIconImage } from './iconImage.js';
-import { requireColor, requireIcon } from './projectLook.js';
+import { requireIcon } from './projectLook.js';
 import { projectIcons, projects } from './projects.schema.js';
 
 const KEY_PREFIX = /^[A-Z][A-Z0-9]{0,9}$/;

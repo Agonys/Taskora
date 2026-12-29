@@ -19,6 +19,7 @@ import { readBearerToken } from '../common/bearerToken.js';
 import type { Actor } from '../common/actor.js';
 import { readBaseUrl } from '../common/baseUrl.js';
 import { ALLOW_IMPORT } from '../common/importSwitch.js';
+import { LabelManagementService } from '../label-management/labelManagement.service.js';
 import { OAuthTokensService } from '../oauth/oauthTokens.service.js';
 import { ProjectsService } from '../projects/projects.service.js';
 import { RelationsService } from '../relations/relations.service.js';
@@ -29,6 +30,7 @@ import { TokensService } from '../tokens/tokens.service.js';
 import { registerAttachmentTools } from './attachmentTools.js';
 import { registerCommentTools } from './commentTools.js';
 import { registerImportTools } from './importTools.js';
+import { registerLabelTools } from './labelTools.js';
 import type { McpRequestDto } from './mcp.dto.js';
 import { registerProjectTools } from './projectTools.js';
 import { registerTicketTools } from './ticketTools.js';
@@ -56,6 +58,7 @@ export class McpService implements OnModuleDestroy {
     private readonly oauthTokensService: OAuthTokensService,
     private readonly fileTokensService: FileTokensService,
     private readonly projectsService: ProjectsService,
+    private readonly labelManagementService: LabelManagementService,
     private readonly ticketViewsService: TicketViewsService,
     private readonly ticketsService: TicketsService,
     private readonly commentsService: CommentsService,
@@ -98,6 +101,7 @@ export class McpService implements OnModuleDestroy {
 
     const server = new McpServer({ name: 'taskora', version: '1.0.0' });
     registerProjectTools(server, actor, this.projectsService);
+    registerLabelTools(server, actor, this.labelManagementService);
     registerTicketTools(server, actor, {
       ticketViewsService: this.ticketViewsService,
       ticketsService: this.ticketsService,

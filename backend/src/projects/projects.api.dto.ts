@@ -1,20 +1,15 @@
 import { z } from 'zod';
+import { colorSchema } from '../common/api.dto.js';
 import {
   type CreateProjectDto,
-  HEX_COLOR,
   IMAGE_ICON,
   LONGEST_ICON,
   LUCIDE_ICON,
-  PROJECT_COLORS,
   PROJECT_ICONS,
   type ProjectDto,
   type UpdateProjectDto,
 } from './projects.dto.js';
 
-const colorSchema = z.union([
-  z.enum(PROJECT_COLORS).meta({ id: 'ProjectColor' }),
-  z.string().regex(HEX_COLOR),
-]);
 const iconSchema = z.union([
   z.enum(PROJECT_ICONS).meta({ id: 'ProjectIcon' }),
   z.literal(IMAGE_ICON),

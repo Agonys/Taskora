@@ -26,6 +26,8 @@ own computer, in one SQLite database. One install serves several projects.
   or sort, filter and search them in a list.
 - **Tickets:** Markdown descriptions and comments, priority, labels, due date, branch and thread
   link, subtasks, `blocks` and `related` links, and a history of who changed what.
+- **Labels:** a list per project with colors, suggested while typing; rename, merge or delete one and
+  every ticket follows.
 - **Waiting on you:** tickets to review and questions agents have asked, in one list.
 - **Attachments:** files on tickets, with images compressed unless you turn that off.
 - **Upload limits:** file size (10 MB unless changed), upload rate, files per ticket and storage, set
@@ -87,7 +89,7 @@ agent's next request.
 
 | Tools | Orchestrator | Worker |
 | --- | :---: | :---: |
-| `list_projects`, `list_tickets`, `get_ticket` | yes | yes |
+| `list_projects`, `list_labels`, `list_tickets`, `get_ticket` | yes | yes |
 | `add_comment`, `edit_comment`, `delete_comment` | yes | yes |
 | `attachment_commands` | yes | yes |
 | `update_project` | yes | no |

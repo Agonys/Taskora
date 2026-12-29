@@ -12,24 +12,12 @@ import Star from '@lucide/svelte/icons/star';
 import Wrench from '@lucide/svelte/icons/wrench';
 import type { Schemas } from '#lib/shared/api/client.ts';
 
-type Color = { label: string; text: string; background: string };
 type Icon = { label: string; icon: typeof Bug };
 
-export const DEFAULT_COLOR: Color = {
+export const DEFAULT_COLOR = {
   label: 'Default',
   text: 'text-primary',
   background: 'bg-primary',
-};
-
-export const COLORS: Record<Schemas['ProjectColor'], Color> = {
-  red: { label: 'Red', text: 'text-red-400', background: 'bg-red-400' },
-  orange: { label: 'Orange', text: 'text-orange-400', background: 'bg-orange-400' },
-  amber: { label: 'Amber', text: 'text-amber-300', background: 'bg-amber-300' },
-  green: { label: 'Green', text: 'text-emerald-400', background: 'bg-emerald-400' },
-  teal: { label: 'Teal', text: 'text-teal-300', background: 'bg-teal-300' },
-  violet: { label: 'Violet', text: 'text-violet-400', background: 'bg-violet-400' },
-  pink: { label: 'Pink', text: 'text-pink-400', background: 'bg-pink-400' },
-  gray: { label: 'Gray', text: 'text-zinc-400', background: 'bg-zinc-400' },
 };
 
 export const ICONS: Record<Schemas['ProjectIcon'], Icon> = {
@@ -50,10 +38,6 @@ export const ICONS: Record<Schemas['ProjectIcon'], Icon> = {
 export const LUCIDE_PREFIX = 'lucide:';
 /** The server's limit, checked here too so that a large file isn't sent for nothing. */
 export const MAX_ICON_BYTES = 256 * 1024;
-
-export function isPresetColor(color: string): color is Schemas['ProjectColor'] {
-  return Object.hasOwn(COLORS, color);
-}
 
 export function isPresetIcon(icon: string): icon is Schemas['ProjectIcon'] {
   return Object.hasOwn(ICONS, icon);

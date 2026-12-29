@@ -1,4 +1,5 @@
 import { DomainError } from '../common/errors.js';
+import { findByName, isSameName } from '../labels/labels.dto.js';
 import { requireText } from '../common/validation.js';
 import type { TicketRecord, UpdateTicketDto } from './tickets.dto.js';
 
@@ -35,11 +36,22 @@ function append(description: string, addition: string): string {
 }
 
 function changeLabels(labels: string[], add: string[], remove: string[]): string[] {
-  const removed = new Set(remove.map((label) => label.trim()));
-  const both = add.find((label) => removed.has(label.trim()));
+  const removed = remove.map((label) => label.trim());
+  const both = add.find((label) => removed.some((other) => isSameName(other, label.trim())));
   if (both !== undefined) {
     throw new DomainError('invalid', `Either add or remove the label "${both.trim()}", not both.`);
   }
 
-  return [...labels.filter((label) => !removed.has(label)), ...add];
+  // Written the same, or else differing only in case.
+  const dropped = new Set(
+    removed.map(
+      (wanted) =>
+        findByName(
+          labels.map((name) => ({ name })),
+          wanted,
+        )?.name,
+    ),
+  );
+
+  return [...labels.filter((label) => !dropped.has(label)), ...add];
 }

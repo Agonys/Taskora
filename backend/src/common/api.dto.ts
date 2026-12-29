@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COLOR_NAMES, HEX_COLOR } from './colors.js';
 
 /** The body of every refused request. */
 export const apiErrorSchema = z
@@ -11,3 +12,8 @@ export const booleanQuery = z.enum(['true', 'false']).transform((value) => value
 export const authorSchema = z
   .strictObject({ role: z.enum(['user', 'orchestrator', 'worker']), name: z.string() })
   .meta({ id: 'Author' });
+
+export const colorSchema = z.union([
+  z.enum(COLOR_NAMES).meta({ id: 'ColorName' }),
+  z.string().regex(HEX_COLOR),
+]);

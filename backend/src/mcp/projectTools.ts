@@ -1,13 +1,13 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 import type { Actor } from '../common/actor.js';
-import { PROJECT_COLORS } from '../projects/projects.dto.js';
+import { COLOR_NAMES } from '../common/colors.js';
 import type { ProjectsService } from '../projects/projects.service.js';
 import { toolResult } from './toolResult.js';
 
 // The service checks the value, so that a refusal says what to do instead.
 const COLOR =
-  `${PROJECT_COLORS.join(', ')}, or a hex color such as #38bdf8 that can be seen on a dark ` +
+  `${COLOR_NAMES.join(', ')}, or a hex color such as #38bdf8 that can be seen on a dark ` +
   'page (contrast 3:1)';
 
 export function registerProjectTools(

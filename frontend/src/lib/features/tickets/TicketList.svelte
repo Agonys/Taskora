@@ -4,6 +4,7 @@
   import { createResource, keepFresh } from '#lib/shared/api/resource.svelte.ts';
   import { Button } from '#lib/shared/components/ui/button/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
+  import { labelStore } from '#lib/shared/labels/labelStore.svelte.ts';
   import CreateTicketDialog from './CreateTicketDialog.svelte';
   import { listTickets, restoreTicket, type ListQuery, type SortField } from './ticketApi.ts';
   import TicketFilters from './TicketFilters.svelte';
@@ -34,16 +35,11 @@
   );
   keepFresh(tickets.refresh);
 
-  // The label filter offers every label in use, whatever is filtered out right now.
-  const everything = createResource(() =>
-    listTickets({ project: projectKey, trash: trash ? 'true' : 'false' }),
-  );
-  keepFresh(everything.refresh);
-  const labels = $derived(
-    [...new Set([...(everything.data ?? []).flatMap((ticket) => ticket.labels), label])]
-      .filter(Boolean)
-      .sort(),
-  );
+  const labels = $derived(labelStore.inProject(projectKey).map((entry) => entry.name));
+  // A renamed or deleted label would leave the filter on a name that isn't offered.
+  $effect(() => {
+    if (labelStore.isLoaded && label && !labels.includes(label)) label = '';
+  });
 
   const isFiltered = $derived(Boolean(text || status || label));
 
@@ -58,7 +54,7 @@
 
   async function restore(key: string) {
     await attempt(() => restoreTicket(key));
-    await Promise.all([tickets.refresh(), everything.refresh()]);
+    await tickets.refresh();
   }
 </script>
 

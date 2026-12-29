@@ -1,13 +1,7 @@
 <script lang="ts">
   import type { Schemas } from '#lib/shared/api/client.ts';
-  import {
-    COLORS,
-    DEFAULT_COLOR,
-    ICONS,
-    isPresetColor,
-    isPresetIcon,
-    LUCIDE_PREFIX,
-  } from './look.ts';
+  import { COLORS, isPresetColor } from '#lib/shared/colors/colors.ts';
+  import { DEFAULT_COLOR, ICONS, isPresetIcon, LUCIDE_PREFIX } from './look.ts';
   import { loadLucideIcon } from './lucide.ts';
 
   type Props = { project?: Schemas['Project'] | undefined; class?: string };

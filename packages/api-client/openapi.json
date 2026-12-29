@@ -1674,6 +1674,244 @@
         ]
       }
     },
+    "/api/labels": {
+      "get": {
+        "operationId": "LabelsController_list",
+        "parameters": [
+          {
+            "name": "project",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Label"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Labels"
+        ]
+      },
+      "post": {
+        "operationId": "LabelsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLabel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Label"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Labels"
+        ]
+      }
+    },
+    "/api/labels/{id}": {
+      "patch": {
+        "operationId": "LabelsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLabel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Label"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Labels"
+        ]
+      },
+      "delete": {
+        "operationId": "LabelsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Labels"
+        ]
+      }
+    },
+    "/api/labels/{id}/merge": {
+      "post": {
+        "operationId": "LabelsController_merge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeLabel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Label"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "tags": [
+          "Labels"
+        ]
+      }
+    },
     "/api/connections/request": {
       "get": {
         "operationId": "ConnectionsController_describe",
@@ -2410,7 +2648,7 @@
             "nullable": true,
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ProjectColor"
+                "$ref": "#/components/schemas/ColorName"
               },
               {
                 "type": "string",
@@ -2465,7 +2703,7 @@
         ],
         "additionalProperties": false
       },
-      "ProjectColor": {
+      "ColorName": {
         "type": "string",
         "enum": [
           "red",
@@ -2524,7 +2762,7 @@
             "nullable": true,
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ProjectColor"
+                "$ref": "#/components/schemas/ColorName"
               },
               {
                 "type": "string",
@@ -2909,6 +3147,107 @@
           "dueDate",
           "updatedAt",
           "question"
+        ],
+        "additionalProperties": false
+      },
+      "Label": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "project": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColorName"
+              },
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              }
+            ]
+          },
+          "tickets": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "project",
+          "name",
+          "color",
+          "tickets"
+        ],
+        "additionalProperties": false
+      },
+      "CreateLabel": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColorName"
+              },
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateLabel": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColorName"
+              },
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "MergeLabel": {
+        "type": "object",
+        "properties": {
+          "into": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "into"
         ],
         "additionalProperties": false
       },

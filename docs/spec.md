@@ -24,6 +24,7 @@ fields, public sign-up, expiring claims.
 | Comment | ticket, author, body (Markdown), needs user, resolves, created_at |
 | Relation | from ticket, to ticket, type |
 | Attachment | ticket, author, file name, content type, size, file, created_at |
+| Label | project, name, color; a ticket has any number of its project's labels |
 | Upload limits | project, largest file, uploads per 10 minutes, files per ticket, total storage; only for a project whose limits were changed |
 | Activity | ticket, user or token, field, old value, new value, created_at |
 
@@ -70,6 +71,38 @@ included. That covers new tickets, edits and status changes, trash and restore, 
 (also one from another project's ticket) and attachments. The project can't be renamed either.
 Reading and unarchiving still work.
 
+## Labels
+
+Each project has its own list of [labels](#records), each a name and a color, nothing else. A label
+is put on a ticket by its name. A name the project doesn't have yet, from the web page or an agent,
+adds it to the list, with the next of seven built-in colors in turn. Unused labels stay listed.
+
+Names are compared ignoring the case of any letter: `BUG` on a ticket means the project's `bug`, and
+keeps its spelling. Labels that differed only in case before there were lists are kept apart, until
+the user merges them.
+
+The web page suggests the project's labels while one is typed. Agents are told, in the tool
+descriptions, to call `list_labels` and reuse a matching one instead of adding a similar name.
+
+The Labels page lists the selected project's labels with how many tickets use each, trashed tickets
+not counted. There the user, and no agent, defines a label, renames it, changes its color (a
+built-in one or any other that can be seen on the dark page, as for a project), merges it into
+another label of the project, or deletes it. A change applies to every ticket with the label,
+trashed ones included; deleting takes it off them, and merging gives them the other label instead. A
+new name can't be one that another label has: merge the two instead. None of these changes a
+ticket's `updated_at` or history, which keep the names as they were written. An archived project's
+labels can't be changed.
+
+For the web page only:
+
+| Request | Does |
+| --- | --- |
+| `GET /api/labels` | the labels and their ticket counts; `?project=BIL` for one project's |
+| `POST /api/labels` | defines one |
+| `PATCH /api/labels/{id}` | renames or recolors one |
+| `POST /api/labels/{id}/merge` | merges it into the label given as `into` |
+| `DELETE /api/labels/{id}` | deletes one |
+
 ## Statuses and roles
 
 `Backlog` → `Todo` → `In Progress` → `To Review` → `Done`, or `Canceled`.
@@ -78,7 +111,7 @@ Reading and unarchiving still work.
   status and delete, but not over the user's [comments](#records), or another agent's. History shows
   which of the two made a change. The one thing it can't do with projects is create one: only the
   user does, in the web page.
-- **Workers** can only use `list_projects`, `list_tickets`, `get_ticket`, `add_comment`,
+- **Workers** can only use `list_projects`, `list_labels`, `list_tickets`, `get_ticket`, `add_comment`,
   `edit_comment`, `delete_comment` and `attachment_commands`, and add and read attachments.
 - Each role has its own token or sign-in, and a worker must never be handed the orchestrator's. Roles stop
   mistakes; they don't stop an agent that has a shell and goes looking for another token.
@@ -228,6 +261,7 @@ HTTP transport; each agent's token, created by hand or by [signing in](#signing-
 | --- | --- | --- |
 | `list_projects` | none | keys, names and any color set |
 | `update_project` | key; new name, color, archived flag | key |
+| `list_labels` | project | names with how many tickets use each |
 | `list_tickets` | project; optional statuses, label, text, waiting, trash, changed since, sort, order, limit, offset | tickets with key, title, status, priority, labels, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
 | `get_ticket` | key; optional comments and history | ticket with relations and attachments' id, name and size; with comments, their number in total if some were deleted |
 | `create_ticket` | project, title; optional fields | key |
@@ -263,7 +297,7 @@ description and comments. It ignores the case of any letter, but not diacritics:
 The logo and favicon are `assets/logo.svg`.
 
 Board (drag between statuses), list (sort and search), waiting-on-you list, ticket page (edit,
-comments, relations, attachments, history), projects and tokens, connections included. Agents' changes appear without a reload;
+comments, relations, attachments, history), [labels](#labels), projects and tokens, connections included. Agents' changes appear without a reload;
 refreshing every few seconds is enough. Files are added with a picker, by dropping or by pasting,
 with a "Compress images" box that starts ticked; images are previewed and deleting asks first. A
 parent's page adds subtasks and shows how many are done, leaving out canceled and trashed ones, and a

@@ -122,6 +122,49 @@ describe('migrateDatabase', () => {
     database.$client.close();
   });
 
+  it('carries the labels on tickets over to the labels of their projects', () => {
+    const database = openDatabase(join(folder, 'taskora.db'));
+    migrateDatabase(database, migrationsBefore('0009_labels'));
+    addUser(database);
+    database.run(
+      sql`insert into projects (user_id, name, key_prefix, created_at)
+          values (1, 'Billing', 'BIL', 'x'), (1, 'Web', 'WEB', 'x')`,
+    );
+    const addTicket = (projectId: number, key: string, labels: string[]) => {
+      database.run(
+        sql`insert into tickets (project_id, number, key, title, description, status, priority,
+              labels, created_at, updated_at)
+            values (${projectId}, ${Number(key.slice(4))}, ${key}, 't', '', 'Todo', 'none',
+              ${JSON.stringify(labels)}, 'x', 'x')`,
+      );
+    };
+    addTicket(1, 'BIL-1', ['a, "b"', 'bug', 'Bug', 'łódź']);
+    addTicket(1, 'BIL-2', ['bug']);
+    addTicket(1, 'BIL-3', []);
+    addTicket(2, 'WEB-1', ['bug']);
+
+    migrateDatabase(database);
+
+    expect(
+      database.all(
+        sql`select tickets.key, projects.key_prefix, labels.name from ticket_labels
+            join tickets on tickets.id = ticket_labels.ticket_id
+            join labels on labels.id = ticket_labels.label_id
+            join projects on projects.id = labels.project_id
+            order by tickets.key, labels.name`,
+      ),
+    ).toEqual([
+      { key: 'BIL-1', key_prefix: 'BIL', name: 'Bug' },
+      { key: 'BIL-1', key_prefix: 'BIL', name: 'a, "b"' },
+      { key: 'BIL-1', key_prefix: 'BIL', name: 'bug' },
+      { key: 'BIL-1', key_prefix: 'BIL', name: 'łódź' },
+      { key: 'BIL-2', key_prefix: 'BIL', name: 'bug' },
+      { key: 'WEB-1', key_prefix: 'WEB', name: 'bug' },
+    ]);
+    expect(database.all(sql`select count(*) as n from labels`)).toEqual([{ n: 5 }]);
+    database.$client.close();
+  });
+
   it('keeps referencing rows when a migration rebuilds a table', () => {
     const database = openDatabase(join(folder, 'taskora.db'));
     const first = [

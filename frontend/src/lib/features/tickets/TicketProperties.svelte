@@ -112,6 +112,7 @@
   </div>
 
   <TicketLabels
+    ticketKey={ticket.key}
     labels={ticket.labels}
     {isTrashed}
     {isLocked}

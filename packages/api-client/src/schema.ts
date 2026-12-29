@@ -351,6 +351,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LabelsController_list"];
+        put?: never;
+        post: operations["LabelsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["LabelsController_delete"];
+        options?: never;
+        head?: never;
+        patch: operations["LabelsController_update"];
+        trace?: never;
+    };
+    "/api/labels/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["LabelsController_merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/connections/request": {
         parameters: {
             query?: never;
@@ -528,7 +576,7 @@ export interface components {
             key: string;
             name: string;
             archived: boolean;
-            color: (components["schemas"]["ProjectColor"] | string) | null;
+            color: (components["schemas"]["ColorName"] | string) | null;
             icon: (components["schemas"]["ProjectIcon"] | "image" | string) | null;
             iconImage: {
                 url: string;
@@ -536,7 +584,7 @@ export interface components {
             } | null;
         };
         /** @enum {string} */
-        ProjectColor: "red" | "orange" | "amber" | "green" | "teal" | "violet" | "pink" | "gray";
+        ColorName: "red" | "orange" | "amber" | "green" | "teal" | "violet" | "pink" | "gray";
         /** @enum {string} */
         ProjectIcon: "rocket" | "bug" | "code" | "globe" | "server" | "database" | "smartphone" | "book" | "wrench" | "flask" | "package" | "star";
         CreateProject: {
@@ -546,7 +594,7 @@ export interface components {
         UpdateProject: {
             name?: string;
             archived?: boolean;
-            color?: (components["schemas"]["ProjectColor"] | string) | null;
+            color?: (components["schemas"]["ColorName"] | string) | null;
             icon?: (components["schemas"]["ProjectIcon"] | "image" | string) | null;
         };
         ProjectUploadLimits: {
@@ -626,6 +674,25 @@ export interface components {
             dueDate: string | null;
             updatedAt: string;
             question: components["schemas"]["Comment"] | null;
+        };
+        Label: {
+            id: number;
+            project: string;
+            name: string;
+            color: components["schemas"]["ColorName"] | string;
+            tickets: number;
+        };
+        CreateLabel: {
+            project: string;
+            name: string;
+            color?: components["schemas"]["ColorName"] | string;
+        };
+        UpdateLabel: {
+            name?: string;
+            color?: components["schemas"]["ColorName"] | string;
+        };
+        MergeLabel: {
+            into: number;
         };
         ConnectionRequest: {
             clientName: string;
@@ -1691,6 +1758,164 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WaitingTicket"][];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    LabelsController_list: {
+        parameters: {
+            query?: {
+                project?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Label"][];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    LabelsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLabel"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Label"];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    LabelsController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    LabelsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLabel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Label"];
+                };
+            };
+            /** @description Refused */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    LabelsController_merge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeLabel"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Label"];
                 };
             };
             /** @description Refused */

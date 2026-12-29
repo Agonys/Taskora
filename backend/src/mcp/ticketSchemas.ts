@@ -11,12 +11,14 @@ import {
 
 const ticketKey = z.string().describe('Ticket key, such as BIL-12');
 
+const REUSE = 'Call list_labels first and use a matching label: a new name becomes a new label';
+
 /** The fields that can be left out both when creating and when updating. */
 const optionalFields = {
   description: z.string().optional().describe('Markdown'),
   status: z.enum(TICKET_STATUSES).optional(),
   priority: z.enum(TICKET_PRIORITIES).optional(),
-  labels: z.array(z.string()).optional().describe('Replaces all labels'),
+  labels: z.array(z.string()).optional().describe(`Replaces all labels. ${REUSE}`),
   dueDate: z.string().nullable().optional().describe('YYYY-MM-DD; null clears it'),
   branch: z.string().nullable().optional(),
   threadLink: z.string().nullable().optional(),
@@ -44,6 +46,10 @@ export const listTicketsSchema = z.strictObject({
     ),
   limit: z.int().min(1).optional().describe('Page size; defaults to 20'),
   offset: z.int().min(0).optional().describe('The nextOffset of the previous page'),
+});
+
+export const listLabelsSchema = z.strictObject({
+  project: z.string().describe('Project key'),
 });
 
 export const getTicketSchema = z.strictObject({
@@ -87,7 +93,7 @@ export const updateTicketSchema = z.strictObject({
   addLabels: z
     .array(z.string())
     .optional()
-    .describe('Labels to add, keeping the others. Not with labels'),
+    .describe(`Labels to add, keeping the others. Not with labels. ${REUSE}`),
   removeLabels: z
     .array(z.string())
     .optional()

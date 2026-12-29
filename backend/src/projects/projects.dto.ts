@@ -1,14 +1,4 @@
-/** The colors and icons a project can be given. The web page decides what each looks like. */
-export const PROJECT_COLORS = [
-  'red',
-  'orange',
-  'amber',
-  'green',
-  'teal',
-  'violet',
-  'pink',
-  'gray',
-] as const;
+/** The icons a project can be given. The web page decides what each looks like. */
 export const PROJECT_ICONS = [
   'rocket',
   'bug',
@@ -24,11 +14,9 @@ export const PROJECT_ICONS = [
   'star',
 ] as const;
 
-export type ProjectColor = (typeof PROJECT_COLORS)[number];
 export type ProjectIcon = (typeof PROJECT_ICONS)[number];
 
-/** A color of one's own is written as `#38bdf8`, a Lucide icon as `lucide:rocket`. */
-export const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+/** A Lucide icon is written as `lucide:rocket`. */
 export const LUCIDE_ICON = /^lucide:[a-z0-9]+(-[a-z0-9]+)*$/;
 export const LONGEST_ICON = 64;
 /** The icon is the uploaded image. */
@@ -54,7 +42,7 @@ export interface CreateProjectDto {
 export interface UpdateProjectDto {
   name?: string;
   archived?: boolean;
-  /** A `ProjectColor` or one's own. `null` goes back to the default. */
+  /** A `ColorName` or one's own. `null` goes back to the default. */
   color?: string | null;
   /** A `ProjectIcon`, a Lucide one or `image`. `null` goes back to the square. */
   icon?: string | null;

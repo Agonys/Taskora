@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { DomainError } from '../common/errors.js';
-import { isVisibleOnDark } from './contrast.js';
+import { isVisibleOnDark } from '../common/contrast.js';
 
 // Plenty for a mark shown at 20 pixels, on a dense screen too.
 const SIDE = 128;

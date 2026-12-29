@@ -1,4 +1,5 @@
 <script lang="ts">
+  import X from '@lucide/svelte/icons/x';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { attempt } from '#lib/shared/api/errors.ts';
@@ -9,6 +10,9 @@
   import * as NativeSelect from '#lib/shared/components/ui/native-select/index.js';
   import { Textarea } from '#lib/shared/components/ui/textarea/index.js';
   import type { Schemas } from '#lib/shared/api/client.ts';
+  import LabelChip from '#lib/shared/labels/LabelChip.svelte';
+  import { labelStore } from '#lib/shared/labels/labelStore.svelte.ts';
+  import LabelInput from './LabelInput.svelte';
   import { PRIORITIES, PRIORITIES_SHOWN, STATUSES } from './fields.ts';
   import { parseLabels } from './labels.ts';
   import { createTicket } from './ticketApi.ts';
@@ -22,7 +26,8 @@
   let description = $state('');
   let status = $state<Schemas['TicketStatus']>('Backlog');
   let priority = $state<Schemas['TicketPriority']>('none');
-  let labels = $state('');
+  let labels = $state<string[]>([]);
+  let typedLabels = $state('');
   let dueDate = $state('');
   let isSending = $state(false);
 
@@ -36,13 +41,16 @@
         description,
         status,
         priority,
-        labels: parseLabels(labels),
+        // Text left in the field is meant too.
+        labels: [...labels, ...parseLabels(typedLabels)],
         dueDate: dueDate || null,
       });
-      title = description = labels = dueDate = '';
+      title = description = typedLabels = dueDate = '';
+      labels = [];
       status = 'Backlog';
       priority = 'none';
       open = false;
+      await labelStore.refresh();
       await goto(resolve('/(app)/(tickets)/tickets/[key]', { key: ticket.key }));
     });
     isSending = false;
@@ -81,14 +89,37 @@
           </NativeSelect.Root>
         </div>
         <div class="space-y-1.5">
-          <Label for="new-labels">Labels, comma separated</Label>
-          <Input id="new-labels" bind:value={labels} />
+          <Label for="new-labels">Labels</Label>
+          <LabelInput
+            id="new-labels"
+            {projectKey}
+            chosen={labels}
+            bind:typed={typedLabels}
+            onAdd={(added: string[]) => (labels = [...labels, ...added])}
+          />
         </div>
         <div class="space-y-1.5">
           <Label for="new-due">Due date</Label>
           <Input id="new-due" type="date" bind:value={dueDate} />
         </div>
       </div>
+      {#if labels.length}
+        <ul class="flex flex-wrap gap-1.5" aria-label="Chosen labels">
+          {#each labels as label (label)}
+            <li class="flex items-center gap-0.5">
+              <LabelChip {label} of={projectKey} />
+              <button
+                type="button"
+                class="text-muted-foreground hover:text-foreground"
+                aria-label="Remove label {label}"
+                onclick={() => (labels = labels.filter((other) => other !== label))}
+              >
+                <X class="size-3" aria-hidden="true" />
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
       <Button type="submit" disabled={isSending}>Create</Button>
     </form>
   </Dialog.Content>

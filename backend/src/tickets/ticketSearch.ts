@@ -12,7 +12,8 @@ import {
 } from './tickets.dto.js';
 import { tickets } from './tickets.schema.js';
 
-export function searchCondition(search: TicketSearch): SQL | undefined {
+/** `labelled` is the condition for `search.label`, which only the labels feature can word. */
+export function searchCondition(search: TicketSearch, labelled?: SQL): SQL | undefined {
   const statuses = search.status && [search.status].flat();
   statuses?.forEach((status) => requireOneOf(status, TICKET_STATUSES, 'status'));
   const changedSince =
@@ -26,9 +27,7 @@ export function searchCondition(search: TicketSearch): SQL | undefined {
     search.trash ? isNotNull(tickets.deletedAt) : isNull(tickets.deletedAt),
     statuses && inArray(tickets.status, statuses),
     changedSince ? gt(tickets.updatedAt, changedSince) : undefined,
-    search.label
-      ? sql`exists (select 1 from json_each(${tickets.labels}) where value = ${search.label})`
-      : undefined,
+    labelled,
     search.text ? textCondition(search.text, search.textMatchIds) : undefined,
   );
 }
