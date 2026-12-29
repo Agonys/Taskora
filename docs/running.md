@@ -71,6 +71,7 @@ Backups are made with SQLite's `VACUUM INTO`, into `backups/` (or `TASKORA_BACKU
 | File | Made |
 | --- | --- |
 | `taskora-<date>.db` | once a day while the container runs |
+| `taskora-<date>T<time>-manual.db` | when you run the command below |
 | `taskora-<date>-before-migration-<number>.db` | before a migration |
 | `taskora-<date>T<time>-before-restore.db` | before a restore |
 
@@ -83,11 +84,14 @@ elsewhere to survive a broken disk.
 A backup folder of your own must exist and be writable by user 1000, the container's user.
 `git clean -x` in the clone would delete `backups/`.
 
-For one more backup right now:
+For one more backup right now, while the container runs:
 
 ```sh
-docker compose exec taskora node -e "new (require('better-sqlite3'))('/data/taskora.db').exec(\"VACUUM INTO '/backups/taskora-$(date +%F)-manual.db'\")"
+docker compose exec taskora node -e "new (require('better-sqlite3'))('/data/taskora.db').exec(\"VACUUM INTO '/backups/taskora-$(date -u +%FT%H-%M-%S)-manual.db'\")"
 ```
+
+The time is in the name because `VACUUM INTO` never writes over a file: it stops with
+`output file already exists` and leaves the old one.
 
 ## Restore
 
@@ -100,10 +104,55 @@ docker compose run --rm taskora node dist/database/restore.cli.js <file name>
 docker compose up -d
 ```
 
-An older backup is migrated on that start.
+Without a file name, the command prints the list and ends with exit status 1: the list is complete,
+nothing failed and nothing was changed.
 
-To move in a database from elsewhere, for example a development one, write it into the backup folder
-with `sqlite3 <database> "VACUUM INTO 'backups/taskora-import.db'"` and restore that file.
+An older backup is migrated on that start. Then [deal with the old logins](#after-a-restore).
+
+### A backup from elsewhere
+
+Only files in the backup folder can be restored. Copy a backup from elsewhere, such as your own
+off-site copy, into it after `docker compose stop`, and make sure user 1000 can read it. While the
+container runs, it deletes files named `taskora-<date>…` older than 14 days, and that date is in the
+name, not the file's time. Keep the original.
+
+Don't let the copy meet a file of the same name: a download tool may then keep the old file or give
+the new one another name, and you would restore the old one. Copy it in under a new name, such as
+`taskora-import.db`, and restore that name.
+
+To move in a database that is not a backup, for example a development one, write it into the backup
+folder with `sqlite3 <database> "VACUUM INTO 'backups/taskora-import.db'"` and restore that file.
+
+### On a new computer
+
+You need one backup file, copied from the old computer or from wherever you keep copies. With Docker
+set up as under [Install](#install), restore before the first start:
+
+```sh
+git clone <repository> taskora && cd taskora
+cp .env.example .env                        # no password needed: the backup has the user
+cp <path to the backup> backups/taskora-import.db
+docker compose build
+docker compose run --rm taskora node dist/database/restore.cli.js taskora-import.db
+docker compose up -d
+```
+
+Log in with the name and password that were in use when the backup was made. `.env` and your copy of
+backups to other places are not part of a backup: set them up again.
+
+### After a restore
+
+Users, passwords, logins and tokens are in the database, so they are back as they were when the
+backup was made:
+
+- A token revoked since then works again.
+- A token created since then no longer works.
+- A password changed since then is the old one again.
+- A browser that was logged out since then may be logged in again.
+
+If any of these matter, such as after a leaked password or token, do this in the web page right
+after the restore: change the password (user menu), which also logs out every other browser, and
+revoke under Tokens those that should not work. Create new ones for agents whose token is missing.
 
 ## Import from another tracker
 
