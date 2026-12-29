@@ -55,8 +55,9 @@ export class TicketViewsService {
     );
 
     return {
-      tickets: this.withParents(actor, page).map(({ id, ticket }) => ({
+      tickets: this.withParents(actor, page).map(({ id, release, ticket }) => ({
         ...ticket,
+        release,
         blockedBy: blockers.get(id) ?? [],
       })),
       nextOffset: more ? offset + limit : null,
@@ -82,7 +83,7 @@ export class TicketViewsService {
   private withParents(
     actor: Actor,
     found: TicketRecord[],
-  ): { id: number; ticket: ListedTicketDto }[] {
+  ): { id: number; release: string | null; ticket: ListedTicketDto }[] {
     const parents = this.relationsService.findParents(
       actor,
       found.map((ticket) => ticket.id),
@@ -90,6 +91,7 @@ export class TicketViewsService {
 
     return found.map((ticket) => ({
       id: ticket.id,
+      release: ticket.release,
       ticket: {
         key: ticket.key,
         title: ticket.title,

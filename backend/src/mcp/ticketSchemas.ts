@@ -20,6 +20,11 @@ const optionalFields = {
   priority: z.enum(TICKET_PRIORITIES).optional(),
   labels: z.array(z.string()).optional().describe(`Replaces all labels. ${REUSE}`),
   dueDate: z.string().nullable().optional().describe('YYYY-MM-DD; null clears it'),
+  release: z
+    .string()
+    .nullable()
+    .optional()
+    .describe('Version it ships in, such as 0.95.0; null clears it'),
   branch: z.string().nullable().optional(),
   threadLink: z.string().nullable().optional(),
 };
@@ -30,6 +35,7 @@ export const listTicketsSchema = z.strictObject({
   project: z.string().describe('Project key'),
   status: z.array(z.enum(TICKET_STATUSES)).min(1).optional().describe('Any of these'),
   label: z.string().optional().describe('Only tickets with this label'),
+  release: z.string().optional().describe('Only tickets of exactly this release, in any case'),
   text: z.string().optional().describe('Searched in key, title, description and comments'),
   waiting: z.boolean().optional().describe('Only tickets that wait for the user'),
   trash: z.boolean().optional().describe('Lists the trash instead'),

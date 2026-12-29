@@ -21,6 +21,7 @@ export function cleanFields(input: TicketFieldsDto): TicketFieldsDto {
   }
   if (input.labels !== undefined) fields.labels = cleanLabels(input.labels);
   if (input.dueDate !== undefined) fields.dueDate = cleanDate(input.dueDate);
+  if (input.release !== undefined) fields.release = input.release?.trim() || null;
   if (input.branch !== undefined) fields.branch = input.branch?.trim() || null;
   if (input.threadLink !== undefined) fields.threadLink = input.threadLink?.trim() || null;
 

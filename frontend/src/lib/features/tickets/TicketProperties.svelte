@@ -137,6 +137,16 @@
   </div>
 
   <div class="space-y-1.5">
+    <Label for="ticket-release">Release</Label>
+    <InlineInput
+      id="ticket-release"
+      disabled={isDisabled}
+      value={ticket.release ?? ''}
+      onSave={(value: string) => save({ release: value || null })}
+    />
+  </div>
+
+  <div class="space-y-1.5">
     <Label for="ticket-branch">Branch</Label>
     <InlineInput
       id="ticket-branch"

@@ -19,6 +19,7 @@ const fields = {
   priority: prioritySchema.optional(),
   labels: z.array(z.string()).optional(),
   dueDate: z.string().nullable().optional(),
+  release: z.string().nullable().optional(),
   branch: z.string().nullable().optional(),
   threadLink: z.string().nullable().optional(),
 };
@@ -48,6 +49,7 @@ export const ticketSummarySchema = z
 export const ticketShape = {
   ...summaryShape,
   description: z.string(),
+  release: z.string().nullable(),
   branch: z.string().nullable(),
   threadLink: z.string().nullable(),
   version: z.int(),

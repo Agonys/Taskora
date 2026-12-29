@@ -523,6 +523,7 @@ export interface components {
             dueDate: string | null;
             updatedAt: string;
             description: string;
+            release: string | null;
             branch: string | null;
             threadLink: string | null;
             version: number;
@@ -619,6 +620,7 @@ export interface components {
             priority?: components["schemas"]["TicketPriority"];
             labels?: string[];
             dueDate?: string | null;
+            release?: string | null;
             branch?: string | null;
             threadLink?: string | null;
             project: string;
@@ -632,6 +634,7 @@ export interface components {
             dueDate: string | null;
             updatedAt: string;
             description: string;
+            release: string | null;
             branch: string | null;
             threadLink: string | null;
             version: number;
@@ -647,6 +650,7 @@ export interface components {
             priority?: components["schemas"]["TicketPriority"];
             labels?: string[];
             dueDate?: string | null;
+            release?: string | null;
             branch?: string | null;
             threadLink?: string | null;
             version?: number;

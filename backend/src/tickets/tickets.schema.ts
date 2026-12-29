@@ -16,6 +16,7 @@ export const tickets = sqliteTable(
     status: text('status').$type<TicketStatus>().notNull(),
     priority: text('priority').$type<TicketPriority>().notNull(),
     dueDate: text('due_date'),
+    release: text('release'),
     branch: text('branch'),
     threadLink: text('thread_link'),
     version: integer('version').notNull().default(1),

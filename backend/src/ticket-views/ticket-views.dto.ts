@@ -18,6 +18,8 @@ export interface ListTicketsDto {
   /** Only tickets changed after this time: ISO 8601 with a time zone. */
   changedSince?: string;
   label?: string;
+  /** The whole release, in any case. */
+  release?: string;
   /** Looked for in key, title, description and comments. */
   text?: string;
   /** Only tickets that wait for the user. */
@@ -43,6 +45,7 @@ export interface ListPageDto extends Omit<ListTicketsDto, 'limit'> {
 }
 
 export interface PagedTicketDto extends ListedTicketDto {
+  release: string | null;
   /** Keys of the unfinished tickets that block this one. */
   blockedBy: string[];
 }

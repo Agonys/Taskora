@@ -9,8 +9,17 @@ export function addTextSearch(client: Sqlite.Database): void {
   client.function('contains_text', { deterministic: true }, (value, text) =>
     Number(String(value).toUpperCase().includes(String(text).toUpperCase())),
   );
+  client.function('is_text', { deterministic: true }, (value, text) =>
+    Number(String(value).toUpperCase() === String(text).toUpperCase()),
+  );
 }
 
 export function containsText(column: AnyColumn, text: string): SQL {
   return sql`contains_text(${column}, ${text})`;
+}
+
+/** The whole value, in any case. */
+export function isText(column: AnyColumn, text: string): SQL {
+  // `String(null)` would match the text "null".
+  return sql`(${column} is not null and is_text(${column}, ${text}))`;
 }

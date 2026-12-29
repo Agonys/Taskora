@@ -137,7 +137,7 @@ export function registerTicketTools(
 
 /** Leaves out what is empty, because agents pay for every token of a list. */
 function compactTicket(ticket: PagedTicketDto) {
-  const { key, title, status, priority, labels, parent, blockedBy, updatedAt } = ticket;
+  const { key, title, status, priority, labels, release, parent, blockedBy, updatedAt } = ticket;
 
   return {
     key,
@@ -145,6 +145,7 @@ function compactTicket(ticket: PagedTicketDto) {
     status,
     ...(priority !== 'none' && { priority }),
     ...(labels.length && { labels }),
+    ...(release && { release }),
     ...(parent && { parent: parent.key }),
     ...(blockedBy.length && { blockedBy }),
     updatedAt,

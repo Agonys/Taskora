@@ -165,6 +165,28 @@ describe('migrateDatabase', () => {
     database.$client.close();
   });
 
+  it('keeps tickets made before releases, without one', () => {
+    const database = openDatabase(join(folder, 'taskora.db'));
+    migrateDatabase(database, migrationsBefore('0010_ticket_release'));
+    addUser(database);
+    database.run(
+      sql`insert into projects (user_id, name, key_prefix, created_at)
+          values (1, 'Billing', 'BIL', 'x')`,
+    );
+    database.run(
+      sql`insert into tickets (project_id, number, key, title, description, status, priority,
+            branch, created_at, updated_at)
+          values (1, 1, 'BIL-1', 't', 'd', 'Todo', 'none', 'main', 'x', 'x')`,
+    );
+
+    migrateDatabase(database);
+
+    expect(database.all(sql`select key, description, branch, release from tickets`)).toEqual([
+      { key: 'BIL-1', description: 'd', branch: 'main', release: null },
+    ]);
+    database.$client.close();
+  });
+
   it('keeps referencing rows when a migration rebuilds a table', () => {
     const database = openDatabase(join(folder, 'taskora.db'));
     const first = [

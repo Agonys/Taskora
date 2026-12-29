@@ -34,8 +34,10 @@ export interface TicketFieldsDto {
   status?: TicketStatus;
   priority?: TicketPriority;
   labels?: string[];
-  /** `YYYY-MM-DD`; `null` clears it, as for branch and thread link. */
+  /** `YYYY-MM-DD`; `null` clears it, as for release, branch and thread link. */
   dueDate?: string | null;
+  /** The version the ticket ships in, such as `0.95.0`. Free text. */
+  release?: string | null;
   branch?: string | null;
   threadLink?: string | null;
 }
@@ -82,6 +84,7 @@ export interface TicketDto {
   priority: TicketPriority;
   labels: string[];
   dueDate: string | null;
+  release: string | null;
   branch: string | null;
   threadLink: string | null;
   version: number;
@@ -112,6 +115,8 @@ export interface TicketSearch {
   /** Only tickets changed after this time: ISO 8601 with a time zone. */
   changedSince?: string;
   label?: string;
+  /** The whole release, in any case. */
+  release?: string;
   text?: string;
   /** Tickets that match `text` by something kept outside them, such as a comment. */
   textMatchIds?: number[];

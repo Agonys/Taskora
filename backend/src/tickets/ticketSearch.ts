@@ -1,8 +1,8 @@
 import { and, asc, desc, gt, inArray, isNotNull, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { DomainError } from '../common/errors.js';
 import { requireTimestamp } from '../common/timestamps.js';
-import { containsText } from '../common/textSearch.js';
-import { requireOneOf } from '../common/validation.js';
+import { containsText, isText } from '../common/textSearch.js';
+import { requireOneOf, requireText } from '../common/validation.js';
 import {
   SORT_ORDERS,
   TICKET_PRIORITIES,
@@ -20,6 +20,8 @@ export function searchCondition(search: TicketSearch, labelled?: SQL): SQL | und
     search.changedSince === undefined
       ? undefined
       : requireTimestamp(search.changedSince, 'changedSince');
+  // An empty one is refused, because listing everything would read as all being in that release.
+  const release = search.release === undefined ? undefined : requireText(search.release, 'release');
 
   return and(
     inArray(tickets.projectId, search.projectIds),
@@ -28,6 +30,7 @@ export function searchCondition(search: TicketSearch, labelled?: SQL): SQL | und
     statuses && inArray(tickets.status, statuses),
     changedSince ? gt(tickets.updatedAt, changedSince) : undefined,
     labelled,
+    release ? isText(tickets.release, release) : undefined,
     search.text ? textCondition(search.text, search.textMatchIds) : undefined,
   );
 }

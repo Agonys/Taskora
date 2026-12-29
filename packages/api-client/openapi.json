@@ -2395,6 +2395,10 @@
           "description": {
             "type": "string"
           },
+          "release": {
+            "nullable": true,
+            "type": "string"
+          },
           "branch": {
             "nullable": true,
             "type": "string"
@@ -2462,6 +2466,7 @@
           "dueDate",
           "updatedAt",
           "description",
+          "release",
           "branch",
           "threadLink",
           "version",
@@ -2901,6 +2906,10 @@
             "nullable": true,
             "type": "string"
           },
+          "release": {
+            "nullable": true,
+            "type": "string"
+          },
           "branch": {
             "nullable": true,
             "type": "string"
@@ -2950,6 +2959,10 @@
           "description": {
             "type": "string"
           },
+          "release": {
+            "nullable": true,
+            "type": "string"
+          },
           "branch": {
             "nullable": true,
             "type": "string"
@@ -2988,6 +3001,7 @@
           "dueDate",
           "updatedAt",
           "description",
+          "release",
           "branch",
           "threadLink",
           "version",
@@ -3028,6 +3042,10 @@
             }
           },
           "dueDate": {
+            "nullable": true,
+            "type": "string"
+          },
+          "release": {
             "nullable": true,
             "type": "string"
           },

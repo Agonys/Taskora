@@ -10,6 +10,7 @@ export function toDto(row: TicketRecord): TicketDto {
     priority: row.priority,
     labels: row.labels,
     dueDate: row.dueDate,
+    release: row.release,
     branch: row.branch,
     threadLink: row.threadLink,
     version: row.version,

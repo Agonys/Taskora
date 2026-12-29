@@ -20,7 +20,7 @@ fields, public sign-up, expiring claims.
 | OAuth token   | token it belongs to, client, hashes of an access and a refresh token, expiry                                                                                                             |
 | OAuth client  | name, redirect addresses; only clients that registered themselves                                                                                                                        |
 | Project       | user, name, key prefix (`BIL`), archived, color (optional), icon (optional)                                                                                                              |
-| Ticket        | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
+| Ticket        | key (`BIL-12`), title, description (Markdown), status, priority, labels, due date (optional), release (optional), branch, thread link, version, created_at, updated_at, started_at, completed_at, deleted_at |
 | Comment       | ticket, author, body (Markdown), needs user, resolves, created_at                                                                                                                        |
 | Relation      | from ticket, to ticket, type                                                                                                                                                             |
 | Attachment    | ticket, author, file name, content type, size, file, created_at                                                                                                                          |
@@ -110,6 +110,12 @@ For the web page only:
 `Ready to Deploy` means the work is approved and waiting to be released. It isn't finished: the
 ticket still blocks others and doesn't count as a done subtask, and `completed_at` stays empty until
 `Done`. It isn't [waiting on you](#waiting-on-you) either, unless it has an open question.
+
+A ticket's `release` says which release it ships in, so the status shows what is waiting and the
+field for which release. It is free text, such as `0.95.0`, empty by default, one per ticket, with no
+list of releases to manage. It is set on the ticket page or through MCP, and changes show in the
+history. `list_tickets` filters by the whole value, ignoring case. The board and list don't show or
+filter it.
 
 - The **orchestrator** acts as the user: same rights over projects and tickets, including every
   status and delete, but not over the user's [comments](#records), or another agent's. History shows
@@ -266,7 +272,7 @@ HTTP transport; each agent's token, created by hand or by [signing in](#signing-
 | `list_projects`       | none                                                                                                                                 | keys, names and any color set                                                                                                                  |
 | `update_project`      | key; new name, color, archived flag                                                                                                  | key                                                                                                                                            |
 | `list_labels`         | project                                                                                                                              | names with how many tickets use each                                                                                                           |
-| `list_tickets`        | project; optional statuses, label, text, waiting, trash, changed since, sort, order, limit, offset                                   | tickets with key, title, status, priority, labels, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
+| `list_tickets`        | project; optional statuses, label, release, text, waiting, trash, changed since, sort, order, limit, offset                                   | tickets with key, title, status, priority, labels, release, parent, unfinished blockers and last change, empty ones left out; next offset if more match |
 | `get_ticket`          | key; optional comments and history                                                                                                   | ticket with relations and attachments' id, name and size; with comments, their number in total if some were deleted                            |
 | `create_ticket`       | project, title; optional fields                                                                                                      | key                                                                                                                                            |
 | `update_ticket`       | key and only the changed fields; labels to add or remove, text to append to the description; version to replace title or description | key, status, version                                                                                                                           |
